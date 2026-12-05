@@ -1,35 +1,107 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import { api } from './api'
+import { Badge, cx } from './ui'
+import Background from './screens/Background'
+import People from './screens/People'
+import Emails from './screens/Emails'
+import Tracker from './screens/Tracker'
+import Inspector from './screens/Inspector'
+import Data from './screens/Data'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null }
+
+const STEPS = [
+  { id: 'background', n: 1, label: 'Background', hint: 'What we read from you' },
+  { id: 'people', n: 2, label: 'People', hint: 'Ranked founders' },
+  { id: 'emails', n: 3, label: 'Emails', hint: 'Review and test' },
+  { id: 'tracker', n: 4, label: 'Tracker', hint: 'What happened next' },
+]
+const TOOLS = [
+  { id: 'data', label: 'Data and emails study' },
+  { id: 'inspector', label: 'Inspector' },
+]
+
+/** Hash routes: #people, #emails/12, #inspector/draft/12 ... so the back button and links work. */
+function useRoute(): [string[], (r: string) => void] {
+  const read = () => (location.hash.replace(/^#\/?/, '') || 'background').split('/')
+  const [route, setRoute] = useState(read)
+  useEffect(() => {
+    const on = () => setRoute(read())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return [route, (r: string) => { location.hash = r }]
+}
+
+export default function App() {
+  const [route, go] = useRoute()
+  const [health, setHealth] = useState<Health | null>(null)
+  const [navOpen, setNavOpen] = useState(false)
+  const refreshHealth = () => api<Health>('/health').then(setHealth).catch(() => setHealth(null))
+  useEffect(() => { refreshHealth() }, [route[0]])
+  const page = route[0]
+  const hasProfile = !!health?.profile_version
+
+  const navItem = (id: string, label: string, n?: number, hint?: string) => {
+    const active = page === id
+    const locked = !hasProfile && id !== 'background' && id !== 'data' && id !== 'inspector'
+    return (
+      <button key={id} onClick={() => { go(id); setNavOpen(false) }} aria-current={active ? 'page' : undefined}
+        className={cx('group flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition', active ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-sunken', locked && 'opacity-55')}>
+        {n !== undefined && (
+          <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold', active ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface text-muted')}>{n}</span>
+        )}
+        <span className="min-w-0">
+          <span className="block text-[13.5px] font-medium">{label}</span>
+          {hint && <span className="block truncate text-[11.5px] text-faint">{hint}</span>}
+        </span>
+      </button>
+    )
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <div className="min-h-screen md:flex">
+      <aside className={cx('border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r', 'border-b md:border-b-0')}>
+        <div className="flex items-center justify-between px-4 py-3.5 md:block">
+          <a href="#background" className="flex items-center gap-2">
+            <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden><rect width="32" height="32" rx="8" fill="var(--accent)" /><circle cx="12" cy="16" r="6" fill="none" stroke="var(--accent-ink)" strokeWidth="2.5" /><circle cx="20" cy="16" r="6" fill="none" stroke="var(--accent-ink)" strokeWidth="2.5" /></svg>
+            <span className="text-[15px] font-semibold tracking-tight">Common Ground</span>
+          </a>
+          <button className="rounded-md border border-line px-2 py-1 text-[12px] md:hidden" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>Menu</button>
+        </div>
+        <nav className={cx('space-y-0.5 px-2 pb-3 md:block', navOpen ? 'block' : 'hidden')}>
+          {STEPS.map((s) => navItem(s.id, s.label, s.n, s.hint))}
+          <div className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-faint">Under the hood</div>
+          {TOOLS.map((t) => navItem(t.id, t.label))}
+        </nav>
+        {health && (
+          <div className={cx('space-y-1.5 border-t border-line px-4 py-3 text-[12px] text-muted md:absolute md:bottom-0 md:w-60', navOpen ? 'block' : 'hidden md:block')}>
+            <div className="flex items-center justify-between"><span>Writer</span><Badge tone={health.llm ? 'good' : 'neutral'}>{health.llm ? health.model : 'template (no model)'}</Badge></div>
+            <div className="flex items-center justify-between"><span>Send mode</span><Badge tone={health.send_mode === 'test' ? 'warn' : 'neutral'}>{health.send_mode === 'test' ? 'test to me' : 'dry (.eml)'}</Badge></div>
+            <div className="flex items-center justify-between"><span>Profile</span><span>{health.profile_version ? `v${health.profile_version}` : 'not confirmed'}</span></div>
+          </div>
+        )}
+      </aside>
+      <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-7">
+        {page === 'background' && <Background onConfirmed={() => { refreshHealth(); go('people') }} />}
+        {page === 'people' && <People go={go} open={route[1] ? Number(route[1]) : undefined} />}
+        {page === 'emails' && <Emails go={go} draftId={route[1] ? Number(route[1]) : undefined} health={health} />}
+        {page === 'tracker' && <Tracker go={go} />}
+        {page === 'inspector' && <Inspector draftId={route[1] === 'draft' ? Number(route[2]) : undefined} />}
+        {page === 'data' && <Data />}
+      </main>
+    </div>
   )
 }
 
-export default App
+export function PageHeader({ title, sub, action }: { title: string; sub?: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
+        {sub && <p className="mt-0.5 max-w-2xl text-muted">{sub}</p>}
+      </div>
+      {action}
+    </div>
+  )
+}
