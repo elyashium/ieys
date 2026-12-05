@@ -1,0 +1,332 @@
+"""HTTP API. Thin: each route opens a connection, calls one module, returns JSON.
+
+Run:  uvicorn app.main:app --reload --port 8000   (from backend/)
+The built frontend (frontend/dist) is served from / when it exists, so production is one process.
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import config, db, delivery, ledger, llm, matching, outreach, profile, services
+
+config.ensure_runtime()
+with db.tx() as _c:
+    db.init(_c)          # adds runtime tables to the copied seed (idempotent)
+
+app = FastAPI(title="coldreach", version="0.1")
+
+
+def con():
+    return db.tx()
+
+
+# --- status ------------------------------------------------------------------------------------------
+@app.get("/api/health")
+def health():
+    with con() as c:
+        pv = services.active_profile(c)
+        return {"ok": True, "llm": llm.available(), "model": llm.model_name(), "send_mode": config.SEND_MODE,
+                "test_recipient_set": bool(config.TEST_RECIPIENT),
+                "profile_version": pv["version"] if pv else None}
+
+
+# --- background ------------------------------------------------------------------------------------------
+@app.post("/api/profile/parse")
+async def parse_profile(file: UploadFile | None = File(None), text: str = Form("")):
+    t0 = time.time()
+    if file is not None:
+        data = await file.read()
+        if not data:
+            raise HTTPException(400, "empty file")
+        config.UPLOADS.mkdir(parents=True, exist_ok=True)
+        (config.UPLOADS / Path(file.filename or "cv.pdf").name).write_bytes(data)   # private, git-ignored
+        try:
+            pdf = profile.read_pdf(data)
+        except Exception as e:  # pypdf raises many types on broken files
+            raise HTTPException(400, f"could not read that PDF ({type(e).__name__}); paste the text instead")
+        pages, links, source = pdf["pages"], pdf["links"], file.filename
+        if sum(len(p.strip()) for p in pages) < 80:
+            raise HTTPException(422, "this PDF has no readable text (probably scanned); paste your CV text instead")
+    elif text.strip():
+        pages, links, source = [text], [], "pasted text"
+    else:
+        raise HTTPException(400, "upload a PDF or paste text")
+    parsed = profile.parse(pages, links)
+    parsed, run = profile.parse_with_model(parsed, "\n".join(pages))
+    with con() as c:
+        ledger.record(c, run or {"step": "parse_cv", "model": "deterministic", "ok": 1,
+                                 "seconds": round(time.time() - t0, 3),
+                                 "note": f"deterministic parser; missing={parsed['missing']}"})
+    return {"source": source, "facts": parsed["facts"], "missing": parsed["missing"], "questions": profile.QUESTIONS,
+            "seconds": round(time.time() - t0, 3), "model_used": bool(run and run.get("ok"))}
+
+
+class ConfirmIn(BaseModel):
+    facts: list[dict]
+    answers: dict[str, str] = {}
+    prefs: dict = {}
+    source_name: str = ""
+
+
+@app.post("/api/profile/confirm")
+def confirm_profile(body: ConfirmIn):
+    with con() as c:
+        return services.store_profile(c, body.facts, body.answers, body.prefs, body.source_name)
+
+
+@app.get("/api/profile")
+def get_profile():
+    with con() as c:
+        pv = services.active_profile(c)
+        if not pv:
+            return {"profile": None, "questions": profile.QUESTIONS}
+        facts = db.rows(c, "SELECT id, kind, text, phrasing, source_ref, source_url FROM facts WHERE profile_version_id=?",
+                        pv["id"])
+        versions = db.rows(c, "SELECT id, version, source_name, created_at FROM profile_versions ORDER BY id DESC")
+        return {"profile": pv, "facts": facts, "versions": versions, "questions": profile.QUESTIONS}
+
+
+# --- people ------------------------------------------------------------------------------------------------
+@app.get("/api/people")
+def people(theme: str = "", city: str = "", q: str = "", min_score: int = 0, contact: str = ""):
+    with con() as c:
+        pv = services.active_profile(c)
+        if not pv:
+            raise HTTPException(409, "confirm your background first")
+        ranked = matching.rank(c, pv["id"], pv["kernel"])
+        if q.strip():
+            hits = db.rows(c, "SELECT kind, ref_id FROM search_fts WHERE search_fts MATCH ?",
+                           " ".join(f'"{w}"*' for w in q.replace('"', " ").split()))
+            sids = {h["ref_id"] for h in hits if h["kind"] == "startup"}
+            pids = {h["ref_id"] for h in hits if h["kind"] == "person"}
+            ranked = [r for r in ranked if r["startup_id"] in sids or r["person_id"] in pids]
+        if theme:
+            ranked = [r for r in ranked if theme in r["themes"]]
+        if city:
+            ranked = [r for r in ranked if r["city"] and city.lower() in r["city"].lower()]
+        if contact:
+            ranked = [r for r in ranked if r["contact"]["label"] == contact]
+        ranked = [r for r in ranked if r["score"] >= min_score]
+        drafted = {d["person_id"]: d["id"] for d in db.rows(c, "SELECT id, person_id FROM drafts")}
+        for r in ranked:
+            r["draft_id"] = drafted.get(r["person_id"])
+        return {"profile_version": pv["version"], "people": ranked, "weights": config.weights()}
+
+
+@app.get("/api/people/{pid}")
+def person(pid: int):
+    with con() as c:
+        p = db.one(c, "SELECT * FROM people WHERE id=?", pid)
+        if not p:
+            raise HTTPException(404)
+        s = db.one(c, "SELECT * FROM startups WHERE id=?", p["startup_id"])
+        for k in ("education_json", "past_companies_json", "source_urls_json"):
+            p[k.replace("_json", "")] = db.unj(p.pop(k))
+        s["themes"] = db.unj(s.pop("themes_json"))
+        s["tags"] = db.unj(s.pop("tags_json"))
+        founder_facts = db.rows(c, "SELECT * FROM facts WHERE person_id=?", pid)
+        company_facts = db.rows(c, "SELECT * FROM facts WHERE startup_id=?", s["id"])
+        contact = matching.best_contact(c, pid)
+        role_inboxes = db.rows(c, """SELECT c.address, c.source_url, k.status, k.reason FROM email_candidates c
+                                    LEFT JOIN email_checks k ON k.candidate_id=c.id
+                                    WHERE c.startup_id=? AND c.method='role_inbox'""", s["id"])
+        colleagues = db.rows(c, "SELECT id, name, role, confirmed FROM people WHERE startup_id=? AND id<>?", s["id"], pid)
+        pv = services.active_profile(c)
+        ranking = None
+        if pv:
+            ranking = matching.score_person(c, db.one(c, "SELECT * FROM people WHERE id=?", pid), db.one(
+                c, "SELECT * FROM startups WHERE id=?", s["id"]), matching.profile_facts(c, pv["id"]), pv["kernel"],
+                config.weights())
+        d = db.one(c, "SELECT id FROM drafts WHERE person_id=?", pid)
+        return {"person": p, "startup": s, "founder_facts": founder_facts, "company_facts": company_facts,
+                "contact": contact, "role_inboxes": role_inboxes, "colleagues": colleagues, "ranking": ranking,
+                "draft_id": d["id"] if d else None}
+
+
+# --- drafts ------------------------------------------------------------------------------------------------
+class DraftIn(BaseModel):
+    person_id: int
+
+
+class EditIn(BaseModel):
+    subject: str
+    body: str
+
+
+class EventIn(BaseModel):
+    kind: str
+    detail: str = ""
+
+
+@app.post("/api/drafts")
+def create_draft(body: DraftIn):
+    with con() as c:
+        try:
+            return services.generate(c, body.person_id)
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+
+
+@app.get("/api/drafts")
+def drafts():
+    with con() as c:
+        return {"drafts": services.list_drafts(c)}
+
+
+@app.get("/api/drafts/{did}")
+def draft(did: int):
+    with con() as c:
+        if not db.one(c, "SELECT id FROM drafts WHERE id=?", did):
+            raise HTTPException(404)
+        return services.draft_detail(c, did)
+
+
+@app.post("/api/drafts/{did}/validate")
+def validate_draft(did: int, body: EditIn):
+    with con() as c:
+        return services.check(c, did, body.subject, body.body)
+
+
+@app.put("/api/drafts/{did}")
+def save_draft(did: int, body: EditIn):
+    with con() as c:
+        return services.save_edit(c, did, body.subject, body.body)
+
+
+@app.post("/api/drafts/{did}/send")
+def send_test(did: int):
+    """Validates the exact saved revision, then dry-writes a .eml or sends it to TEST_RECIPIENT only."""
+    with con() as c:
+        detail = services.draft_detail(c, did)
+        cur = detail["current"]
+        rep = services.check(c, did, cur["subject"], cur["body"])
+        if not rep["ok"]:
+            raise HTTPException(422, {"message": "fix the errors before creating a test email", "report": rep})
+        pv = services.active_profile(c)
+        p = detail["person"]
+        try:
+            res = delivery.deliver(cur["subject"], cur["body"], f"{p['name']} ({p['company']})", p["slug"],
+                                   (pv or {}).get("kernel", {}).get("name", ""))
+        except delivery.SendGuardError as e:
+            raise HTTPException(400, str(e))
+        outreach.add_event(c, p["id"], res["kind"], cur["id"], res["detail"], res["eml_path"])
+        return res | {"draft": services.draft_detail(c, did)}
+
+
+@app.post("/api/drafts/{did}/mark-sent")
+def mark_sent(did: int, body: EventIn | None = None):
+    with con() as c:
+        detail = services.draft_detail(c, did)
+        outreach.add_event(c, detail["person"]["id"], "marked_sent", detail["current"]["id"],
+                           (body.detail if body else "") or "sent by me from my own mail client")
+        return services.draft_detail(c, did)
+
+
+@app.get("/api/drafts/{did}/trace")
+def draft_trace(did: int):
+    with con() as c:
+        return services.trace(c, did)
+
+
+@app.get("/api/outbox/{name}")
+def outbox_file(name: str):
+    path = (config.OUTBOX / Path(name).name).resolve()
+    if not path.exists() or path.parent != config.OUTBOX.resolve():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="message/rfc822", filename=path.name)
+
+
+# --- tracker ------------------------------------------------------------------------------------------------
+@app.get("/api/outreach")
+def tracker():
+    with con() as c:
+        rows = outreach.table(c)
+        return {"rows": rows, "stats": outreach.stats(rows), "follow_up_days": outreach.FOLLOW_UP_DAYS}
+
+
+@app.post("/api/outreach/{pid}/events")
+def add_event(pid: int, body: EventIn):
+    if body.kind not in ("replied", "bounced", "closed", "note", "marked_sent"):
+        raise HTTPException(400, "kind must be replied, bounced, closed, note or marked_sent")
+    with con() as c:
+        rev = db.one(c, """SELECT d.current_revision_id AS r FROM drafts d WHERE d.person_id=?""", pid)
+        outreach.add_event(c, pid, body.kind, rev["r"] if rev else None, body.detail)
+        return {"ok": True}
+
+
+@app.get("/api/outreach.csv", response_class=PlainTextResponse)
+def tracker_csv():
+    with con() as c:
+        return PlainTextResponse(outreach.to_csv(outreach.table(c)), media_type="text/csv",
+                                 headers={"Content-Disposition": "attachment; filename=outreach.csv"})
+
+
+# --- inspector, voice, data ------------------------------------------------------------------------------------
+@app.get("/api/runs")
+def runs(limit: int = 100):
+    with con() as c:
+        rows = db.rows(c, """SELECT r.id, r.step, r.person_id, p.name, r.model, r.depth, r.tokens_in, r.tokens_out,
+                             r.seconds, r.ok, r.note, r.created_at FROM runs r LEFT JOIN people p ON p.id=r.person_id
+                             ORDER BY r.id DESC LIMIT ?""", limit)
+        totals = db.one(c, """SELECT COUNT(*) AS runs, ROUND(SUM(seconds),2) AS seconds, SUM(tokens_in) AS tokens_in,
+                              SUM(tokens_out) AS tokens_out, SUM(model='deterministic') AS deterministic FROM runs""")
+        return {"runs": rows, "totals": totals}
+
+
+@app.get("/api/runs/{rid}")
+def run_detail(rid: int):
+    with con() as c:
+        r = db.one(c, "SELECT * FROM runs WHERE id=?", rid)
+        if not r:
+            raise HTTPException(404)
+        r["retrieved"] = db.unj(r.pop("retrieved_json"))
+        return r
+
+
+@app.get("/api/voice")
+def voice():
+    with con() as c:
+        return {"voice": config.voice(), "suggestions": db.rows(c, "SELECT * FROM voice_suggestions ORDER BY id DESC")}
+
+
+@app.post("/api/voice/suggestions/{sid}")
+def decide(sid: int, body: dict):
+    with con() as c:
+        try:
+            return services.decide_suggestion(c, sid, body.get("decision") == "keep")
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+
+
+@app.get("/api/data")
+def data_summary():
+    import json
+    with con() as c:
+        study_path = config.DATA / "email_study.json"
+        study = json.loads(study_path.read_text(encoding="utf-8")) if study_path.exists() else None
+        startups = db.rows(c, """SELECT s.id, s.slug, s.name, s.city, s.team_size, s.batch, s.one_liner, s.themes_json,
+                                 s.pay_signal, s.why_i_want_this, s.discovery, s.source_url, s.source_note, s.website,
+                                 (SELECT COUNT(*) FROM people p WHERE p.startup_id=s.id) AS founders,
+                                 (SELECT COUNT(*) FROM people p WHERE p.startup_id=s.id AND p.confirmed=1) AS confirmed
+                                 FROM startups s ORDER BY s.id""")
+        for s in startups:
+            s["themes"] = db.unj(s.pop("themes_json"))
+        return {"summary": study["summary"] if study else None, "ran_at": study["ran_at"] if study else None,
+                "startups": startups}
+
+
+# --- frontend -------------------------------------------------------------------------------------------------
+DIST = config.ROOT / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}")
+    def spa(path: str):
+        f = DIST / path
+        return FileResponse(f if path and f.is_file() else DIST / "index.html")

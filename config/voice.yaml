@@ -1,0 +1,37 @@
+# How I write cold emails. Every rule here is also a code check in backend/app/validation.py.
+# Rules you accept from "suggested voice rules" are saved to .data/voice.yaml, which overrides this file.
+lowercase: true
+max_words: 90                   # body only, footer excluded
+min_questions: 1
+max_questions: 2                # one real question about their hard case, one easy close
+no_dashes: true                 # no em dash, en dash, or " - " used as punctuation
+banned_phrases:
+  - passionate
+  - leverage
+  - synergy
+  - excited to
+  - hope this finds you well
+  - i came across
+  - saw the role
+  - saw your listing
+  - i am a student
+  - i'm a student
+  - internship
+  - reaching out
+  - quick question
+  - would love to
+banned_subject_words:
+  - intern
+  - internship
+  - application
+  - applying
+  - role
+  - opportunity
+footer:
+  - "{name}"
+  - "{phone}"
+  - "{portfolio}"
+close_questions:                # easy closing questions the template may pick from
+  - "would a short call next week be useful?"
+  - "is this something you would want help on?"
+  - "open to a short chat about it?"

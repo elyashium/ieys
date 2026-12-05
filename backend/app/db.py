@@ -83,6 +83,8 @@ CREATE TABLE IF NOT EXISTS facts (
   source_ref TEXT,             -- private facts: "cv p1 Projects" or "answer q2"
   excerpt TEXT,                -- the words on the source that support the claim
   confidence REAL DEFAULT 1.0,
+  value_json TEXT,             -- structured value for profile facts (e.g. {"role":..,"company":..})
+  themes_json TEXT,            -- product themes a project fact demonstrates
   CHECK ((person_id IS NOT NULL) + (startup_id IS NOT NULL) + (profile_version_id IS NOT NULL) = 1)
 );
 

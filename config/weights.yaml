@@ -1,0 +1,35 @@
+# Ranking weights. 100 points in total. Starting values; see DECISIONS.md for what was tuned and why.
+# A missing fact is "unknown" and earns 0 points for that item; it is never guessed.
+components:
+  skills_stack: 25        # a confirmed skill or project of mine overlaps a sourced product/stack fact
+  shared_org: 20          # same employer, club, project or event on both sides
+  startup_fit: 20         # sector, team size, location, pay signal (each sub-item below)
+  education_place: 15     # same school, or same city/region
+  interests: 15           # my confirmed interests meet the company's product themes
+  reachability: 5         # how good our best contact route is
+
+startup_fit:
+  sector: 8               # any of my preferred themes in the company's themes
+  team_size: 4            # team size known and at or below my max
+  location: 4             # in one of my preferred cities, or remote roles listed
+  pay: 4                  # stated pay at or above my floor (full-time posts only; labelled)
+
+education_place:
+  same_school: 15
+  same_city: 5
+
+reachability:             # best checked status of the founder's address
+  verified: 5
+  published_named: 5
+  pattern_supported: 3
+  catch_all: 2
+  pattern_guess: 1
+  unknown: 1
+  role_inbox: 1
+  invalid: 0
+  none: 0
+
+planner:
+  full_draft_min_score: 35      # at or above: full draft (model if available, else template)
+  skip_below_score: 12          # below: skip and explain why
+  min_company_facts: 1          # need at least one sourced company fact to say anything specific
