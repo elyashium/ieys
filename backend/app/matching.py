@@ -78,9 +78,9 @@ def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[
     weight = sum(0.5 if t in GENERIC else 1.0 for t, _ in hits)
     pts = round(W["skills_stack"] * min(1.0, weight / 2))
     if hits and product:
-        names = ", ".join(sorted({h[1]["phrasing"].split(",")[0].replace("i built ", "") for h in hits[:2]}))
+        names = ", ".join(dict.fromkeys(db.unj(h[1]["value_json"], {}).get("name", "a project").lower() for h in hits[:2]))
         comps.append({"key": "skills_stack", "points": pts, "max": W["skills_stack"],
-                      "reason": f"{' and '.join(THEME_LABEL[h[0]] for h in hits[:2])}: you built {names}",
+                      "reason": f"{' and '.join(THEME_LABEL[h[0]] for h in hits[:2])}: your {names}",
                       "evidence": [_me(h[1]) for h in hits[:2]] + [_them(product)]})
     else:
         comps.append({"key": "skills_stack", "points": 0, "max": W["skills_stack"], "reason": "", "evidence": []})

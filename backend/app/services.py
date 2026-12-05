@@ -36,9 +36,11 @@ def store_profile(con: sqlite3.Connection, facts: list[dict], answers: dict, pre
         v = f["value"]
         if f["kind"] == "project":
             summary = (v.get("summary") or "").strip()
+            short = re.sub(r"\s*\([^)]*\)", "", summary).strip()      # "(10-person team)" is carried by the role word
             art = "an" if summary[:1].lower() in "aeiou" else "a"
-            phr = f"i built {v['name'].lower()}" + (f", {art} {summary.lower()}" if summary else "")
-            add("project", f"I built {v['name']}" + (f": {summary}" if summary else ""), phr, f,
+            role = v.get("role") or "built"
+            phr = f"i {role} {v['name'].lower()}" + (f", {art} {short.lower()}" if short else "")
+            add("project", f"I {role} {v['name']}" + (f": {summary}" if summary else ""), phr, f,
                 url=v.get("url") or v.get("repo") or None, themes=v.get("themes", []), value=v)
         elif f["kind"] == "skill":
             add("skill", f"skill: {v}", str(v).lower(), f)

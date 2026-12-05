@@ -98,7 +98,8 @@ def render_template(state: DraftState) -> tuple[str, str]:
     lines.append(f"{opener} {state['question']}".strip())
     if projects:
         parts = [f"{p['phrasing']} ({p['url']})" if p.get("url") else p["phrasing"] for p in projects]
-        lines += ["", (parts[0] + (" and " + parts[1].replace("i built ", "") if len(parts) > 1 else "")) + "."]
+        second = (" and " + parts[1][2:]) if len(parts) > 1 else ""      # "i worked on x" -> "and worked on x"
+        lines += ["", parts[0] + second + "."]
     lines += ["", state["close"], ""] + footer_lines(k, v)
     subject = f"a question about {s['subject_topic']}".lower()
     return subject, "\n".join(lines)

@@ -229,6 +229,10 @@ def parse(pages: list[str], links: list[dict] | None = None) -> dict:
         if f["kind"] == "project":
             v = f["value"]
             v["themes"] = themes_in(" ".join([v["name"], v["summary"], " ".join(v["stack"]), " ".join(v["details"])]))
+            # "i built" must be true: team projects default to "worked on"; the user can change it
+            team = re.search(r"team|co-built|co-founded|\d+[- ](?:member|person)|we",
+                             " ".join([f["origin"]["excerpt"], v["summary"], " ".join(v["details"])]), re.I)
+            v["role"] = "worked on" if team else "built"
     inferred = sorted({t for f in facts if f["kind"] == "project" for t in f["value"]["themes"] if t != "llm"})
     for t in inferred:
         src = next(f for f in facts if f["kind"] == "project" and t in f["value"]["themes"])

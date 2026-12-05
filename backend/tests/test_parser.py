@@ -48,3 +48,9 @@ def _blank_pdf() -> bytes:
     buf = io.BytesIO()
     w.write(buf)
     return buf.getvalue()
+
+
+def test_team_projects_are_not_claimed_as_solo_work():
+    projects = {f["value"]["name"]: f["value"] for f in profile.parse([DEMO_CV])["facts"] if f["kind"] == "project"}
+    assert projects["SKYDRA"]["role"] == "worked on"
+    assert projects["SCOUT"]["role"] == "built"

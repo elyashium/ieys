@@ -161,7 +161,12 @@ export default function Background({ onConfirmed }: { onConfirmed: () => void })
                         <input className={cx(input, 'w-40 font-medium')} placeholder="Name" value={f.value.name} onChange={(e) => update(f.id, { ...f.value, name: e.target.value })} />
                         <input className={input} placeholder="What it is, in a few words" value={f.value.summary} onChange={(e) => update(f.id, { ...f.value, summary: e.target.value })} />
                       </div>
-                      <input className={cx(input, 'mt-1.5', !f.value.url && !f.value.repo && 'border-warn')} placeholder="Link (live site or repo)" value={f.value.url || f.value.repo} onChange={(e) => update(f.id, { ...f.value, url: e.target.value })} />
+                      <div className="mt-1.5 flex gap-2">
+                        <select aria-label="your part in this project" title="The email says “i <this> <project>”, so pick what is true" className={cx(input, 'w-32')} value={f.value.role ?? 'built'} onChange={(e) => update(f.id, { ...f.value, role: e.target.value })}>
+                          {['built', 'co-built', 'worked on', 'led'].map((r) => <option key={r}>{r}</option>)}
+                        </select>
+                        <input className={cx(input, !f.value.url && !f.value.repo && 'border-warn')} placeholder="Link (live site or repo)" value={f.value.url || f.value.repo} onChange={(e) => update(f.id, { ...f.value, url: e.target.value })} />
+                      </div>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {THEMES.map((t) => {
                           const on = f.value.themes?.includes(t)

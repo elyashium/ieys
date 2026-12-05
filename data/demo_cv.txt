@@ -20,7 +20,7 @@ NERV, AI mock-interview platform [Live Link] [GitHub]
 evaluator.ai, multimodal answer-sheet grading pipeline [Live Link] [GitHub]
 • Vision OCR on handwritten answers, LLM-as-a-judge step marking, calibrated confidence and human review.
 • Tech Stack: FastAPI, AWS (SQS/S3), Qwen vision model, All-MiniLM, PostgreSQL, Docker
-SKYDRA, autonomous two-drone system [GitHub]
+SKYDRA, autonomous two-drone system (10-person team) [GitHub]
 • Perception, sensor fusion, live GPS telemetry and ground control for a two-drone system.
 • Tech Stack: ROS, YOLOv8, MAVLink, FastAPI, WebSockets
 SCOUT, budget-aware research and outreach agent [GitHub]
