@@ -1,0 +1,3572 @@
+{
+ "ran_at": "2026-12-06T02:04:58",
+ "summary": {
+  "startups_in_cohort": 33,
+  "founders_in_cohort": 64,
+  "founders_with_public_bio": 57,
+  "discovery": {
+   "published_named": 2,
+   "pattern_supported": 2,
+   "pattern_guess_only": 60,
+   "no_candidate": 0,
+   "role_inboxes_found": 21,
+   "candidate_addresses_checked": 124
+  },
+  "domains": {
+   "total": 33,
+   "mx_valid": 32,
+   "catch_all": 19,
+   "not_catch_all": 10,
+   "catch_all_unknown": 4,
+   "providers": {
+    "google": 29,
+    "microsoft": 1,
+    "other": 1,
+    "none": 2
+   }
+  },
+  "best_status_per_founder": {
+   "catch_all": 37,
+   "verified": 19,
+   "unknown": 6,
+   "invalid": 2
+  },
+  "unknown_reasons": {
+   "policy refusal of our IP": 8,
+   "server closed the connection before RCPT": 4
+  },
+  "port25": "open (control: gmail-smtp-in.l.google.com answered '220 mx.google.com ESMTP d2e1a72fcca58-8d')",
+  "seconds": {
+   "discovery_total": 0.0,
+   "checks_total": 30.0,
+   "per_address": 0.21,
+   "note": "machine time only; founder curation time is logged separately in DECISIONS.md"
+  }
+ },
+ "rows": [
+  {
+   "slug": "cardboard",
+   "person": "Saksham Aggarwal",
+   "company": "Cardboard",
+   "domain": "cardboard.ai",
+   "candidates": [
+    {
+     "address": "s******@cardboard.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "s***************@cardboard.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "cardboard",
+   "person": "Ishan Sharma",
+   "company": "Cardboard",
+   "domain": "cardboard.ai",
+   "candidates": [
+    {
+     "address": "i****@cardboard.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "i***********@cardboard.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "cardboard",
+   "person": null,
+   "company": "Cardboard",
+   "domain": "cardboard.ai",
+   "candidates": [
+    {
+     "address": "humans@cardboard.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://cardboard.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "kailash-labs",
+   "person": "Shubham Sharma",
+   "company": "Kailash Labs",
+   "domain": "kailashlabs.com",
+   "candidates": [
+    {
+     "address": "s******@kailashlabs.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.94
+     }
+    },
+    {
+     "address": "s*************@kailashlabs.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.94
+     }
+    }
+   ]
+  },
+  {
+   "slug": "lab0",
+   "person": "Onkar Borade",
+   "company": "Lab0",
+   "domain": "lab0.ai",
+   "candidates": [
+    {
+     "address": "o****@lab0.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 0.99
+     }
+    },
+    {
+     "address": "o***********@lab0.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 0.99
+     }
+    }
+   ]
+  },
+  {
+   "slug": "lab0",
+   "person": "Lakshya Gupta",
+   "company": "Lab0",
+   "domain": "lab0.ai",
+   "candidates": [
+    {
+     "address": "l******@lab0.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 0.99
+     }
+    },
+    {
+     "address": "l************@lab0.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 0.99
+     }
+    }
+   ]
+  },
+  {
+   "slug": "lab0",
+   "person": "Sujay Srivastava",
+   "company": "Lab0",
+   "domain": "lab0.ai",
+   "candidates": [
+    {
+     "address": "s****@lab0.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 0.99
+     }
+    },
+    {
+     "address": "s***************@lab0.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 0.99
+     }
+    }
+   ]
+  },
+  {
+   "slug": "lab0",
+   "person": null,
+   "company": "Lab0",
+   "domain": "lab0.ai",
+   "candidates": [
+    {
+     "address": "founders@lab0.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://lab0.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 0.99
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ramain",
+   "person": "Shourya Vir Jain",
+   "company": "RamAIn",
+   "domain": "ramain.ai",
+   "candidates": [
+    {
+     "address": "s******@ramain.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "s***********@ramain.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ramain",
+   "person": "Vansh Ramani",
+   "company": "RamAIn",
+   "domain": "ramain.ai",
+   "candidates": [
+    {
+     "address": "v****@ramain.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "v***********@ramain.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ramain",
+   "person": null,
+   "company": "RamAIn",
+   "domain": "ramain.ai",
+   "candidates": [
+    {
+     "address": "founders@ramain.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://ramain.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "legal@ramain.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://ramain.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "privacy@ramain.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://ramain.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "security@ramain.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://ramain.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ressl-ai",
+   "person": "Arushi Gandhi",
+   "company": "Ressl AI",
+   "domain": "ressl.ai",
+   "candidates": [
+    {
+     "address": "a*****@ressl.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.26
+     }
+    },
+    {
+     "address": "a************@ressl.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.26
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ressl-ai",
+   "person": "Abhishek E",
+   "company": "Ressl AI",
+   "domain": "ressl.ai",
+   "candidates": [
+    {
+     "address": "a*******@ressl.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.26
+     }
+    },
+    {
+     "address": "a*********@ressl.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.26
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ressl-ai",
+   "person": null,
+   "company": "Ressl AI",
+   "domain": "ressl.ai",
+   "candidates": [
+    {
+     "address": "hello@ressl.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://ressl.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.26
+     }
+    }
+   ]
+  },
+  {
+   "slug": "result",
+   "person": "Aaryan Kushwah",
+   "company": "Result",
+   "domain": "result.dev",
+   "candidates": [
+    {
+     "address": "a*****@result.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "a*************@result.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "result",
+   "person": "Savio Martin",
+   "company": "Result",
+   "domain": "result.dev",
+   "candidates": [
+    {
+     "address": "s****@result.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "s***********@result.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "result",
+   "person": null,
+   "company": "Result",
+   "domain": "result.dev",
+   "candidates": [
+    {
+     "address": "support@result.dev",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://result.dev",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "waybill",
+   "person": "Rishi Laddha",
+   "company": "Waybill",
+   "domain": "waybill.to",
+   "candidates": [
+    {
+     "address": "r****@waybill.to",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.12
+     }
+    },
+    {
+     "address": "r***********@waybill.to",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.12
+     }
+    }
+   ]
+  },
+  {
+   "slug": "waybill",
+   "person": "Tushar Goyal",
+   "company": "Waybill",
+   "domain": "waybill.to",
+   "candidates": [
+    {
+     "address": "t*****@waybill.to",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.12
+     }
+    },
+    {
+     "address": "t***********@waybill.to",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.12
+     }
+    }
+   ]
+  },
+  {
+   "slug": "waybill",
+   "person": null,
+   "company": "Waybill",
+   "domain": "waybill.to",
+   "candidates": [
+    {
+     "address": "hello@waybill.to",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.waybill.to",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.12
+     }
+    }
+   ]
+  },
+  {
+   "slug": "bolna-ai",
+   "person": "Maitreya Wagh",
+   "company": "Bolna AI",
+   "domain": "bolna.ai",
+   "candidates": [
+    {
+     "address": "m*******@bolna.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.27
+     }
+    },
+    {
+     "address": "m************@bolna.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.27
+     }
+    }
+   ]
+  },
+  {
+   "slug": "bolna-ai",
+   "person": "Prateek Sachan",
+   "company": "Bolna AI",
+   "domain": "bolna.ai",
+   "candidates": [
+    {
+     "address": "p******@bolna.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.27
+     }
+    },
+    {
+     "address": "p*************@bolna.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.27
+     }
+    }
+   ]
+  },
+  {
+   "slug": "efficient-computation-inc",
+   "person": "Samrath Chadha",
+   "company": "Efficient Computation Inc.",
+   "domain": "ecomp.so",
+   "candidates": [
+    {
+     "address": "samrath@ecomp.so",
+     "public": true,
+     "method": "published_named",
+     "pattern": "first",
+     "source_url": "https://ecomp.so",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 2.51
+     }
+    }
+   ]
+  },
+  {
+   "slug": "optifye-ai",
+   "person": "Vivaan Baid",
+   "company": "Optifye.ai",
+   "domain": "optifye.ai",
+   "candidates": [
+    {
+     "address": "v*****@optifye.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.2
+     }
+    },
+    {
+     "address": "v**********@optifye.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "slug": "optifye-ai",
+   "person": "Kushal Mohta",
+   "company": "Optifye.ai",
+   "domain": "optifye.ai",
+   "candidates": [
+    {
+     "address": "k*****@optifye.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.2
+     }
+    },
+    {
+     "address": "k***********@optifye.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "slug": "redapto",
+   "person": "Anirudh Pupneja",
+   "company": "Redapto",
+   "domain": "redapto.com",
+   "candidates": [
+    {
+     "address": "a******@redapto.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.46
+     }
+    },
+    {
+     "address": "a**************@redapto.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.46
+     }
+    }
+   ]
+  },
+  {
+   "slug": "redapto",
+   "person": null,
+   "company": "Redapto",
+   "domain": "redapto.com",
+   "candidates": [
+    {
+     "address": "hello@redapto.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.redapto.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.46
+     }
+    }
+   ]
+  },
+  {
+   "slug": "rowboat-labs",
+   "person": "Arjun Maheswaran",
+   "company": "Rowboat Labs",
+   "domain": "rowboatlabs.com",
+   "candidates": [
+    {
+     "address": "a****@rowboatlabs.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    },
+    {
+     "address": "a***************@rowboatlabs.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "rowboat-labs",
+   "person": "Ramnique Singh",
+   "company": "Rowboat Labs",
+   "domain": "rowboatlabs.com",
+   "candidates": [
+    {
+     "address": "r*******@rowboatlabs.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    },
+    {
+     "address": "r*************@rowboatlabs.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "solari-ai",
+   "person": "Sahil Sinha",
+   "company": "Solari AI",
+   "domain": "usesolari.ai",
+   "candidates": [
+    {
+     "address": "s****@usesolari.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.77
+     }
+    },
+    {
+     "address": "s**********@usesolari.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.77
+     }
+    }
+   ]
+  },
+  {
+   "slug": "clueso",
+   "person": "Akash Anand",
+   "company": "Clueso",
+   "domain": "clueso.io",
+   "candidates": [
+    {
+     "address": "a****@clueso.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "a**********@clueso.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "clueso",
+   "person": "Neel Balar",
+   "company": "Clueso",
+   "domain": "clueso.io",
+   "candidates": [
+    {
+     "address": "n***@clueso.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "n*********@clueso.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "clueso",
+   "person": "Prajwal Prakash",
+   "company": "Clueso",
+   "domain": "clueso.io",
+   "candidates": [
+    {
+     "address": "p******@clueso.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "p**************@clueso.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "clueso",
+   "person": null,
+   "company": "Clueso",
+   "domain": "clueso.io",
+   "candidates": [
+    {
+     "address": "privacy@clueso.io",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://clueso.io",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "drdroid",
+   "person": "Siddarth Jain",
+   "company": "DrDroid",
+   "domain": "drdroid.io",
+   "candidates": [
+    {
+     "address": "s*******@drdroid.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.23
+     }
+    },
+    {
+     "address": "s************@drdroid.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.23
+     }
+    }
+   ]
+  },
+  {
+   "slug": "drdroid",
+   "person": "Dipesh Mittal",
+   "company": "DrDroid",
+   "domain": "drdroid.io",
+   "candidates": [
+    {
+     "address": "d*****@drdroid.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.23
+     }
+    },
+    {
+     "address": "d************@drdroid.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.23
+     }
+    }
+   ]
+  },
+  {
+   "slug": "floworks",
+   "person": "Sarthak Shrivastava",
+   "company": "Floworks",
+   "domain": "floworks.ai",
+   "candidates": [
+    {
+     "address": "s******@floworks.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    },
+    {
+     "address": "s******************@floworks.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "floworks",
+   "person": "Sudipta Biswas",
+   "company": "Floworks",
+   "domain": "floworks.ai",
+   "candidates": [
+    {
+     "address": "s******@floworks.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    },
+    {
+     "address": "s*************@floworks.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "floworks",
+   "person": null,
+   "company": "Floworks",
+   "domain": "floworks.ai",
+   "candidates": [
+    {
+     "address": "business@floworks.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://floworks.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "heysol",
+   "person": "Manik Aggarwal",
+   "company": "CORE",
+   "domain": "getcore.me",
+   "candidates": [
+    {
+     "address": "m****@getcore.me",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "inbound-smtp.us-east-1.amazonaws.com",
+      "provider": "other",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
+      "seconds": 1.27
+     }
+    },
+    {
+     "address": "m*************@getcore.me",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "inbound-smtp.us-east-1.amazonaws.com",
+      "provider": "other",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
+      "seconds": 1.27
+     }
+    }
+   ]
+  },
+  {
+   "slug": "heysol",
+   "person": "Manoj Koncha",
+   "company": "CORE",
+   "domain": "getcore.me",
+   "candidates": [
+    {
+     "address": "m****@getcore.me",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "inbound-smtp.us-east-1.amazonaws.com",
+      "provider": "other",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
+      "seconds": 1.27
+     }
+    },
+    {
+     "address": "m***********@getcore.me",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "inbound-smtp.us-east-1.amazonaws.com",
+      "provider": "other",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
+      "seconds": 1.27
+     }
+    }
+   ]
+  },
+  {
+   "slug": "retape",
+   "person": "Sahil Singla",
+   "company": "Retape",
+   "domain": "retape.ai",
+   "candidates": [
+    {
+     "address": "sahil@retape.ai",
+     "public": true,
+     "method": "published_named",
+     "pattern": "first",
+     "source_url": "https://www.retape.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.48
+     }
+    }
+   ]
+  },
+  {
+   "slug": "retape",
+   "person": "Ankit Goyal",
+   "company": "Retape",
+   "domain": "retape.ai",
+   "candidates": [
+    {
+     "address": "a****@retape.ai",
+     "public": false,
+     "method": "pattern_supported",
+     "pattern": "first",
+     "source_url": "https://www.retape.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.48
+     }
+    }
+   ]
+  },
+  {
+   "slug": "retape",
+   "person": "Shubham Rana",
+   "company": "Retape",
+   "domain": "retape.ai",
+   "candidates": [
+    {
+     "address": "s******@retape.ai",
+     "public": false,
+     "method": "pattern_supported",
+     "pattern": "first",
+     "source_url": "https://www.retape.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.48
+     }
+    }
+   ]
+  },
+  {
+   "slug": "shortloop",
+   "person": "Vishnu Vinjam",
+   "company": "ShortLoop",
+   "domain": "shortloop.dev",
+   "candidates": [
+    {
+     "address": "v*****@shortloop.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.09
+     }
+    },
+    {
+     "address": "v************@shortloop.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.09
+     }
+    }
+   ]
+  },
+  {
+   "slug": "shortloop",
+   "person": "Sumit Mulchandani",
+   "company": "ShortLoop",
+   "domain": "shortloop.dev",
+   "candidates": [
+    {
+     "address": "s****@shortloop.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.09
+     }
+    },
+    {
+     "address": "s****************@shortloop.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.09
+     }
+    }
+   ]
+  },
+  {
+   "slug": "shortloop",
+   "person": "Deepak Thakur",
+   "company": "ShortLoop",
+   "domain": "shortloop.dev",
+   "candidates": [
+    {
+     "address": "d*****@shortloop.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.09
+     }
+    },
+    {
+     "address": "d************@shortloop.dev",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.09
+     }
+    }
+   ]
+  },
+  {
+   "slug": "superapi",
+   "person": "Adithya Kavuluru",
+   "company": "SuperAPI",
+   "domain": "trysuperapi.com",
+   "candidates": [
+    {
+     "address": "a******@trysuperapi.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.74
+     }
+    },
+    {
+     "address": "a***************@trysuperapi.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.74
+     }
+    }
+   ]
+  },
+  {
+   "slug": "100x",
+   "person": "Shardul Lavekar",
+   "company": "100x",
+   "domain": "100x.bot",
+   "candidates": [
+    {
+     "address": "s******@100x.bot",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    },
+    {
+     "address": "s**************@100x.bot",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    }
+   ]
+  },
+  {
+   "slug": "100x",
+   "person": "Parth Mudgal",
+   "company": "100x",
+   "domain": "100x.bot",
+   "candidates": [
+    {
+     "address": "p****@100x.bot",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    },
+    {
+     "address": "p***********@100x.bot",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    }
+   ]
+  },
+  {
+   "slug": "craze",
+   "person": "Kabir Nagral",
+   "company": "Craze",
+   "domain": "craze.ai",
+   "candidates": [
+    {
+     "address": "k****@craze.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "",
+      "provider": null,
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "server closed the connection before RCPT (likely rate limit or IP reputation)",
+      "seconds": 0.01
+     }
+    },
+    {
+     "address": "k***********@craze.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "",
+      "provider": null,
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "server closed the connection before RCPT (likely rate limit or IP reputation)",
+      "seconds": 0.01
+     }
+    }
+   ]
+  },
+  {
+   "slug": "craze",
+   "person": "Deepit Patil",
+   "company": "Craze",
+   "domain": "craze.ai",
+   "candidates": [
+    {
+     "address": "d*****@craze.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "",
+      "provider": null,
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "server closed the connection before RCPT (likely rate limit or IP reputation)",
+      "seconds": 0.01
+     }
+    },
+    {
+     "address": "d***********@craze.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "",
+      "provider": null,
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "server closed the connection before RCPT (likely rate limit or IP reputation)",
+      "seconds": 0.01
+     }
+    }
+   ]
+  },
+  {
+   "slug": "fieldproxy",
+   "person": "Swaroop Vijayakumar",
+   "company": "Fieldproxy",
+   "domain": "fieldproxy.ai",
+   "candidates": [
+    {
+     "address": "s******@fieldproxy.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.25
+     }
+    },
+    {
+     "address": "s******************@fieldproxy.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.25
+     }
+    }
+   ]
+  },
+  {
+   "slug": "fieldproxy",
+   "person": "Balakrishna Balasubramanian",
+   "company": "Fieldproxy",
+   "domain": "fieldproxy.ai",
+   "candidates": [
+    {
+     "address": "b**********@fieldproxy.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.25
+     }
+    },
+    {
+     "address": "b**************************@fieldproxy.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.25
+     }
+    }
+   ]
+  },
+  {
+   "slug": "inferedge",
+   "person": "Aditya Mehta",
+   "company": "InferEdge",
+   "domain": "inferedge.com",
+   "candidates": [
+    {
+     "address": "a*****@inferedge.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    },
+    {
+     "address": "a***********@inferedge.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "slug": "inferedge",
+   "person": "Amal Dani",
+   "company": "InferEdge",
+   "domain": "inferedge.com",
+   "candidates": [
+    {
+     "address": "a***@inferedge.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    },
+    {
+     "address": "a********@inferedge.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "slug": "inferedge",
+   "person": "Omkar Ghaisas",
+   "company": "InferEdge",
+   "domain": "inferedge.com",
+   "candidates": [
+    {
+     "address": "o****@inferedge.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    },
+    {
+     "address": "o************@inferedge.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "slug": "inferedge",
+   "person": null,
+   "company": "InferEdge",
+   "domain": "inferedge.com",
+   "candidates": [
+    {
+     "address": "sales@inferedge.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.inferedge.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    },
+    {
+     "address": "support@inferedge.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.inferedge.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    },
+    {
+     "address": "legal@inferedge.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.inferedge.com/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "slug": "maya-labs",
+   "person": "Sibesh Kar",
+   "company": "Maya Labs",
+   "domain": "mayalabs.io",
+   "candidates": [
+    {
+     "address": "s*****@mayalabs.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.12
+     }
+    },
+    {
+     "address": "s*********@mayalabs.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.12
+     }
+    }
+   ]
+  },
+  {
+   "slug": "maya-labs",
+   "person": "Shubham Mishra",
+   "company": "Maya Labs",
+   "domain": "mayalabs.io",
+   "candidates": [
+    {
+     "address": "s******@mayalabs.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.12
+     }
+    },
+    {
+     "address": "s*************@mayalabs.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.12
+     }
+    }
+   ]
+  },
+  {
+   "slug": "maya-labs",
+   "person": null,
+   "company": "Maya Labs",
+   "domain": "mayalabs.io",
+   "candidates": [
+    {
+     "address": "founders@mayalabs.io",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://mayalabs.io",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.12
+     }
+    },
+    {
+     "address": "humans@mayalabs.io",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://mayalabs.io",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.12
+     }
+    }
+   ]
+  },
+  {
+   "slug": "redbrick-ai",
+   "person": "Derek Lukacs",
+   "company": "RedBrick AI",
+   "domain": "redbrickai.com",
+   "candidates": [
+    {
+     "address": "d****@redbrickai.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.8
+     }
+    },
+    {
+     "address": "d***********@redbrickai.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.8
+     }
+    }
+   ]
+  },
+  {
+   "slug": "slidely-ai",
+   "person": "Apoorve Singhal",
+   "company": "Slidely AI",
+   "domain": "slidely.ai",
+   "candidates": [
+    {
+     "address": "a******@slidely.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "slidely-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
+      "seconds": 0.74
+     }
+    },
+    {
+     "address": "a**************@slidely.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "slidely-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
+      "seconds": 0.74
+     }
+    }
+   ]
+  },
+  {
+   "slug": "slidely-ai",
+   "person": "Nikhil Shah",
+   "company": "Slidely AI",
+   "domain": "slidely.ai",
+   "candidates": [
+    {
+     "address": "n*****@slidely.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "slidely-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
+      "seconds": 0.74
+     }
+    },
+    {
+     "address": "n**********@slidely.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "slidely-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
+      "seconds": 0.74
+     }
+    }
+   ]
+  },
+  {
+   "slug": "slidely-ai",
+   "person": null,
+   "company": "Slidely AI",
+   "domain": "slidely.ai",
+   "candidates": [
+    {
+     "address": "support@slidely.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://slidely.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "slidely-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
+      "seconds": 0.74
+     }
+    }
+   ]
+  },
+  {
+   "slug": "spadeworks",
+   "person": "Vamsee Koneru",
+   "company": "SpadeWorks",
+   "domain": "spadeworks.co",
+   "candidates": [
+    {
+     "address": "v*****@spadeworks.co",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 0,
+      "mx_host": null,
+      "provider": null,
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "invalid",
+      "reason": "domain does not exist",
+      "seconds": 0.16
+     }
+    },
+    {
+     "address": "v************@spadeworks.co",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 0,
+      "mx_host": null,
+      "provider": null,
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "invalid",
+      "reason": "domain does not exist",
+      "seconds": 0.16
+     }
+    }
+   ]
+  },
+  {
+   "slug": "coulomb-ai",
+   "person": "Khushboo Shrivastava",
+   "company": "Coulomb AI",
+   "domain": "coulomb.ai",
+   "candidates": [
+    {
+     "address": "k*******@coulomb.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "k*******************@coulomb.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "coulomb-ai",
+   "person": "Santanu Mondal",
+   "company": "Coulomb AI",
+   "domain": "coulomb.ai",
+   "candidates": [
+    {
+     "address": "s******@coulomb.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "s*************@coulomb.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "coulomb-ai",
+   "person": null,
+   "company": "Coulomb AI",
+   "domain": "coulomb.ai",
+   "candidates": [
+    {
+     "address": "info@coulomb.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://coulomb.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "kalam-labs",
+   "person": "Ahmad Faraaz",
+   "company": "Kalam Labs",
+   "domain": "kalamlabs.in",
+   "candidates": [
+    {
+     "address": "a****@kalamlabs.in",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "a***********@kalamlabs.in",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "kalam-labs",
+   "person": "Sashakt Tripathi",
+   "company": "Kalam Labs",
+   "domain": "kalamlabs.in",
+   "candidates": [
+    {
+     "address": "s******@kalamlabs.in",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "s***************@kalamlabs.in",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "kalam-labs",
+   "person": "Harshit Awasthi",
+   "company": "Kalam Labs",
+   "domain": "kalamlabs.in",
+   "candidates": [
+    {
+     "address": "h******@kalamlabs.in",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "h**************@kalamlabs.in",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "smallest-ai",
+   "person": "Sudarshan Kamath",
+   "company": "Smallest.ai",
+   "domain": "smallest.ai",
+   "candidates": [
+    {
+     "address": "s********@smallest.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.68
+     }
+    },
+    {
+     "address": "s***************@smallest.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.68
+     }
+    }
+   ]
+  },
+  {
+   "slug": "truefoundry",
+   "person": "Nikunj Bajaj",
+   "company": "TrueFoundry",
+   "domain": "truefoundry.com",
+   "candidates": [
+    {
+     "address": "n*****@truefoundry.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "n***********@truefoundry.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "truefoundry",
+   "person": "Anuraag Gutgutia",
+   "company": "TrueFoundry",
+   "domain": "truefoundry.com",
+   "candidates": [
+    {
+     "address": "a******@truefoundry.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "a***************@truefoundry.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "truefoundry",
+   "person": "Abhishek Choudhary",
+   "company": "TrueFoundry",
+   "domain": "truefoundry.com",
+   "candidates": [
+    {
+     "address": "a*******@truefoundry.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.1
+     }
+    },
+    {
+     "address": "a*****************@truefoundry.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.1
+     }
+    }
+   ]
+  },
+  {
+   "slug": "flytbase",
+   "person": "Nitin Gupta",
+   "company": "FlytBase",
+   "domain": "flytbase.com",
+   "candidates": [
+    {
+     "address": "n****@flytbase.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.26
+     }
+    },
+    {
+     "address": "n**********@flytbase.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.26
+     }
+    }
+   ]
+  },
+  {
+   "slug": "flytbase",
+   "person": null,
+   "company": "FlytBase",
+   "domain": "flytbase.com",
+   "candidates": [
+    {
+     "address": "contact@flytbase.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://flytbase.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.26
+     }
+    },
+    {
+     "address": "support@flytbase.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://flytbase.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.26
+     }
+    }
+   ]
+  }
+ ]
+}

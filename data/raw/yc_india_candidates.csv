@@ -1,0 +1,40 @@
+slug,name,batch,team_size,hiring,locations,website,one_liner,themes,yc_url
+cardboard,Cardboard,Winter 2026,8,True,"Bengaluru, KA, India",https://cardboard.ai,AI video editor (raw footage into finished videos),agents;devtools;infra;vision;llm,https://www.ycombinator.com/companies/cardboard
+kailash-labs,Kailash Labs,Fall 2026,2,False,"Bengaluru, KA, India",https://www.kailashlabs.com/,A factory for small and specialized video reasoning models,robotics;vision;llm,https://www.ycombinator.com/companies/kailash-labs
+lab0,Lab0,Spring 2026,10,True,"Bengaluru, KA, India",https://lab0.ai,Agent harness for ERP implementations,agents;llm,https://www.ycombinator.com/companies/lab0
+ramain,RamAIn,Winter 2026,7,True,"Bengaluru, KA, India",https://ramain.ai,RamAIn - AI Employees with a computer to perform business tasks just…,agents;infra;robotics;llm,https://www.ycombinator.com/companies/ramain
+ressl-ai,Ressl AI,Winter 2026,3,False,"Bengaluru, KA, India",https://ressl.ai,"Train, eval and build autonomous agents",agents;devtools;evals;robotics;llm,https://www.ycombinator.com/companies/ressl-ai
+result,Result,Spring 2026,2,False,"Mumbai, MH, India",https://result.dev/,Where new internet entrepreneurs build and run their companies,agents;devtools,https://www.ycombinator.com/companies/result
+waybill,Waybill,Summer 2026,3,False,"Bengaluru, KA, India",https://www.waybill.to/,Agentic procurement & inventory for deep tech teams.,agents;llm,https://www.ycombinator.com/companies/waybill
+bolna-ai,Bolna AI,Fall 2025,21,True,"Bengaluru, KA, India",https://bolna.ai,Voice AI to enable India's next billion,agents;voice;infra;llm,https://www.ycombinator.com/companies/bolna-ai
+efficient-computation-inc,Efficient Computation Inc.,Fall 2025,4,False,"Bengaluru, KA, India",https://ecomp.so/,building principled reinforcement learning environments,evals;llm,https://www.ycombinator.com/companies/efficient-computation-inc
+optifye-ai,Optifye.ai,Winter 2025,12,True,"New Delhi, DL, India",https://www.optifye.ai,AI cameras for workforce monitoring ,infra;vision;llm,https://www.ycombinator.com/companies/optifye-ai
+redapto,Redapto,Fall 2025,7,False,"Bengaluru, KA, India",https://www.redapto.com/,Intelligence that moves the world,agents;llm,https://www.ycombinator.com/companies/redapto
+rowboat-labs,Rowboat Labs,Summer 2024,3,False,"Bengaluru, KA, India; Remote",https://www.rowboatlabs.com,Open-source AI coworker with memory ,agents;devtools;infra;llm,https://www.ycombinator.com/companies/rowboat-labs
+solari-ai,Solari AI,Winter 2024,1,False,"Mumbai, MH, India",https://www.usesolari.ai/,Gives non-technical team members agents that work right out of the box,agents;llm,https://www.ycombinator.com/companies/solari-ai
+clueso,Clueso,Winter 2023,25,False,"Bengaluru, KA, India",https://clueso.io,Create beautiful videos & docs for any product or process in minutes,vision;llm,https://www.ycombinator.com/companies/clueso
+drdroid,DrDroid,Winter 2023,8,False,"Bengaluru, KA, India",https://drdroid.io/,Your best friend in production.,agents;voice;devtools;infra;llm,https://www.ycombinator.com/companies/drdroid
+floworks,Floworks,Winter 2023,20,False,"Bengaluru, KA, India",https://floworks.ai/,Hire the best AI Sales employees | AI SDR | AI RevOps | AI EA,agents;voice;robotics;llm,https://www.ycombinator.com/companies/floworks
+heysol,CORE,Summer 2023,3,False,"Bengaluru, KA, India",https://getcore.me,Your AI butler that understands you really well and proactively acts…,devtools;llm,https://www.ycombinator.com/companies/heysol
+retape,Retape,Winter 2023,3,False,"Bengaluru, KA, India; Remote",https://www.retape.ai/,AI Operating System for Debt Settlement,agents;llm,https://www.ycombinator.com/companies/retape
+shortloop,ShortLoop,Winter 2023,8,True,"Bengaluru, KA, India",https://shortloop.dev/,Phone AI that Captures Every Dealership Revenue Opportunity,agents;voice;llm,https://www.ycombinator.com/companies/shortloop
+superapi,SuperAPI,Winter 2023,2,False,"Bengaluru, KA, India",https://trysuperapi.com,Programmable API gateway that makes APIs cacheable,devtools,https://www.ycombinator.com/companies/superapi
+100x,100x,Summer 2022,3,False,"Bengaluru, KA, India",https://100x.bot?utm_source=inbound&utm_medium=bookface&utm_campaign=yc&utm_id=122,"Create, Share, and Monetize AI Agents",agents;llm,https://www.ycombinator.com/companies/100x
+apollo-3,Apollo,Winter 2022,11,True,"Bengaluru, KA, India",https://www.apollofirst.xyz/, Payments & Loyalty Infrastructure ,infra,https://www.ycombinator.com/companies/apollo-3
+compup,CompUp,Summer 2022,35,False,"Bengaluru, KA, India",https://www.compup.io,Building a compensation graph to help companies optimise people spend,devtools;evals,https://www.ycombinator.com/companies/compup
+craze,Craze,Summer 2022,8,False,"Mumbai, MH, India",https://www.craze.ai/?utm_source=yc,The AI video platform where creatives make something people watch,agents;vision;llm,https://www.ycombinator.com/companies/craze
+ethosx,EthosX,Summer 2022,2,False,"Claymont, DE, USA; Bengaluru, KA, India; Mumbai, MH, India; Remote",https://www.ethosx.finance/,The protocol for derivatives on blockchains,infra,https://www.ycombinator.com/companies/ethosx
+fieldproxy,Fieldproxy,Winter 2022,15,False,"Chennai, TN, India",http://fieldproxy.ai/,AI-native field service software built around how you work,agents;voice;llm,https://www.ycombinator.com/companies/fieldproxy
+inferedge,InferEdge,Winter 2022,20,True,"MH, India",https://www.inferedge.com,AI solutions for investment firms under a forward deployed model,agents;llm,https://www.ycombinator.com/companies/inferedge
+landeed,Landeed,Summer 2022,35,True,"Hyderabad, Telangana, India",https://www.landeed.com/,"Landeed is India’s digital infrastructure for property intelligence,…",infra;llm,https://www.ycombinator.com/companies/landeed
+maya-labs,Maya Labs,Summer 2022,5,False,"Bengaluru, KA, India",https://mayalabs.io,Building self-programming machines,robotics;llm,https://www.ycombinator.com/companies/maya-labs
+primevault,PrimeVault,Summer 2022,11,True,"Bengaluru, KA, India; Remote",https://www.primevault.com,Infrastructure powering stablecoin and digital finance,infra,https://www.ycombinator.com/companies/primevault
+redbrick-ai,RedBrick AI,Winter 2022,13,False,"Claymont, DE, USA; MH, India",https://redbrickai.com,Rapid medical data annotation,infra;evals;llm,https://www.ycombinator.com/companies/redbrick-ai
+slidely-ai,Slidely AI,Summer 2022,5,False,"Bengaluru, KA, India",https://slidely.ai/,"AI for professional PowerPoint presentations, available in PowerPoint",agents;llm,https://www.ycombinator.com/companies/slidely-ai
+spadeworks,SpadeWorks,Winter 2022,13,False,"Hyderabad, Telangana, India",https://www.spadeworks.co,AI agents that turn every call into revenue for trade businesses,agents;voice;llm,https://www.ycombinator.com/companies/spadeworks
+algouniversity,AlgoUniversity,Summer 2021,40,True,"Bengaluru, KA, India",http://algouniversity.com/,Building Job driven Virtual Tech University for India 🇮🇳,infra,https://www.ycombinator.com/companies/algouniversity
+coulomb-ai,Coulomb AI,Summer 2021,10,True,"Bengaluru, KA, India",https://coulomb.ai/,Battery Observability Platform for Electric Vehicles,devtools;vision;llm,https://www.ycombinator.com/companies/coulomb-ai
+kalam-labs,Kalam Labs,Summer 2021,10,True,India,http://www.kalamlabs.in,Autonomous Stratospheric UAVs,agents;robotics;llm,https://www.ycombinator.com/companies/kalam-labs
+odwen,ODWEN,Summer 2021,21,False,"Delhi, DL, India",https://www.odwen.co.in,AirBnB for Small Warehouses,robotics,https://www.ycombinator.com/companies/odwen
+spark-studio,Spark Studio,Summer 2021,27,False,"Bengaluru, KA, India",https://sparkstudio.co,The most magical personal Voice-Led AI English Learning Buddy for Kids,voice;llm,https://www.ycombinator.com/companies/spark-studio
+zoko,ZOKO,Winter 2021,18,False,"Bengaluru, KA, India",https://www.zoko.io/,Better Business on WhatsApp,infra;llm,https://www.ycombinator.com/companies/zoko

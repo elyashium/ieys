@@ -1,0 +1,122 @@
+"""Polite fetching for the seed and email study scripts. The running app never fetches.
+
+Rules enforced here, in code:
+  * robots.txt is read once per host and every URL is checked against it
+  * at least MIN_GAP seconds between two requests to the same host
+  * every response (or refusal) is cached on disk, so a rebuild works offline
+  * hosts on the do-not-automate list are refused outright, whatever robots.txt says
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
+
+import httpx
+
+from .config import DATA
+
+UA = "coldreach-research/0.1 (student project; reads robots.txt; 1 req per 2s per host)"
+MIN_GAP = 2.0
+CACHE = DATA / "cache"
+# Sites whose terms forbid automated collection or need a login. Used for manual discovery only.
+NEVER_AUTOMATE = ("linkedin.com", "wellfound.com", "angel.co", "crunchbase.com", "tracxn.com",
+                  "careerlift", "foorilla.com", "glassdoor", "naukri.com")
+
+
+@dataclass
+class Page:
+    url: str
+    status: int            # HTTP status, or 0 when we did not fetch
+    text: str
+    fetched_at: str
+    robots: str            # allowed | disallowed | blocked_by_policy | robots_unreachable
+    from_cache: bool = False
+
+
+class PoliteFetcher:
+    def __init__(self, offline: bool = False):
+        self.offline = offline
+        self.client = httpx.Client(headers={"User-Agent": UA}, timeout=20, follow_redirects=True)
+        self._robots: dict[str, RobotFileParser | None] = {}
+        self._last: dict[str, float] = {}
+        self._lock = threading.Lock()
+        CACHE.mkdir(parents=True, exist_ok=True)
+
+    # -- cache -------------------------------------------------------------
+    @staticmethod
+    def _key(url: str) -> Path:
+        return CACHE / (hashlib.sha1(url.encode()).hexdigest()[:16] + ".json")
+
+    def _read_cache(self, url: str) -> Page | None:
+        p = self._key(url)
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            return Page(**d, from_cache=True)
+        return None
+
+    def _write_cache(self, page: Page) -> None:
+        d = page.__dict__.copy()
+        d.pop("from_cache")
+        self._key(page.url).write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+
+    # -- politeness --------------------------------------------------------
+    def _wait(self, host: str) -> None:
+        with self._lock:
+            gap = time.time() - self._last.get(host, 0)
+            if gap < MIN_GAP:
+                time.sleep(MIN_GAP - gap)
+            self._last[host] = time.time()
+
+    def robots_ok(self, url: str) -> str:
+        host = urlparse(url).netloc.lower()
+        if any(b in host for b in NEVER_AUTOMATE):
+            return "blocked_by_policy"
+        if host not in self._robots:
+            rp = RobotFileParser()
+            try:
+                self._wait(host)
+                r = self.client.get(f"https://{host}/robots.txt")
+                if r.status_code >= 400:
+                    rp.parse([])            # no robots.txt means everything is allowed
+                else:
+                    rp.parse(r.text.splitlines())
+                self._robots[host] = rp
+            except httpx.HTTPError:
+                self._robots[host] = None
+        rp = self._robots[host]
+        if rp is None:
+            return "robots_unreachable"
+        return "allowed" if rp.can_fetch(UA, url) else "disallowed"
+
+    def get(self, url: str, use_cache: bool = True) -> Page:
+        if use_cache:
+            cached = self._read_cache(url)
+            if cached:
+                return cached
+        now = time.strftime("%Y-%m-%dT%H:%M:%S")
+        if self.offline:
+            return Page(url, 0, "", now, "offline")
+        verdict = self.robots_ok(url)
+        if verdict != "allowed":
+            page = Page(url, 0, "", now, verdict)
+            self._write_cache(page)
+            return page
+        host = urlparse(url).netloc.lower()
+        self._wait(host)
+        for attempt in range(3):                       # small backoff wrapper
+            try:
+                r = self.client.get(url)
+                text = r.text if "html" in r.headers.get("content-type", "") or "json" in r.headers.get("content-type", "") else ""
+                page = Page(url, r.status_code, text[:600_000], now, "allowed")
+                break
+            except httpx.HTTPError as e:
+                page = Page(url, 0, f"error: {type(e).__name__}", now, "allowed")
+                time.sleep(2 * (attempt + 1))
+        self._write_cache(page)
+        return page

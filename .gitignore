@@ -1,0 +1,18 @@
+# secrets and private runtime data (your CV, drafts, outbox, full email study)
+.env
+.data/
+outbox/
+*.eml
+# raw caches (rebuildable with fetch_sources.py)
+data/cache/
+data/raw/yc_oss_all.json
+# python / node
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+# model caches
+.cache/
+*.gguf

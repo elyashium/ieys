@@ -1,0 +1,326 @@
+{
+ "frozen_at": "2026-12-06T02:04:28",
+ "rule": "every founder confirmed on a public page",
+ "founders": [
+  {
+   "slug": "cardboard",
+   "person": "Saksham Aggarwal",
+   "domain": "cardboard.ai"
+  },
+  {
+   "slug": "cardboard",
+   "person": "Ishan Sharma",
+   "domain": "cardboard.ai"
+  },
+  {
+   "slug": "kailash-labs",
+   "person": "Shubham Sharma",
+   "domain": "kailashlabs.com"
+  },
+  {
+   "slug": "lab0",
+   "person": "Onkar Borade",
+   "domain": "lab0.ai"
+  },
+  {
+   "slug": "lab0",
+   "person": "Lakshya Gupta",
+   "domain": "lab0.ai"
+  },
+  {
+   "slug": "lab0",
+   "person": "Sujay Srivastava",
+   "domain": "lab0.ai"
+  },
+  {
+   "slug": "ramain",
+   "person": "Shourya Vir Jain",
+   "domain": "ramain.ai"
+  },
+  {
+   "slug": "ramain",
+   "person": "Vansh Ramani",
+   "domain": "ramain.ai"
+  },
+  {
+   "slug": "ressl-ai",
+   "person": "Arushi Gandhi",
+   "domain": "ressl.ai"
+  },
+  {
+   "slug": "ressl-ai",
+   "person": "Abhishek E",
+   "domain": "ressl.ai"
+  },
+  {
+   "slug": "result",
+   "person": "Aaryan Kushwah",
+   "domain": "result.dev"
+  },
+  {
+   "slug": "result",
+   "person": "Savio Martin",
+   "domain": "result.dev"
+  },
+  {
+   "slug": "waybill",
+   "person": "Rishi Laddha",
+   "domain": "waybill.to"
+  },
+  {
+   "slug": "waybill",
+   "person": "Tushar Goyal",
+   "domain": "waybill.to"
+  },
+  {
+   "slug": "bolna-ai",
+   "person": "Maitreya Wagh",
+   "domain": "bolna.ai"
+  },
+  {
+   "slug": "bolna-ai",
+   "person": "Prateek Sachan",
+   "domain": "bolna.ai"
+  },
+  {
+   "slug": "efficient-computation-inc",
+   "person": "Samrath Chadha",
+   "domain": "ecomp.so"
+  },
+  {
+   "slug": "optifye-ai",
+   "person": "Vivaan Baid",
+   "domain": "optifye.ai"
+  },
+  {
+   "slug": "optifye-ai",
+   "person": "Kushal Mohta",
+   "domain": "optifye.ai"
+  },
+  {
+   "slug": "redapto",
+   "person": "Anirudh Pupneja",
+   "domain": "redapto.com"
+  },
+  {
+   "slug": "rowboat-labs",
+   "person": "Arjun Maheswaran",
+   "domain": "rowboatlabs.com"
+  },
+  {
+   "slug": "rowboat-labs",
+   "person": "Ramnique Singh",
+   "domain": "rowboatlabs.com"
+  },
+  {
+   "slug": "solari-ai",
+   "person": "Sahil Sinha",
+   "domain": "usesolari.ai"
+  },
+  {
+   "slug": "clueso",
+   "person": "Akash Anand",
+   "domain": "clueso.io"
+  },
+  {
+   "slug": "clueso",
+   "person": "Neel Balar",
+   "domain": "clueso.io"
+  },
+  {
+   "slug": "clueso",
+   "person": "Prajwal Prakash",
+   "domain": "clueso.io"
+  },
+  {
+   "slug": "drdroid",
+   "person": "Siddarth Jain",
+   "domain": "drdroid.io"
+  },
+  {
+   "slug": "drdroid",
+   "person": "Dipesh Mittal",
+   "domain": "drdroid.io"
+  },
+  {
+   "slug": "floworks",
+   "person": "Sarthak Shrivastava",
+   "domain": "floworks.ai"
+  },
+  {
+   "slug": "floworks",
+   "person": "Sudipta Biswas",
+   "domain": "floworks.ai"
+  },
+  {
+   "slug": "heysol",
+   "person": "Manik Aggarwal",
+   "domain": "getcore.me"
+  },
+  {
+   "slug": "heysol",
+   "person": "Manoj Koncha",
+   "domain": "getcore.me"
+  },
+  {
+   "slug": "retape",
+   "person": "Sahil Singla",
+   "domain": "retape.ai"
+  },
+  {
+   "slug": "retape",
+   "person": "Ankit Goyal",
+   "domain": "retape.ai"
+  },
+  {
+   "slug": "retape",
+   "person": "Shubham Rana",
+   "domain": "retape.ai"
+  },
+  {
+   "slug": "shortloop",
+   "person": "Vishnu Vinjam",
+   "domain": "shortloop.dev"
+  },
+  {
+   "slug": "shortloop",
+   "person": "Sumit Mulchandani",
+   "domain": "shortloop.dev"
+  },
+  {
+   "slug": "shortloop",
+   "person": "Deepak Thakur",
+   "domain": "shortloop.dev"
+  },
+  {
+   "slug": "superapi",
+   "person": "Adithya Kavuluru",
+   "domain": "trysuperapi.com"
+  },
+  {
+   "slug": "100x",
+   "person": "Shardul Lavekar",
+   "domain": "100x.bot"
+  },
+  {
+   "slug": "100x",
+   "person": "Parth Mudgal",
+   "domain": "100x.bot"
+  },
+  {
+   "slug": "craze",
+   "person": "Kabir Nagral",
+   "domain": "craze.ai"
+  },
+  {
+   "slug": "craze",
+   "person": "Deepit Patil",
+   "domain": "craze.ai"
+  },
+  {
+   "slug": "fieldproxy",
+   "person": "Swaroop Vijayakumar",
+   "domain": "fieldproxy.ai"
+  },
+  {
+   "slug": "fieldproxy",
+   "person": "Balakrishna Balasubramanian",
+   "domain": "fieldproxy.ai"
+  },
+  {
+   "slug": "inferedge",
+   "person": "Aditya Mehta",
+   "domain": "inferedge.com"
+  },
+  {
+   "slug": "inferedge",
+   "person": "Amal Dani",
+   "domain": "inferedge.com"
+  },
+  {
+   "slug": "inferedge",
+   "person": "Omkar Ghaisas",
+   "domain": "inferedge.com"
+  },
+  {
+   "slug": "maya-labs",
+   "person": "Sibesh Kar",
+   "domain": "mayalabs.io"
+  },
+  {
+   "slug": "maya-labs",
+   "person": "Shubham Mishra",
+   "domain": "mayalabs.io"
+  },
+  {
+   "slug": "redbrick-ai",
+   "person": "Derek Lukacs",
+   "domain": "redbrickai.com"
+  },
+  {
+   "slug": "slidely-ai",
+   "person": "Apoorve Singhal",
+   "domain": "slidely.ai"
+  },
+  {
+   "slug": "slidely-ai",
+   "person": "Nikhil Shah",
+   "domain": "slidely.ai"
+  },
+  {
+   "slug": "spadeworks",
+   "person": "Vamsee Koneru",
+   "domain": "spadeworks.co"
+  },
+  {
+   "slug": "coulomb-ai",
+   "person": "Khushboo Shrivastava",
+   "domain": "coulomb.ai"
+  },
+  {
+   "slug": "coulomb-ai",
+   "person": "Santanu Mondal",
+   "domain": "coulomb.ai"
+  },
+  {
+   "slug": "kalam-labs",
+   "person": "Ahmad Faraaz",
+   "domain": "kalamlabs.in"
+  },
+  {
+   "slug": "kalam-labs",
+   "person": "Sashakt Tripathi",
+   "domain": "kalamlabs.in"
+  },
+  {
+   "slug": "kalam-labs",
+   "person": "Harshit Awasthi",
+   "domain": "kalamlabs.in"
+  },
+  {
+   "slug": "smallest-ai",
+   "person": "Sudarshan Kamath",
+   "domain": "smallest.ai"
+  },
+  {
+   "slug": "truefoundry",
+   "person": "Nikunj Bajaj",
+   "domain": "truefoundry.com"
+  },
+  {
+   "slug": "truefoundry",
+   "person": "Anuraag Gutgutia",
+   "domain": "truefoundry.com"
+  },
+  {
+   "slug": "truefoundry",
+   "person": "Abhishek Choudhary",
+   "domain": "truefoundry.com"
+  },
+  {
+   "slug": "flytbase",
+   "person": "Nitin Gupta",
+   "domain": "flytbase.com"
+  }
+ ]
+}
