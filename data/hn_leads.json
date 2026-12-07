@@ -1,0 +1,580 @@
+{
+ "source": "Hacker News 'Who is hiring?' threads via the public HN Search API (hn.algolia.com/api)",
+ "fetched": "2026-12-07",
+ "threads": [
+  {
+   "id": "50716606",
+   "title": "Ask HN: Who is hiring? (December 2026)",
+   "comments": 289
+  },
+  {
+   "id": "50338728",
+   "title": "Ask HN: Who is hiring? (November 2026)",
+   "comments": 374
+  },
+  {
+   "id": "49922569",
+   "title": "Ask HN: Who is hiring? (October 2026)",
+   "comments": 377
+  },
+  {
+   "id": "49522897",
+   "title": "Ask HN: Who is hiring? (September 2026)",
+   "comments": 386
+  },
+  {
+   "id": "49156683",
+   "title": "Ask HN: Who is hiring? (August 2026)",
+   "comments": 363
+  },
+  {
+   "id": "48747976",
+   "title": "Ask HN: Who is hiring? (July 2026)",
+   "comments": 415
+  }
+ ],
+ "counts": {
+  "job_posts_read": 1376,
+  "india_companies": 14,
+  "with_published_email": 6,
+  "with_core_theme": 11,
+  "posted_in_2_or_more_months": 2,
+  "large_companies_left_out": 3
+ },
+ "large_companies_left_out": [
+  "Tech Mahindra’s Cloud Advisory division",
+  "Wipro.com",
+  "Tech Mahindra"
+ ],
+ "leads": [
+  {
+   "company": "Microcom",
+   "big_company": false,
+   "header": "Microcom | Generative AI Engineer – LLM, RAG, Python | REMOTE (India) | Full-time | ₹12–22 LPA",
+   "roles": [
+    "Generative AI Engineer"
+   ],
+   "location": [
+    "REMOTE (India)",
+    "Full-time"
+   ],
+   "india_line": "Microcom | Generative AI Engineer – LLM, RAG, Python | REMOTE (India) | Full-time | ₹12–22 LPA",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "careers@microcom.ca"
+   ],
+   "themes": [
+    "agents",
+    "rag",
+    "devtools",
+    "llm"
+   ],
+   "fit": [
+    "agents",
+    "devtools",
+    "llm",
+    "rag"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "microcommrs",
+   "posted": "2026-12-02",
+   "thread": "Ask HN: Who is hiring? (December 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50723810",
+   "excerpt": "MICROCOM Group (Montreal, founded 1992; IT infrastructure, cybersecurity, business applications) is building an AI-driven management system for SMEs. A beta is in production: AI agents write, test and ship much of the code under our team's supervision. You'll own a section of the system as its product owner: find out why an AI agent gets stuck and fix it for good (prompts, tools, guardrails, retrieval), grow our know",
+   "months": [
+    "2026-12"
+   ],
+   "email_checks": {
+    "careers@microcom.ca": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (554): 5.5.4 Your IP address 119.252.197.17 has a bad reputation. To unblock visit https://cloud-",
+     "provider": "other"
+    }
+   }
+  },
+  {
+   "company": "Irash Tech",
+   "big_company": false,
+   "header": "Irash Tech | Business Development Manager (Freelance, Commission-only) | REMOTE (Worldwide) | Contract",
+   "roles": [],
+   "location": [
+    "REMOTE (Worldwide)",
+    "Contract"
+   ],
+   "india_line": "Irash Tech is a small AI-focused development agency based in Hyderabad, India. We build web apps (Next.js, React, Node), mobile apps (React Native/Expo) and AI automation (LLM integrations, RAG, document processing, n8n/Python workflows) for startups and small businesses.",
+   "site": "https://www.irashtech.com/careers/business-development-manager",
+   "apply": "",
+   "emails": [
+    "hello@irashtech.com"
+   ],
+   "themes": [
+    "rag",
+    "automation",
+    "llm"
+   ],
+   "fit": [
+    "automation",
+    "llm",
+    "rag"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "adi_singh_21",
+   "posted": "2026-10-13",
+   "thread": "Ask HN: Who is hiring? (October 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50068986",
+   "excerpt": "Irash Tech is a small AI-focused development agency based in Hyderabad, India. We build web apps (Next.js, React, Node), mobile apps (React Native/Expo) and AI automation (LLM integrations, RAG, document processing, n8n/Python workflows) for startups and small businesses. I'm the founder, an engineer with 7+ years in full-stack and AI, and I handle scoping and delivery. I'm looking for people anywhere in the world wh",
+   "months": [
+    "2026-10"
+   ],
+   "email_checks": {
+    "hello@irashtech.com": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Logen.io",
+   "big_company": false,
+   "header": "Logen.io | Founding Full-stack / AI Engineer | Bengaluru, India | REMOTE | Full-time / Contract",
+   "roles": [
+    "Founding Full-stack / AI Engineer"
+   ],
+   "location": [
+    "Bengaluru, India",
+    "REMOTE",
+    "Full-time / Contract"
+   ],
+   "india_line": "Logen.io | Founding Full-stack / AI Engineer | Bengaluru, India | REMOTE | Full-time / Contract",
+   "site": "https://logen.io",
+   "apply": "",
+   "emails": [
+    "shvilesh@logen.io"
+   ],
+   "themes": [
+    "devtools",
+    "llm"
+   ],
+   "fit": [
+    "devtools",
+    "llm"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "shvilesh-logen",
+   "posted": "2026-07-02",
+   "thread": "Ask HN: Who is hiring? (July 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=48760654",
+   "excerpt": "Logen.io is building an AI app builder for real production apps — not just toy prototypes. The goal is to let users go from idea → working web app → deployable product, with auth, database, payments, custom domains, and editable app structure built in. We’re looking for a founding engineer who can own core product and infra areas end-to-end.",
+   "months": [
+    "2026-07"
+   ],
+   "email_checks": {
+    "shvilesh@logen.io": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "InterviewSparrow",
+   "big_company": false,
+   "header": "InterviewSparrow | Staff Software Engineer (MERN + LangChain) | REMOTE (India) | Full-time | ₹45-65 LPA",
+   "roles": [
+    "Staff Software Engineer (MERN + LangChain)"
+   ],
+   "location": [
+    "REMOTE (India)",
+    "Full-time"
+   ],
+   "india_line": "InterviewSparrow | Staff Software Engineer (MERN + LangChain) | REMOTE (India) | Full-time | ₹45-65 LPA",
+   "site": "https://interviewsparrow.ai/careers/staff-software-engineer?utm_source=hackernews&utm_medium=job",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "evals",
+    "llm"
+   ],
+   "fit": [
+    "evals",
+    "llm"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": 3,
+   "author": "InterviewSparro",
+   "posted": "2026-12-01",
+   "thread": "Ask HN: Who is hiring? (December 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50719210",
+   "excerpt": "We built an AI that runs the first round of a job interview out loud: it asks, listens, follows up on what the candidate said, and quotes the evidence behind every score. It's live. You'd lead a team of 3 engineers across React, Node/Express and MongoDB, and own the LLM layer in LangChain (interview flow, rubric scoring, evals).",
+   "months": [
+    "2026-12"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "DocsDocs Technologies",
+   "big_company": false,
+   "header": "DocsDocs Technologies | Software Engineer (AI / Automation) | REMOTE (US or India) | Full-time | US: $20/hr + equity; India: USD 1,500/month | https://docs-docs.com",
+   "roles": [
+    "Software Engineer (AI / Automation)"
+   ],
+   "location": [
+    "REMOTE (US or India)",
+    "Full-time",
+    "US: $20/hr + equity; India: USD 1,500/month"
+   ],
+   "india_line": "DocsDocs Technologies | Software Engineer (AI / Automation) | REMOTE (US or India) | Full-time | US: $20/hr + equity; India: USD 1,500/month | https://docs-docs.com",
+   "site": "https://docs-docs.com",
+   "apply": "",
+   "emails": [
+    "careers@docs-docs.com"
+   ],
+   "themes": [
+    "voice",
+    "automation"
+   ],
+   "fit": [
+    "automation",
+    "voice"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "docsdocstech",
+   "posted": "2026-12-05",
+   "thread": "Ask HN: Who is hiring? (December 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50769237",
+   "excerpt": "We build software that does US dental insurance work: eligibility checks, claims and payment posting. Small US team; you work directly with the founders every day, on calls, and ship across the whole product. The work:",
+   "months": [
+    "2026-12"
+   ],
+   "email_checks": {
+    "careers@docs-docs.com": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Oscilar.com",
+   "big_company": false,
+   "header": "Oscilar.com | VPE, Manager - AI Agents,Sr/Staff Software Engineers, Data Scientist, FDE, PM| REMOTE (US/Canada/Brazil/Poland/UK/India) Full-time AI Risk Decisioning™ platform that helps organizations manage onboarding, fraud, credit, and compliance risks Open roles: - Vice President of Engineering, Manager of AI Agents, Sr./Staff Analytics & Data Architecture Engineer (US/Canada) - Sr./Staff Java ",
+   "roles": [
+    "VPE, Manager - AI Agents,Sr/Staff Software Engineers, Data Scientist, FDE, PM"
+   ],
+   "location": [
+    "REMOTE (US/Canada/Brazil/Poland/UK/India) Full-time AI Risk Decisioning™ platform that helps organizations manage onboarding, fraud, credit, and compliance risks Open roles: - Vice President of Engineering, Manager of AI Agents, Sr./Staff Analytics & Data Architecture Engineer (US/Canada) - Sr./Staff Java"
+   ],
+   "india_line": "Oscilar.com | VPE, Manager - AI Agents,Sr/Staff Software Engineers, Data Scientist, FDE, PM| REMOTE (US/Canada/Brazil/Poland/UK/India) Full-time AI Risk Decisioning™ platform that helps organizations manage onboarding, fraud, credit, and compliance risks Open roles: - Vice President of Engineering, Manager of AI Agents, Sr./Staff Analytics & Data Architecture Engineer (US/Canada) - Sr./Staff Java ",
+   "site": "",
+   "apply": "https://jobs.ashbyhq.com/oscilar?utm_source=HackerNews",
+   "emails": [],
+   "themes": [
+    "agents"
+   ],
+   "fit": [
+    "agents"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "Dsuniga14",
+   "posted": "2026-12-04",
+   "thread": "Ask HN: Who is hiring? (December 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50763415",
+   "excerpt": "",
+   "months": [
+    "2026-12",
+    "2026-11",
+    "2026-10",
+    "2026-09",
+    "2026-08"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Stpkr Technologies",
+   "big_company": false,
+   "header": "Stpkr Technologies | Noida, India (Delhi NCR) | ONSITE | Multiple roles",
+   "roles": [],
+   "location": [
+    "Noida, India (Delhi NCR)",
+    "ONSITE"
+   ],
+   "india_line": "Stpkr Technologies | Noida, India (Delhi NCR) | ONSITE | Multiple roles",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "arnav@stpkr.in"
+   ],
+   "themes": [
+    "agents"
+   ],
+   "fit": [
+    "agents"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "arnavpraneet",
+   "posted": "2026-09-01",
+   "thread": "Ask HN: Who is hiring? (September 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=49523558",
+   "excerpt": "Stpkr Technologies is hiring for the following roles to build the next generation of wearable devices. We are currently looking for the following roles but we are also open to interviewing any candidates who feel like they will do their best work here - even if your skillset/experience doesn't fit the current defined roles. Our current team doesn't fit the conventional mold, and we don't expect our future hires will ",
+   "months": [
+    "2026-09",
+    "2026-08"
+   ],
+   "email_checks": {
+    "arnav@stpkr.in": {
+     "status": "verified",
+     "reason": "recipient accepted; random address rejected",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "SentiLink",
+   "big_company": false,
+   "header": "SentiLink | https://www.sentilink.com/ | Engineering & Data Science | REMOTE, HYBRID, and ONSITE (USA & INDIA) | Full Time",
+   "roles": [
+    "Engineering & Data Science"
+   ],
+   "location": [
+    "REMOTE, HYBRID, and ONSITE (USA & INDIA)",
+    "Full Time"
+   ],
+   "india_line": "SentiLink | https://www.sentilink.com/ | Engineering & Data Science | REMOTE, HYBRID, and ONSITE (USA & INDIA) | Full Time",
+   "site": "https://www.sentilink.com/",
+   "apply": "https://jobs.ashbyhq.com/sentilink?utm_source=hacker_news",
+   "emails": [],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "lizwoodfieldta",
+   "posted": "2026-08-03",
+   "thread": "Ask HN: Who is hiring? (August 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=49162509",
+   "excerpt": "At SentiLink, we stop identity fraud at scale. Our products protect banks, fintechs, marketplaces, and leading financial institutions from synthetic identity fraud, identity theft, and emerging threats — analyzing millions of applications while keeping real users moving fast. We’ve seen tremendous traction and are growing extremely quickly. Our real-time APIs have helped verify hundreds of millions of identities, sta",
+   "months": [
+    "2026-08"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Supero",
+   "big_company": false,
+   "header": "Supero | Cloud / Platform Engineer | REMOTE (SF Bay Area, CA, US · Bengaluru, KA, India) | Full-time | https://www.supero.dev/careers/cloud-platform-engineer/",
+   "roles": [
+    "Cloud / Platform Engineer",
+    "https://www.supero.dev/careers/cloud-platform-engineer/"
+   ],
+   "location": [
+    "REMOTE (SF Bay Area, CA, US",
+    "Bengaluru, KA, India)",
+    "Full-time"
+   ],
+   "india_line": "Supero | Cloud / Platform Engineer | REMOTE (SF Bay Area, CA, US · Bengaluru, KA, India) | Full-time | https://www.supero.dev/careers/cloud-platform-engineer/",
+   "site": "https://www.supero.dev/careers/cloud-platform-engineer/",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "infra",
+    "observability",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "srikanthkasa",
+   "posted": "2026-09-05",
+   "thread": "Ask HN: Who is hiring? (September 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=49573833",
+   "excerpt": "We generate full-stack apps and deploy them — a generated app becomes a live URL, on our infrastructure or in the customer's own AWS or GCP account. It's in production and it has more shell script in it than it should. You'd own it, and the mandate is to make it boring. Kubernetes, GCP and AWS deploy paths, CI/CD, observability, cost, tenant boundary. No on-call rotation today — it's the founders and whoever last tou",
+   "months": [
+    "2026-09"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Scripbox",
+   "big_company": false,
+   "header": "Scripbox | Software Engineer (Backend) | Bangalore, India | ONSITE | Full-time",
+   "roles": [
+    "Software Engineer (Backend)"
+   ],
+   "location": [
+    "Bangalore, India",
+    "ONSITE",
+    "Full-time"
+   ],
+   "india_line": "Scripbox | Software Engineer (Backend) | Bangalore, India | ONSITE | Full-time",
+   "site": "https://scripbox.com",
+   "apply": "https://scripbox.darwinbox.in/ms/candidatev2/main/careers/jobDetails/a6b001248e13fd?from=all&utm_source=hackernews&utm_medium=job_board",
+   "emails": [],
+   "themes": [
+    "observability",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "ananthakumaran",
+   "posted": "2026-12-03",
+   "thread": "Ask HN: Who is hiring? (December 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50739101",
+   "excerpt": "Scripbox (https://scripbox.com) is a digital wealth management company based in India. We are a small engineering team looking for a backend developer with 3–6 years of experience. We primarily use Elixir, with some of our older systems written in Ruby. Experience with either language is good to have, but not a requirement. We value strong engineering fundamentals over experience with a specific language or framework",
+   "months": [
+    "2026-12"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "FAVSTAR TECH",
+   "big_company": false,
+   "header": "FAVSTAR TECH | Full Stack, FDE, ML Eng, ML Researcher, DevOps | Trainee - FDE | REMOTE (India/Japan)",
+   "roles": [
+    "Full Stack, FDE, ML Eng, ML Researcher, DevOps"
+   ],
+   "location": [
+    "REMOTE (India/Japan)"
+   ],
+   "india_line": "FAVSTAR TECH | Full Stack, FDE, ML Eng, ML Researcher, DevOps | Trainee - FDE | REMOTE (India/Japan)",
+   "site": "",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "vision"
+   ],
+   "fit": [
+    "vision"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "arbx10",
+   "posted": "2026-12-03",
+   "thread": "Ask HN: Who is hiring? (December 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50753656",
+   "excerpt": "Fluency in Japanese or Sanskrit is a good-to-have requirement. Send 3 URLs to contactrajbasu at gmail dot com:",
+   "months": [
+    "2026-12"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Adalat AI",
+   "big_company": false,
+   "header": "Adalat AI | https://www.adalat.ai | Remote (India) | Go, React, Next.js, k8s",
+   "roles": [
+    "https://www.adalat.ai"
+   ],
+   "location": [
+    "Remote (India)"
+   ],
+   "india_line": "Adalat AI | https://www.adalat.ai | Remote (India) | Go, React, Next.js, k8s",
+   "site": "https://www.adalat.ai",
+   "apply": "",
+   "emails": [],
+   "themes": [],
+   "fit": [],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "agnivade",
+   "posted": "2026-08-06",
+   "thread": "Ask HN: Who is hiring? (August 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=49192593",
+   "excerpt": "We're Hiring at Adalat AI: Join Us in Building the Future of Justice Adalat AI is on a mission to transform India’s judicial system with cutting-edge AI — reimagining courtroom workflows from transcription to summarization, just as UPI transformed payments and Aadhaar revolutionized identity verification. Deployed across 10 states and recently mandated in Andhra Pradesh, our platform is backed by global foundations a",
+   "months": [
+    "2026-08"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Mosaic Wellness",
+   "big_company": false,
+   "header": "Mosaic Wellness| JS, Python, SQL | Mumbai, India | ONSITE | Full-Time",
+   "roles": [],
+   "location": [
+    "Mumbai, India",
+    "ONSITE",
+    "Full-Time"
+   ],
+   "india_line": "Mosaic Wellness| JS, Python, SQL | Mumbai, India | ONSITE | Full-Time",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "ayush.pawar@mosaicwellness.in"
+   ],
+   "themes": [],
+   "fit": [],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "ayushpawar",
+   "posted": "2026-08-06",
+   "thread": "Ask HN: Who is hiring? (August 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=49194021",
+   "excerpt": "I am looking to hire 2 Product Engineers for my team. Experience between 1-4 years. Should have solid dev skills in JS/TS and should have interest in the product/business aspects of the tools you are building. This is a role where you own the tech and the product aspect of the tool. You will be building 0-1 platforms in the platform team (internal or consumer facing) for the brands in our org. We have 5 brands curren",
+   "months": [
+    "2026-08"
+   ],
+   "email_checks": {
+    "ayush.pawar@mosaicwellness.in": {
+     "status": "verified",
+     "reason": "recipient accepted; random address rejected",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "DigitalTolk",
+   "big_company": false,
+   "header": "DigitalTolk is hiring for remote positions across Pakistan, India and Philippines. Right now, we are looking for Senior Software Engineering Manager. Full Job description and to apply at https://talent.digitaltolk.com/candidate/jobs/senior-softwar...",
+   "roles": [],
+   "location": [],
+   "india_line": "DigitalTolk is hiring for remote positions across Pakistan, India and Philippines. Right now, we are looking for Senior Software Engineering Manager. Full Job description and to apply at https://talent.digitaltolk.com/candidate/jobs/senior-softwar...",
+   "site": "https://talent.digitaltolk.com/candidate/jobs/senior-software-engineering-manager-remote",
+   "apply": "",
+   "emails": [],
+   "themes": [],
+   "fit": [],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "syedtariqislam",
+   "posted": "2026-11-03",
+   "thread": "Ask HN: Who is hiring? (November 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=50349601",
+   "excerpt": "",
+   "months": [
+    "2026-11"
+   ],
+   "email_checks": {}
+  }
+ ]
+}

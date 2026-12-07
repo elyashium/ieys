@@ -46,6 +46,11 @@ The chat bot came last. A cold-email assistant you can text fits how people actu
   Each fact keeps its URL and the excerpt it came from. Pay is only taken from labelled full-time posts.
 - **Politeness:** robots.txt is checked for every URL, there are 2 seconds between requests to one host, results are cached to disk, and a hard refusal list covers LinkedIn, Wellfound, Crunchbase and Tracxn. Fetching is one online step that writes `sources.json`. Building the database is a separate offline step, so anyone can rebuild it without touching a site.
 - **Result:** 41 startups and 79 people. 64 founders are confirmed, at 33 startups, and 57 of them have a public bio. A founder from a manual lead counts as confirmed only if the company's own site names them. Five did. The rest show as unconfirmed and are never used in an email.
+- **Hiring now (second list):** Hacker News "Who is hiring?" threads, July to December 2026, read through the public HN Search API (`backend/scripts/hn_hiring.py`, one request per thread, cached).
+  - 1,376 job posts gave 14 companies hiring in India that are not in the main list.
+  - Removed: job seekers posting in the wrong thread, roles marked filled, and 3 large IT firms.
+  - 6 of the 14 published an email for applicants, so these are the only leads that asked to be emailed.
+  - Yield is about 1%, because the threads are mostly US companies. The list stays small, but each lead is current.
 
 ## Email-finding method
 
@@ -75,6 +80,8 @@ Shared inboxes (hello@, careers@) are recorded but never treated as a founder's 
 | Invalid | 2 (the domain does not exist) |
 
 29 of 33 domains run on Google Workspace, and most are catch-all. Only 2 founders had a personal address published by their company.
+
+The 6 addresses published in HN job posts went through the same check: 2 verified, 3 catch-all, 1 unknown. A published address beats any guess, which is why the hiring threads are worth reading even at 1% yield.
 
 **Cost per 1,000 founders:**
 - Checking it ourselves: about 7 minutes of machine time and no money.
@@ -114,6 +121,17 @@ It may only arrange them. Checks then reject a draft that:
 
 You see each sentence linked to its source. A team project says "worked on", never "built".
 
+**Research before the pitch.** Before writing, a research agent reads the startup's own pages: home, product, docs, pricing and changelog (up to 3 extra pages, polite fetch), plus its YC listing and public GitHub repos.
+1. The text is cut into numbered snippets S1, S2 and so on, and my confirmed facts are numbered M1, M2 and so on.
+2. The local model writes a brief: product, customers, signals, hard problems, and what I could offer.
+3. Code then drops:
+   - any point that cites no snippet
+   - any offer whose "because" does not share words with the M fact it cites
+   - any offer that restates a feature they already have
+   - any offer over 30 words
+
+The email follows one shape: something true about them, one small thing I could take on, then a proof line. The proof line is copied from a confirmed project of mine and is never written by the model. In the sample run (docs/SAMPLE_RUN.md), 5 founders took 76 seconds, and every draft passed the checks.
+
 **Keeping emails personal.** Each startup has one hard question I wrote about its real problem. For example, for a voice-AI company: how do you handle a caller switching between Hindi and English mid-sentence? A generic tool cannot invent that, and it is what makes a founder reply.
 
 **Learning your voice.** If you delete the same phrase from 3 or more drafts, ieys suggests banning it. You choose Keep or No thanks, and nothing changes silently.
@@ -125,7 +143,8 @@ You see each sentence linked to its source. A team project says "worked on", nev
 - **dnspython and smtplib:** MX lookups and mailbox checks.
 - **httpx:** the polite fetcher, and the chat channels.
 - **LangGraph:** only for the write, check and rewrite loop, which really is a small graph.
-- **Ollama with qwen2.5:7b-instruct (optional):** a local, open model that returns JSON in a fixed shape. No key, no cost, and nothing leaves the laptop. When it is not running, a deterministic template writes the draft and passes the same checks. The demo and the tests use the template; I did not run the model path on the build machine.
+- **Ollama with qwen2.5:3b-instruct (optional):** a local, open model that returns JSON in a fixed shape, at about 44 tokens per second on a 4 GB GTX 1650. No key, no cost, and nothing leaves the laptop. It writes the research briefs and the pitch emails, and pulls projects from a portfolio site; each project must quote the page. Use the 7B model with 8 GB of VRAM. When no model is running, a deterministic template writes the draft and passes the same checks. The tests use the template.
+- **Public GitHub API and the HN Search API:** your own repos for profile facts, each startup's public repos, and the hiring threads.
 - **React, TypeScript, Tailwind, Vite:** the UI.
 - **Twilio or Meta (optional):** chat over WhatsApp or SMS, using plain HTTP with no SDK.
 - **Claude Code:** my coding assistant for writing the code. I reviewed every choice and recorded it in DECISIONS.md.
