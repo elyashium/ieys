@@ -113,7 +113,7 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
                       {brief.brief.offers.map((o, i) => (
                         <li key={i} className="rounded-xl bg-accent-soft px-3 py-2 text-[13.5px]">
                           <span className="font-medium">{o.offer}</span>
-                          <span className="block text-[12.5px] text-muted">because {o.because} <span className="text-faint">({brief.mine.find((m) => m.id === o.my_fact)?.phrasing ?? o.my_fact})</span></span>
+                          <span className="block text-[12.5px] text-muted">because {o.because.replace(/^becauses+/i, "")} <span className="text-faint">({brief.mine.find((m) => m.id === o.my_fact)?.phrasing ?? o.my_fact})</span></span>
                         </li>
                       ))}
                     </ul>

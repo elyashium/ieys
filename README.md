@@ -5,7 +5,7 @@ ieys is a cold-email tool for one person looking for work at Indian startups.
 2. It ranks founders from a small, hand-sourced database by what you really have in common, and shows the evidence on both sides.
 3. It drafts a short email that only states sourced facts.
 
-Use it as a web app or as a chat bot that runs over WhatsApp or SMS. It can never send to anyone except your own test address.
+Before drafting, a local model reads each startup's own pages and writes a short cited brief. The email then pitches one small, concrete thing you could ship for them, backed by your own project. Use it as a web app or as a chat bot that runs over WhatsApp or SMS. It can never send to anyone except your own test address.
 
 Built for the Proofr assignment. The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and the choices behind it, with real numbers, are in [DECISIONS.md](DECISIONS.md).
 
@@ -26,7 +26,9 @@ Open http://127.0.0.1:8000. Or run `./run.sh` or `./run.ps1`, which do the same 
 
 - **Defaults:** no `.env`, no keys, no model needed. Without them the app runs in dry mode: "send" writes a `.eml` file to `.data/outbox/`, and drafts come from the deterministic template.
 - **Click through without a CV:** run `python backend/scripts/load_demo.py`, which loads a demo profile and four drafts through the real API.
-- **Local model (optional):** install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b-instruct`. If the model is not reachable, every step falls back to the template.
+- **Local model (optional):** install [Ollama](https://ollama.com), run `ollama pull qwen2.5:3b-instruct`, and set `OLLAMA_MODEL=qwen2.5:3b-instruct` in `.env` (use 7B if you have 8 GB of VRAM). If the model is not reachable, every step falls back to the template.
+- **Whole flow from the command line:** `python backend/scripts/run_flow.py --github <user> --site <url> --out report.md` runs profile, ranking, research, pitches and a dry send, then writes a readable report.
+- **Custom send:** open Settings and add your SMTP (a Gmail app password works) and your own addresses. The To field accepts only those addresses.
 - **Test send (optional):** copy `.env.example` to `.env`, then set `SEND_MODE=test`, `TEST_RECIPIENT` and `SMTP_*` (a Gmail app password works). Mail goes to `TEST_RECIPIENT` only. A guard re-checks To, Cc and Bcc right before SMTP, and a unit test covers it.
 - **Frontend dev server:** `cd frontend && npm run dev` serves on :5173 and proxies `/api`.
 - **Docker:** `docker compose up --build`. The Dockerfile is written but was not run on the build machine.

@@ -150,6 +150,12 @@ def _fallback(startup: dict, snips: list[dict], mine: list[dict]) -> dict:
         if shared:
             offers.append({"offer": f"help on the {sorted(shared)[0]} side of {startup['subject_topic']}",
                            "for_challenge": startup["hard_question"], "because": m["phrasing"], "my_fact": m["id"]})
+    seen, uniq = set(), []
+    for o in offers:
+        if o["offer"] not in seen:
+            seen.add(o["offer"])
+            uniq.append(o)
+    offers = uniq
     return {"product": startup["one_liner"] or startup["subject_topic"], "customers": "",
             "signals": [{"point": re.split(r"(?<=[.!?])\s+", snips[0]["text"])[0][:200], "source": s1}] if s1 else [],
             "challenges": [{"point": startup["hard_question"], "source": "hard question (mine)"}],
@@ -176,11 +182,14 @@ def _check(brief: dict, snips: list[dict], mine: list[dict]) -> tuple[dict, list
         fact = next((m for m in mine if m["id"] == mid), None)
         words = lambda t: {w for w in re.findall(r"[a-z][a-z0-9.+-]{3,}", t.lower())} - {"built", "worked", "with", "that", "this", "from"}  # noqa: E731
         grounded = fact and len(words(o.get("because", "")) & words(fact["text"])) >= 2
-        if grounded and len(o.get("offer", "").split()) <= 30:
+        ow = words(o.get("offer", ""))
+        theirs = any(ow and len(ow & words(sn["text"])) / len(ow) >= 0.6 for sn in snips)   # restating their own feature
+        if grounded and not theirs and len(o.get("offer", "").split()) <= 30:
             o["my_fact"] = mid
             offers.append(o)
         else:
-            why = "no valid fact id" if not fact else ("'because' does not quote your fact" if not grounded else "too long")
+            why = ("no valid fact id" if not fact else "'because' does not quote your fact" if not grounded
+                   else "restates a feature they already have" if theirs else "too long")
             dropped.append(f"offer: \"{o.get('offer', '')[:60]}\" ({why})")
     brief["offers"] = offers[:3]
     return brief, dropped

@@ -123,6 +123,23 @@ Windows Application Control on the build machine blocks some unsigned native bin
 
 Neither change affects other machines.
 
+## Research agent and pitch emails (v0.3)
+
+- **Model:** Ollama `qwen2.5:3b-instruct`. The build laptop's GPU (GTX 1650) has 4 GB, so the 7B model would not fit; the 3B model runs fully on the GPU at about 44 tokens a second. `OLLAMA_MODEL` switches it on a bigger machine. With no model running, every step still works on its deterministic fallback.
+- **Research is a fixed pipeline, not an open-ended agent.** The steps are:
+  1. **Gather:** the startup's own pages, its YC listing and job posts, up to 3 product, docs, blog or pricing pages (polite fetch), and its GitHub org.
+  2. **Snippet:** split the text into numbered snippets.
+  3. **Brief:** the model writes product, customers, signals, challenges and offers, citing snippet ids.
+  4. **Check:** points with a missing or unknown citation are dropped, and the drop count is shown.
+- **Offers must quote you.** An offer's "because" has to share words with one of your confirmed facts, or it is dropped. The prompt asks for small first-month work, not "rebuild their product".
+- **The proof sentence is never model text.** The first run with the model wrote "built atlas-replay-lab, a custom flight controller", which put Kalam Labs' feature onto one of my repos, and the checks passed it because both names were known. Now the model only picks a project id, and the sentence is rendered from that confirmed fact. Style rules (lowercase, no dashes) are applied by code after the model writes, because a 3B model breaks them often; that pass never changes facts.
+- **Profile ingestion:**
+  - **GitHub:** the public API with no token. Repos behind your CV projects come first. Clones, practice and tutorial repos are skipped.
+  - **Personal site:** fetched politely. Projects are kept only if the model's quote is really on the page; a JavaScript-only site yields nothing, and the UI says so.
+  - **LinkedIn and X:** never fetched. Paste the text instead.
+- **Custom send:** SMTP and "my addresses" can be set in Settings. They are stored in `.data/`, and the password is never returned by the API. The To field is editable, but the guard accepts only your own addresses, because the brief forbids emailing founders during the assignment.
+- **Minimal UX:** one column, three steps (you → who → email), then a write page with the cited brief next to the email. The detailed screens remain under "Workbench".
+
 ## Rejected alternatives
 
 | Option | Why not |

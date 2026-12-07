@@ -102,8 +102,11 @@ def normalize_style(text: str) -> str:
     return re.sub(r",\s*,", ",", out)
 
 
+CLAIM_ID = re.compile(r"\[?\b(?:r[sco]\d+|m\d+|S\d+|M\d+|t\d+)\b\]?:?\s*")
+
+
 def _sentence(t: str) -> str:
-    t = normalize_style(t.strip())
+    t = normalize_style(CLAIM_ID.sub("", t.strip()))
     return t if not t or t[-1] in ".?!" else t + "."
 
 
