@@ -291,7 +291,9 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-5 py-2.5">
               <span className="flex items-center gap-2 text-[13px] text-muted"><span className="size-4">{I.mail}</span>Draft{draft ? `, version ${draft.current.rev}` : ''}</span>
               {report && (report.ok
-                ? <span className="inline-flex items-center gap-1 rounded-full bg-good-soft px-2.5 py-0.5 text-[12px] text-good"><span className="size-3.5">{I.check}</span>Every claim sourced, {report.words} words</span>
+                ? report.link?.level === 'thin'
+                  ? <span title={report.link.why} className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-0.5 text-[12px] text-warn">Sourced, but a thin link to you · {report.words} words</span>
+                  : <span title={report.link?.why} className="inline-flex items-center gap-1 rounded-full bg-good-soft px-2.5 py-0.5 text-[12px] text-good"><span className="size-3.5">{I.check}</span>Sourced, {report.words} words</span>
                 : <span className="rounded-full bg-bad-soft px-2.5 py-0.5 text-[12px] text-bad">{report.errors.length} to fix, {report.words} words</span>)}
             </div>
             <div className="shrink-0 px-5">
@@ -312,6 +314,11 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
             </div>
             <textarea value={body} onChange={(e) => setBody(e.target.value)} aria-label="Email body"
               className="min-h-[260px] flex-1 resize-none bg-transparent px-5 py-4 text-[15px] leading-[1.65] outline-none lg:min-h-0" />
+            {report?.ok && report.link?.level === 'thin' && (
+              <p className="shrink-0 border-t border-line bg-warn-soft/60 px-5 py-2 text-[12.5px] text-warn">
+                {report.link.why[0].toUpperCase() + report.link.why.slice(1)}. Add a project closer to their work on your profile, or keep this one short and honest.
+              </p>
+            )}
             {report && (!report.ok || report.warnings.some((w) => w.code === 'unsupported')) && (
               <ul className="max-h-24 shrink-0 space-y-1 overflow-y-auto border-t border-line bg-warn-soft/50 px-5 py-2.5 text-[12.5px]">
                 {report.errors.map((e, i) => <li key={i} className="text-bad">✕ {e.message}</li>)}

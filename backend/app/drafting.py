@@ -22,7 +22,9 @@ from langgraph.graph import END, StateGraph
 
 from . import config, db, llm
 from .matching import THEME_LABEL
+from .research import is_marketing
 from .validation import footer_lines, validate
+from .vocab import themes_in
 
 MAX_ATTEMPTS = 3   # one attempt and at most two rewrites
 
@@ -119,7 +121,7 @@ def _sentence(t: str) -> str:
 
 def _offer_line(t: str) -> str:
     t = _sentence(t)
-    return t if re.match(r"(i|i'd|i'm|i could|one thing)", t) else f"one thing i could take on: {t}"
+    return t if re.match(r"(i|i'd|i'm|i could|one thing)\b", t) else f"one thing i could take on: {t}"
 
 
 def proof_line(claims: list[dict], pid: str | None = None) -> str:
@@ -135,7 +137,7 @@ def proof_line(claims: list[dict], pid: str | None = None) -> str:
 def render_pitch(state: DraftState) -> tuple[str, str]:
     s, k, v = state["startup"], state["kernel"], state["voice"]
     claims = state["claims"]
-    signal = next((c for c in claims if c["kind"] == "signal"), None)
+    signal = next((c for c in claims if c["kind"] == "signal" and not is_marketing(c["phrasing"])), None)
     product = next((c for c in claims if c["kind"] == "product"), None)
     offer = next((c for c in claims if c["kind"] == "offer"), None)
     projects = [c for c in claims if c["kind"] == "project"]
@@ -182,7 +184,8 @@ def _pitch_prompt(state: DraftState) -> tuple[str, str, dict]:
     prompt = (f"sender: {k.get('name')}. writing to {state['person']['name']} ({state['person']['role']}) at "
               f"{state['startup']['name']}.\n\nfacts you may use (and nothing else):\n{claims}\n\n"
               "write three short parts:\n"
-              "1. observation: one sentence showing you looked at their product closely (use a 'signal' or 'product' fact about them).\n"
+              "1. observation: one sentence, in your own words, about something they built (use a 'signal' or 'product' fact "
+              "about them). never repeat their marketing: no percentages, speedups, customer logos or 'trusted by' lines.\n"
               "2. offer: one or two sentences naming a concrete thing you would build or improve for them, from an 'offer' fact, "
               "tied to the challenge it helps.\n"
               "3. proof_project: the id of the 'project' fact that best backs your offer (just the id, e.g. m12).\n"
@@ -255,11 +258,32 @@ def node_template(state: DraftState) -> DraftState:
     return state
 
 
+def link_strength(claims: list[dict], startup: dict) -> dict:
+    """How strong the personal reason is. Every sentence can be sourced while the reason to write is still weak, and the
+    draft must say which: strong when something you built shares their work, thin when it rests on a job title or nothing."""
+    themes = set(db.unj(startup.get("themes_json"))) - {"llm"}
+    mine = [c for c in claims if c["side"] == "me" and c["kind"] == "project"]
+    shared = sorted({t for c in mine for t in (c.get("themes") or themes_in(c.get("text") or "")) if t in themes})
+    backed_offer = any(c["kind"] == "offer" and c.get("proof_id") for c in claims)
+    if shared or backed_offer:
+        return {"level": "strong", "shared": shared,
+                "why": f"your project shares {', '.join(shared)} with what they build" if shared else "your offer is backed by a project of yours"}
+    if mine:
+        return {"level": "thin", "shared": [], "why": "every line is sourced, but none of your projects overlaps what they build"}
+    return {"level": "thin", "shared": [], "why": "every line is sourced, but nothing you built is in this email"}
+
+
 def node_validate(state: DraftState) -> DraftState:
     if state.get("origin") == "model_failed":
         state["report"] = {"ok": False, "errors": [{"code": "model", "message": "model call failed"}]}
         return state
     rep = validate(state["subject"], state["body"], state["claims"], state["kernel"], state["voice"], state["entities"])
+    rep["link"] = link_strength(state["claims"], state["startup"])
+    if rep["link"]["level"] == "thin":
+        rep["warnings"].append({"code": "thin_link", "message": rep["link"]["why"]})
+    if is_marketing(state["body"].split("\n\n")[1] if "\n\n" in state["body"] else ""):
+        rep["errors"].append({"code": "marketing", "message": "the opening repeats their marketing copy; say what they built instead"})
+        rep["ok"] = False
     state["report"] = rep
     state["failures"] = [e["message"] for e in rep["errors"]] + [w["message"] for w in rep["warnings"] if w["code"] == "unsupported"]
     if state["runs"]:

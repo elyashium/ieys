@@ -152,8 +152,13 @@ def _hashes_except(con, draft_id) -> dict[int, str]:
 def check(con: sqlite3.Connection, draft_id: int, subject: str, body: str) -> dict:
     cur = current_revision(con, draft_id)
     pv = db.one(con, "SELECT * FROM profile_versions WHERE id=?", cur["profile_version_id"])
-    return validate(subject, body, db.unj(cur["claims_json"]), db.unj(pv["kernel_json"], {}), config.voice(),
-                    drafting.known_entities(con, db.unj(pv["kernel_json"], {})))
+    rep = validate(subject, body, db.unj(cur["claims_json"]), db.unj(pv["kernel_json"], {}), config.voice(),
+                   drafting.known_entities(con, db.unj(pv["kernel_json"], {})))
+    d = db.one(con, "SELECT person_id FROM drafts WHERE id=?", draft_id)
+    s = db.one(con, "SELECT s.* FROM startups s JOIN people p ON p.startup_id=s.id WHERE p.id=?", d["person_id"]) if d else None
+    if s:                                   # edits keep the honest label: sourced is not the same as a strong reason
+        rep["link"] = drafting.link_strength(db.unj(cur["claims_json"]), s)
+    return rep
 
 
 def save_edit(con: sqlite3.Connection, draft_id: int, subject: str, body: str) -> dict:

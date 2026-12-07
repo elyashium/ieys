@@ -338,6 +338,7 @@ def _open(con, pv, st, arg: str) -> list[str]:
 # --- onboarding ---------------------------------------------------------------------------------------
 def _start_cv(st: dict, pages: list[str], links: list[dict]) -> list[str]:
     parsed = profile.parse(pages, links)
+    parsed, _ = profile.parse_with_model(parsed, "\n".join(pages))
     facts = parsed["facts"]
     st.clear()
     st.update(stage="confirm", facts=facts)
@@ -433,6 +434,8 @@ def _profile_card(con, pv, pid: int, st: dict | None = None) -> str:
 
 # --- drafts -------------------------------------------------------------------------------------------
 def _checks_line(rep: dict) -> str:
+    if rep.get("ok") and (rep.get("link") or {}).get("level") == "thin":
+        return f"! every line is sourced, but it's a thin link: {rep['link']['why'].split(', but ')[-1]} · {rep.get('words', '?')} words"
     if rep.get("ok"):
         return f"✓ passes all checks · {rep.get('words', '?')} words"
     return "✗ " + "; ".join(e["message"] for e in rep.get("errors", [])[:3])
@@ -444,7 +447,8 @@ def _show(con, detail: dict, rep: dict) -> list[str]:
     card = {"type": "draft", "draft_id": detail["id"], "person_id": person["id"], "name": person["name"],
             "company": person["company"], "to": to, "subject": cur["subject"], "body": cur["body"],
             "ok": bool(rep.get("ok")), "words": rep.get("words"), "errors": [e["message"] for e in rep.get("errors", [])[:4]],
-            "warnings": [w["message"] for w in rep.get("warnings", [])[:3]], "revision": len(detail["revisions"])}
+            "warnings": [w["message"] for w in rep.get("warnings", []) if w.get("code") != "thin_link"][:3],
+            "link": rep.get("link"), "revision": len(detail["revisions"])}
     return [Reply(f"*subject:* {cur['subject']}\n\n{cur['body']}", card),
             Reply(f"{_checks_line(rep)}\n\nreply *send* for a test copy to yourself, *edit* + your version to change it, "
                   f"*rewrite* for another version, or *skip*. i never email the founder; you send it from your own mail.",

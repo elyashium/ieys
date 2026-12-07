@@ -63,6 +63,7 @@ export type Report = {
   ok: boolean; words: number; questions: number
   errors: { code: string; message: string }[]; warnings: { code: string; message: string; sentence?: string }[]
   sentences: { text: string; supported: boolean; kind?: string; side?: string; claim_id?: string }[]
+  link?: { level: 'strong' | 'thin'; why: string; shared?: string[] }
 }
 
 export const THEMES = ['agents', 'voice', 'evals', 'rag', 'knowledge-graph', 'vision', 'robotics', 'drones', 'devtools',

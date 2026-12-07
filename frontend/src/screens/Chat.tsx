@@ -456,13 +456,15 @@ function Draft({ c, say, busy }: { c: Card; say: Say; busy: boolean }) {
           <div className="truncate text-[14px] font-medium">Email to {c.name}</div>
           <div className="truncate text-[12px] text-muted">{c.company} · revision {c.revision}</div>
         </div>
-        <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[12px]', c.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>{c.ok ? `✓ checks pass · ${c.words} words` : '✗ fix before sending'}</span>
+        <span title={c.link?.why} className={cx('shrink-0 rounded-full px-2.5 py-1 text-[12px]', !c.ok ? 'bg-bad-soft text-bad' : c.link?.level === 'thin' ? 'bg-warn-soft text-warn' : 'bg-good-soft text-good')}>
+          {!c.ok ? '✗ fix before sending' : c.link?.level === 'thin' ? `thin link to you · ${c.words} words` : `✓ sourced · ${c.words} words`}</span>
       </div>
       <dl className="divide-y divide-line text-[13.5px]">
         <div className="flex gap-3 px-4 py-2"><dt className="w-14 shrink-0 text-faint">To</dt><dd className="min-w-0 truncate">{c.to || <span className="text-faint">no address found; add it in your mail app</span>}</dd></div>
         <div className="flex gap-3 px-4 py-2"><dt className="w-14 shrink-0 text-faint">Subject</dt><dd className="min-w-0 font-medium">{c.subject}</dd></div>
       </dl>
       <div className="max-h-[300px] overflow-y-auto whitespace-pre-wrap border-t border-line px-4 py-3 text-[14px] leading-relaxed">{c.body}</div>
+      {c.ok && c.link?.level === 'thin' && <p className="border-t border-line bg-warn-soft/60 px-4 py-2 text-[12.5px] text-warn">{c.link.why}.</p>}
       {(!!c.errors.length || !!c.warnings.length) && (
         <ul className="space-y-0.5 border-t border-line px-4 py-2.5 text-[12.5px]">
           {c.errors.map((e: string, i: number) => <li key={`e${i}`} className="text-bad">✗ {e}</li>)}

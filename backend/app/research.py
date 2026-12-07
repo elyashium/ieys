@@ -25,6 +25,23 @@ from .web import UA, PoliteFetcher, links_in, visible_text
 MORE = re.compile(r"product|platform|feature|solution|use-?case|docs|documentation|blog|changelog|pricing|customer|case-stud|how-it-works|api", re.I)
 SKIP = re.compile(r"login|signin|sign-in|signup|register|privacy|terms|legal|cookie|status|careers|jobs", re.I)
 _SOURCES: dict | None = None
+# Homepage copy that sells, rather than says what they build: "90% faster", "trusted by fortune 500", "10x".
+# A cold email that opens by repeating it reads as pasted, so these never become signals.
+MARKETING = re.compile(r"\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*x\b|\bx\s*\d+\b|fortune\s*\d+|trusted by|loved by|used by (?:over|more)|"
+                       r"\bworld'?s (?:first|best|leading|fastest)|#\s*1\b|\bthe leading\b|best[- ]in[- ]class|industry[- ]leading|"
+                       r"cutting[- ]edge|state[- ]of[- ]the[- ]art|revolutioni[sz]|\bseamless|supercharge|game[- ]chang", re.I)
+
+
+def is_marketing(text: str) -> bool:
+    return bool(MARKETING.search(text or ""))
+
+
+def _work_words(t: str) -> set[str]:
+    """Words that say what a project or an offer is about (tools, domains), not glue words."""
+    stop = {"built", "build", "worked", "work", "with", "that", "this", "from", "their", "they", "your", "could", "would",
+            "using", "used", "into", "more", "small", "first", "month", "help", "make", "add", "adding", "improve", "team",
+            "app", "tool", "system", "platform", "project", "projects", "side", "them", "about", "over", "data"}
+    return {w for w in re.findall(r"[a-z][a-z0-9.+-]{3,}", (t or "").lower())} - stop
 
 BRIEF_SCHEMA = {"type": "object", "properties": {
     "product": {"type": "string"},
@@ -157,8 +174,11 @@ def _fallback(startup: dict, snips: list[dict], mine: list[dict]) -> dict:
             seen.add(o["offer"])
             uniq.append(o)
     offers = uniq
+    plain = next((re.split(r"(?<=[.!?])\s+", s["text"])[0][:200] for s in snips
+                  if not is_marketing(re.split(r"(?<=[.!?])\s+", s["text"])[0])), None)
+    sig_src = next((s["id"] for s in snips if not is_marketing(re.split(r"(?<=[.!?])\s+", s["text"])[0])), None)
     return {"product": startup["one_liner"] or startup["subject_topic"], "customers": "",
-            "signals": [{"point": re.split(r"(?<=[.!?])\s+", snips[0]["text"])[0][:200], "source": s1}] if s1 else [],
+            "signals": [{"point": plain, "source": sig_src}] if plain and s1 else [],
             "challenges": [{"point": startup["hard_question"], "source": "hard question (mine)"}],
             "offers": offers[:2]}
 
@@ -171,6 +191,9 @@ def _check(brief: dict, snips: list[dict], mine: list[dict]) -> tuple[dict, list
         keep = []
         for it in brief.get(key, []):
             src = re.findall(r"S\d+", it.get("source", "")) or ([it.get("source")] if it.get("source") in sids else [])
+            if key == "signals" and is_marketing(it.get("point", "")):
+                dropped.append(f"signals: \"{it.get('point', '')[:60]}\" (marketing copy, not something they built)")
+                continue
             if src and all(x in sids for x in src):
                 it["source"] = src[0]
                 keep.append(it)
@@ -178,18 +201,28 @@ def _check(brief: dict, snips: list[dict], mine: list[dict]) -> tuple[dict, list
                 dropped.append(f"{key}: \"{it.get('point', '')[:60]}\" cited {it.get('source')!r}")
         brief[key] = keep[:4]
     offers = []
+    their_themes = set(themes_in(" ".join(s["text"] for s in snips))) - {"llm"}
     for o in brief.get("offers", []):
-        mid = (re.findall(r"M\d+", o.get("my_fact", "") + " " + o.get("because", "")) or [None])[0]
+        mid =(re.findall(r"M\d+", o.get("my_fact", "") + " " + o.get("because", "")) or [None])[0]
         fact = next((m for m in mine if m["id"] == mid), None)
         words = lambda t: {w for w in re.findall(r"[a-z][a-z0-9.+-]{3,}", t.lower())} - {"built", "worked", "with", "that", "this", "from"}  # noqa: E731
         grounded = fact and len(words(o.get("because", "")) & words(fact["text"])) >= 2
+        # an offer is backed by something you made, not by where you worked: "add unit tests, because i worked at
+        # acme labs" is not a reason. The project must also share what the offer is about (a tool, a domain, a theme).
+        made = fact and fact["kind"] == "project"
+        made_themes = set(themes_in(fact["text"])) - {"llm"} if made else set()
+        overlap = made and (_work_words(o.get("offer", "")) & _work_words(fact["text"]) or
+                            made_themes & set(themes_in(o.get("offer", "") + " " + o.get("for_challenge", ""))) or
+                            made_themes & their_themes)
         ow = words(o.get("offer", ""))
         theirs = any(ow and len(ow & words(sn["text"])) / len(ow) >= 0.6 for sn in snips)   # restating their own feature
-        if grounded and not theirs and len(o.get("offer", "").split()) <= 30:
+        if grounded and made and overlap and not theirs and len(o.get("offer", "").split()) <= 30:
             o["my_fact"] = mid
             offers.append(o)
         else:
             why = ("no valid fact id" if not fact else "'because' does not quote your fact" if not grounded
+                   else "backed by a job title, not by something you built" if not made
+                   else "nothing in that project matches the offer" if not overlap
                    else "restates a feature they already have" if theirs else "too long")
             dropped.append(f"offer: \"{o.get('offer', '')[:60]}\" ({why})")
     brief["offers"] = offers[:3]
@@ -210,11 +243,15 @@ def research(con: sqlite3.Connection, startup: dict, pv: dict, live: bool = True
     prompt = (f"startup: {startup['name']}. you are researching it for a job seeker who wants to pitch how they can help.\n\n"
               f"sources about {startup['name']} (cite by id):\n{src}\n\nthe job seeker's own work (cite by id):\n{me}\n\n"
               f"write a brief:\n- product: what they build, in one plain sentence\n- customers: who pays for it\n"
-              f"- signals: 2 to 4 specific, recent or concrete things from the sources (a feature, a launch, a number, a hire), each with its source id\n"
+              f"- signals: 2 to 4 specific, concrete things they built or did, from the sources (a feature, a launch, an open "
+              f"source repo, a hire), each with its source id. not marketing claims: no percentages, speedups, customer "
+              f"logos or 'trusted by' lines from their homepage\n"
               f"- challenges: 2 or 3 hard technical or product problems this product must face, each grounded in a source id\n"
               f"- offers: 1 to 3 small, concrete things the job seeker could ship for them in their first month (under 20 "
-              f"words each; modest, not their whole product). each must follow from one of the job seeker's facts: my_fact = "
-              f"its M id, and 'because' copies the words of that fact that show the skill. say which challenge it helps.\n"
+              f"words each; modest, not their whole product). each must follow from a PROJECT the job seeker built that uses "
+              f"the same tools or domain: my_fact = its M id, and 'because' copies the words of that project that show the "
+              f"skill. a job title or employer alone is not a reason. if no project fits, return no offers. say which "
+              f"challenge it helps.\n"
               f"use only the sources. if something is not in them, leave it out.")
     out, run = llm.generate_json(prompt, BRIEF_SCHEMA, step="research", system=(
         "you are a careful analyst. every point must cite the id of the source it came from. never invent numbers, "
