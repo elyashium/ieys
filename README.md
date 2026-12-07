@@ -1,6 +1,6 @@
 # ieys 👀
 
-ieys is a cold-email tool for one person looking for work at startups.
+ieys lands you at startups.
 1. You give it your CV and confirm what it read.
 2. It ranks founders from a small, hand-sourced database by what you really have in common, and shows the evidence on both sides.
 3. It drafts a short email that only states sourced facts.
