@@ -129,3 +129,11 @@ def test_a_drones_query_returns_drone_companies_not_all_robotics(client, confirm
     card = next(c for c in r["cards"] if c and c["type"] == "matches")
     assert card["items"] and all("drone" in (it.get("why", "") + it["company"]).lower() or it["company"] in
                                  ("Kalam Labs", "FlytBase", "Garuda Aerospace") for it in card["items"])
+
+
+def test_send_finds_a_draft_written_outside_the_chat(client, confirmed):
+    pid = client.get("/api/people").json()["people"][-1]["person_id"]
+    assert client.post("/api/drafts", json={"person_id": pid}).status_code == 200    # written on the founder page
+    client.delete("/api/chat")                                                         # the chat never opened it
+    sent = say(client, "send")
+    assert "nothing to send" not in sent and "no draft yet" not in sent

@@ -127,3 +127,27 @@ def test_a_new_instance_restores_the_draft_instead_of_writing_again(online):
     assert b.get(f"/api/research/{sid}").json()["cached"] is True        # no second research
     again = b.post("/api/drafts/restore", json={"person_id": pid, "subject": "x", "body": "y"}).json()
     assert again["id"] == r["id"] and again["current"]["subject"] == d["subject"]   # never overwrites a live draft
+
+
+def test_a_lost_server_workspace_comes_back_from_the_browsers_copy(online):
+    """Vercel can route the next request to an instance whose /tmp is empty: the tracker said 'nothing tracked yet'
+    with seven drafts written. Every write now returns the browser a copy; a behind instance asks for it."""
+    import shutil
+    c = TestClient(app)
+    c.get("/api/health")
+    pid = 1                                     # any seeded founder
+    r = c.post(f"/api/outreach/{pid}/events", json={"kind": "note", "detail": "met at a meetup"})
+    assert r.status_code == 200
+    snap = r.json()["_sync"]
+    assert snap["rev"] >= 1 and any(e["detail"] == "met at a meetup" for e in snap["tables"]["outreach_events"])
+    assert not any("pass" in s["key"] for s in snap["tables"]["settings"])
+    assert all(f["profile_version_id"] for f in snap["tables"]["facts"])      # only your rows travel
+
+    shutil.rmtree(config.BASE_RUNTIME / "ws" / c.cookies["ieys_ws"])           # the instance is recycled
+    behind = c.get("/api/outreach", headers={"x-ieys-rev": str(snap["rev"])})
+    assert behind.status_code == 409 and behind.json()["sync"] is True
+
+    assert c.post("/api/sync/import", json=snap).json()["restored"] is True
+    rows = c.get("/api/outreach", headers={"x-ieys-rev": str(snap["rev"])}).json()["rows"]
+    assert any("met at a meetup" in r["notes"] for r in rows)
+    assert c.post("/api/sync/import", json=snap).json()["restored"] is False    # never rolls a newer copy back

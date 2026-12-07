@@ -20,6 +20,23 @@ export async function restoreProfile(): Promise<boolean> {
   return res.ok
 }
 
+// Online, the browser holds the durable copy of your workspace (see backend/app/sync.py): every write returns it, and a
+// server instance that is behind asks for it back. Locally the server never sends one, so this stays empty.
+const SYNC_KEY = 'ieys.sync.v1'
+let syncRev = 0
+try { syncRev = Number(JSON.parse(localStorage.getItem(SYNC_KEY) ?? 'null')?.rev ?? 0) || 0 } catch { /* private window */ }
+function keepSync(snap: { rev: number }) {
+  syncRev = snap.rev
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(snap)) } catch { /* full or private: the server copy still works */ }
+}
+async function pushSync(): Promise<boolean> {
+  let snap: string | null = null
+  try { snap = localStorage.getItem(SYNC_KEY) } catch { /* private window */ }
+  if (!snap) return false
+  const res = await fetch('/api/sync/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: snap })
+  return res.ok
+}
+
 // Thin fetch wrapper. Errors come back as Error with the server's "detail" message.
 export async function api<T = any>(path: string, init?: RequestInit & { json?: unknown }, retried = false): Promise<T> {
   const headers: Record<string, string> = {}
@@ -28,6 +45,7 @@ export async function api<T = any>(path: string, init?: RequestInit & { json?: u
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(init.json)
   }
+  if (syncRev) headers['x-ieys-rev'] = String(syncRev)
   const res = await fetch(`/api${path}`, { ...init, headers: { ...headers, ...(init?.headers as any) }, body })
   if (res.ok && path === '/profile/confirm' && init?.json !== undefined) {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(init.json)) } catch { /* private window: fine */ }
@@ -38,6 +56,9 @@ export async function api<T = any>(path: string, init?: RequestInit & { json?: u
       const j = await res.json()
       detail = j.detail ?? j
     } catch { /* not json */ }
+    if (res.status === 409 && !retried && isBehind(detail) && await pushSync()) {
+      return api<T>(path, init, true)              // this server instance was behind; it has your copy now
+    }
     if (res.status === 409 && !retried && String(detail).includes('confirm your background') && await restoreProfile()) {
       return api<T>(path, init, true)
     }
@@ -47,7 +68,18 @@ export async function api<T = any>(path: string, init?: RequestInit & { json?: u
     throw err
   }
   const ct = res.headers.get('content-type') ?? ''
-  return (ct.includes('json') ? res.json() : res.text()) as Promise<T>
+  if (!ct.includes('json')) return res.text() as Promise<T>
+  const data = await res.json()
+  if (data && typeof data === 'object' && data._sync) {
+    keepSync(data._sync)
+    delete data._sync
+  }
+  return data as T
+}
+
+/** The 409 the sync middleware sends: {"detail": "...older copy...", "sync": true}. */
+function isBehind(detail: unknown): boolean {
+  return typeof detail === 'string' && detail.includes('older copy of your workspace')
 }
 
 export type Evidence = { side: 'me' | 'them'; fact_id: number; text: string; url?: string; excerpt?: string; source?: string }

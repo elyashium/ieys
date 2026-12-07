@@ -467,8 +467,23 @@ def _draft(con, st, pid: int) -> list[str]:
     return (["(you already have a draft for them, here it is)"] if d else []) + _show(con, detail, rep)
 
 
+def _current_draft(con, st):
+    """The draft the conversation is about: the one opened here, else the open founder's, else the newest one
+    (a draft written on the founder page or by a campaign still counts)."""
+    if st.get("draft_id"):
+        return st["draft_id"]
+    if st.get("person_id"):
+        d = db.one(con, "SELECT id FROM drafts WHERE person_id=? ORDER BY id DESC LIMIT 1", st["person_id"])
+    else:
+        d = db.one(con, "SELECT id FROM drafts ORDER BY id DESC LIMIT 1")
+    if d:
+        st["draft_id"] = d["id"]
+        return d["id"]
+    return None
+
+
 def _edit(con, st, new: str) -> list[str]:
-    did = st.get("draft_id")
+    did = _current_draft(con, st)
     if not did:
         return ["which draft? say *draft 1* first."]
     if not new.strip():
@@ -486,9 +501,9 @@ def _edit(con, st, new: str) -> list[str]:
 
 
 def _send(con, st) -> list[str]:
-    did = st.get("draft_id")
+    did = _current_draft(con, st)
     if not did:
-        return ["nothing to send yet. say *draft 1* first."]
+        return ["there is no draft yet. say *draft 1* first."]
     try:
         res = services.test_send(con, did)
     except services.SendBlocked as e:

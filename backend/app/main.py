@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import campaigns, channels, chat, config, db, delivery, ledger, llm, matching, outreach, profile, research, services, social
+from . import campaigns, channels, chat, config, db, delivery, ledger, llm, matching, outreach, profile, research, services, social, sync
 
 config.ensure_runtime()
 with db.tx() as _c:
@@ -93,9 +93,53 @@ class Workspaces:
                     message = {**message, "headers": list(message.get("headers") or []) + [(b"set-cookie", cookie.encode())]}
                 await send(message)
 
-            await self.app(scope, receive, send_with_cookie)
+            await self._synced(scope, receive, send_with_cookie, headers)
         finally:
             config._workspace.reset(reset)
+
+    async def _synced(self, scope, receive, send, headers):
+        """Keep this instance in step with the browser's copy (see app/sync.py)."""
+        if scope["path"].startswith("/api/sync/"):
+            return await self.app(scope, receive, send)
+        try:
+            client = int(headers.get(b"x-ieys-rev", b"0").decode() or 0)
+        except ValueError:
+            client = 0
+        with db.tx() as c:
+            local = sync.rev(c)
+        if client > local:              # another instance has your newer data, and this one does not: ask for it
+            body = json.dumps({"detail": "this server has an older copy of your workspace", "sync": True}).encode()
+            await send({"type": "http.response.start", "status": 409,
+                        "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+            return await send({"type": "http.response.body", "body": body})
+        if scope["method"] in ("GET", "HEAD", "OPTIONS"):
+            return await self.app(scope, receive, send)
+        # a write: hold the response, and if it succeeded, hand the browser the new copy inside it
+        start, chunks = {}, []
+
+        async def hold(message):
+            if message["type"] == "http.response.start":
+                start.update(message)
+            else:
+                chunks.append(message.get("body", b""))
+
+        await self.app(scope, receive, hold)
+        body = b"".join(chunks)
+        hdrs = [(k, v) for k, v in start.get("headers", []) if k.lower() != b"content-length"]
+        ctype = dict(start.get("headers", [])).get(b"content-type", b"")
+        if start.get("status", 500) < 400 and ctype.startswith(b"application/json"):
+            try:
+                data = json.loads(body or b"null")
+            except ValueError:
+                data = None
+            if isinstance(data, dict):
+                with db.tx() as c:
+                    sync.set_rev(c, max(local, client) + 1)
+                with db.tx() as c:
+                    data["_sync"] = sync.export(c)
+                body = json.dumps(data).encode()
+        await send({**start, "headers": hdrs + [(b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
 
 
 app.add_middleware(Workspaces)
@@ -361,6 +405,25 @@ def outbox_file(name: str):
     if not path.exists() or path.parent != config.OUTBOX.resolve():
         raise HTTPException(404)
     return FileResponse(path, media_type="message/rfc822", filename=path.name)
+
+
+# --- sync (online only) ------------------------------------------------------------------------------------------
+@app.post("/api/sync/import")
+async def sync_import(request: Request):
+    """Restore your rows from the copy your browser holds, when this server instance has an older one."""
+    if not config.PUBLIC_MODE:
+        raise HTTPException(404)
+    raw = await request.body()
+    if len(raw) > 6_000_000:
+        raise HTTPException(413, "workspace copy too large")
+    try:
+        snap = json.loads(raw)
+    except ValueError:
+        raise HTTPException(400, "not json")
+    with con() as c:
+        if int(snap.get("rev") or 0) <= sync.rev(c):
+            return {"rev": sync.rev(c), "restored": False}     # this instance is already as new: keep it
+        return {"rev": sync.import_(c, snap), "restored": True}
 
 
 # --- tracker ------------------------------------------------------------------------------------------------
