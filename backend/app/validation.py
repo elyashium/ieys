@@ -101,9 +101,11 @@ def validate(subject: str, body: str, claims: list[dict], kernel: dict, voice: d
             err("number", f"\"{n}\" is not in any fact for this draft")
     # named things (other companies, people, projects) must be in this draft's claims
     allowed = claim_text + " " + " ".join([kernel.get("name", "")]).lower()
+    # the greeting names the person the email is to ("hi arnav,"), which needs no fact
+    named = re.sub(r"^\s*(hi|hey|hello)\b[^\n]*\n", "", low, count=1)
     for e in entities or []:
         el = e.lower()
-        if len(el) > 3 and re.search(r"(?<![a-z])" + re.escape(el) + r"(?![a-z])", low) and el not in allowed:
+        if len(el) > 3 and re.search(r"(?<![a-z])" + re.escape(el) + r"(?![a-z])", named) and el not in allowed:
             err("entity", f"\"{e}\" is named but no fact in this draft supports it")
     # links must be ones we know, character for character
     known_urls = {c.get("url") for c in claims if c.get("url")} | {kernel.get("portfolio")}

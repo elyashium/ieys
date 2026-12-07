@@ -1,45 +1,46 @@
 {
- "ran_at": "2026-12-06T02:04:58",
+ "ran_at": "2026-12-07T19:13:48",
  "summary": {
-  "startups_in_cohort": 33,
-  "founders_in_cohort": 64,
-  "founders_with_public_bio": 57,
+  "startups_in_cohort": 53,
+  "founders_in_cohort": 104,
+  "founders_with_public_bio": 83,
   "discovery": {
-   "published_named": 2,
-   "pattern_supported": 2,
-   "pattern_guess_only": 60,
+   "published_named": 3,
+   "pattern_supported": 3,
+   "pattern_guess_only": 98,
    "no_candidate": 0,
-   "role_inboxes_found": 21,
-   "candidate_addresses_checked": 124
+   "role_inboxes_found": 37,
+   "candidate_addresses_checked": 202
   },
   "domains": {
-   "total": 33,
-   "mx_valid": 32,
-   "catch_all": 19,
-   "not_catch_all": 10,
-   "catch_all_unknown": 4,
+   "total": 53,
+   "mx_valid": 52,
+   "catch_all": 32,
+   "not_catch_all": 14,
+   "catch_all_unknown": 7,
    "providers": {
-    "google": 29,
-    "microsoft": 1,
+    "google": 46,
+    "none": 2,
+    "microsoft": 3,
     "other": 1,
-    "none": 2
+    "zoho": 1
    }
   },
   "best_status_per_founder": {
-   "catch_all": 37,
-   "verified": 19,
-   "unknown": 6,
+   "catch_all": 61,
+   "verified": 28,
+   "unknown": 13,
    "invalid": 2
   },
   "unknown_reasons": {
-   "policy refusal of our IP": 8,
+   "policy refusal of our IP": 22,
    "server closed the connection before RCPT": 4
   },
-  "port25": "open (control: gmail-smtp-in.l.google.com answered '220 mx.google.com ESMTP d2e1a72fcca58-8d')",
+  "port25": "open (control: gmail-smtp-in.l.google.com answered '220 mx.google.com ESMTP 41be03b00d2f7-ce')",
   "seconds": {
    "discovery_total": 0.0,
-   "checks_total": 30.0,
-   "per_address": 0.21,
+   "checks_total": 53.1,
+   "per_address": 0.22,
    "note": "machine time only; founder curation time is logged separately in DECISIONS.md"
   }
  },
@@ -67,7 +68,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     },
     {
@@ -87,7 +88,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     }
    ]
@@ -115,7 +116,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     },
     {
@@ -135,7 +136,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     }
    ]
@@ -163,7 +164,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     }
    ]
@@ -191,7 +192,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.94
+      "seconds": 2.12
      }
     },
     {
@@ -211,7 +212,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.94
+      "seconds": 2.12
      }
     }
    ]
@@ -239,7 +240,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     },
     {
@@ -259,7 +260,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     }
    ]
@@ -287,7 +288,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     },
     {
@@ -307,7 +308,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     }
    ]
@@ -335,7 +336,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     },
     {
@@ -355,7 +356,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     }
    ]
@@ -383,7 +384,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 0.99
+      "seconds": 1.1
      }
     }
    ]
@@ -411,7 +412,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     },
     {
@@ -431,7 +432,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     }
    ]
@@ -459,7 +460,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     },
     {
@@ -479,7 +480,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     }
    ]
@@ -507,7 +508,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     },
     {
@@ -527,7 +528,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     },
     {
@@ -547,7 +548,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     },
     {
@@ -567,7 +568,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.22
      }
     }
    ]
@@ -595,7 +596,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.26
+      "seconds": 1.39
      }
     },
     {
@@ -615,7 +616,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.26
+      "seconds": 1.39
      }
     }
    ]
@@ -643,7 +644,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.26
+      "seconds": 1.39
      }
     },
     {
@@ -663,7 +664,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.26
+      "seconds": 1.39
      }
     }
    ]
@@ -691,7 +692,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.26
+      "seconds": 1.39
      }
     }
    ]
@@ -719,7 +720,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.14
+      "seconds": 1.18
      }
     },
     {
@@ -739,7 +740,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.14
+      "seconds": 1.18
      }
     }
    ]
@@ -767,7 +768,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.14
+      "seconds": 1.18
      }
     },
     {
@@ -787,7 +788,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.14
+      "seconds": 1.18
      }
     }
    ]
@@ -815,7 +816,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.14
+      "seconds": 1.18
      }
     }
    ]
@@ -843,7 +844,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.12
+      "seconds": 1.18
      }
     },
     {
@@ -863,7 +864,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.12
+      "seconds": 1.18
      }
     }
    ]
@@ -891,7 +892,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.12
+      "seconds": 1.18
      }
     },
     {
@@ -911,7 +912,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.12
+      "seconds": 1.18
      }
     }
    ]
@@ -939,7 +940,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.12
+      "seconds": 1.18
      }
     }
    ]
@@ -967,7 +968,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.27
+      "seconds": 1.46
      }
     },
     {
@@ -987,7 +988,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.27
+      "seconds": 1.46
      }
     }
    ]
@@ -1015,7 +1016,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.27
+      "seconds": 1.46
      }
     },
     {
@@ -1035,7 +1036,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.27
+      "seconds": 1.46
      }
     }
    ]
@@ -1063,7 +1064,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 2.51
+      "seconds": 3.1
      }
     }
    ]
@@ -1091,7 +1092,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.2
+      "seconds": 1.26
      }
     },
     {
@@ -1111,7 +1112,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.2
+      "seconds": 1.26
      }
     }
    ]
@@ -1139,7 +1140,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.2
+      "seconds": 1.26
      }
     },
     {
@@ -1159,7 +1160,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.2
+      "seconds": 1.26
      }
     }
    ]
@@ -1187,7 +1188,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.46
+      "seconds": 1.73
      }
     },
     {
@@ -1207,7 +1208,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.46
+      "seconds": 1.73
      }
     }
    ]
@@ -1235,7 +1236,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.46
+      "seconds": 1.73
      }
     }
    ]
@@ -1263,7 +1264,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.34
      }
     },
     {
@@ -1283,7 +1284,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.34
      }
     }
    ]
@@ -1311,7 +1312,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.34
      }
     },
     {
@@ -1331,7 +1332,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.34
      }
     }
    ]
@@ -1359,7 +1360,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.77
+      "seconds": 1.74
      }
     },
     {
@@ -1379,7 +1380,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.77
+      "seconds": 1.74
      }
     }
    ]
@@ -1407,7 +1408,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     },
     {
@@ -1427,7 +1428,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     }
    ]
@@ -1455,7 +1456,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     },
     {
@@ -1475,7 +1476,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     }
    ]
@@ -1503,7 +1504,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     },
     {
@@ -1523,7 +1524,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     }
    ]
@@ -1551,7 +1552,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.13
      }
     }
    ]
@@ -1579,7 +1580,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.23
+      "seconds": 1.33
      }
     },
     {
@@ -1599,7 +1600,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.23
+      "seconds": 1.33
      }
     }
    ]
@@ -1627,7 +1628,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.23
+      "seconds": 1.33
      }
     },
     {
@@ -1647,7 +1648,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.23
+      "seconds": 1.33
      }
     }
    ]
@@ -1675,7 +1676,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.4
      }
     },
     {
@@ -1695,7 +1696,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.4
      }
     }
    ]
@@ -1723,7 +1724,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.4
      }
     },
     {
@@ -1743,7 +1744,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.4
      }
     }
    ]
@@ -1771,7 +1772,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.24
+      "seconds": 1.4
      }
     }
    ]
@@ -1799,7 +1800,7 @@
       "smtp_code": null,
       "status": "unknown",
       "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
-      "seconds": 1.27
+      "seconds": 1.29
      }
     },
     {
@@ -1819,7 +1820,7 @@
       "smtp_code": null,
       "status": "unknown",
       "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
-      "seconds": 1.27
+      "seconds": 1.29
      }
     }
    ]
@@ -1847,7 +1848,7 @@
       "smtp_code": null,
       "status": "unknown",
       "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
-      "seconds": 1.27
+      "seconds": 1.29
      }
     },
     {
@@ -1867,7 +1868,7 @@
       "smtp_code": null,
       "status": "unknown",
       "reason": "policy refusal of our IP (550): 5.7.1 IP address blacklisted by recipient",
-      "seconds": 1.27
+      "seconds": 1.29
      }
     }
    ]
@@ -1895,7 +1896,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.48
+      "seconds": 1.71
      }
     }
    ]
@@ -1923,7 +1924,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.48
+      "seconds": 1.71
      }
     }
    ]
@@ -1951,7 +1952,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.48
+      "seconds": 1.71
      }
     }
    ]
@@ -1979,7 +1980,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.09
+      "seconds": 1.21
      }
     },
     {
@@ -1999,7 +2000,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.09
+      "seconds": 1.21
      }
     }
    ]
@@ -2027,7 +2028,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.09
+      "seconds": 1.21
      }
     },
     {
@@ -2047,7 +2048,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.09
+      "seconds": 1.21
      }
     }
    ]
@@ -2075,7 +2076,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.09
+      "seconds": 1.21
      }
     },
     {
@@ -2095,7 +2096,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.09
+      "seconds": 1.21
      }
     }
    ]
@@ -2123,7 +2124,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.74
+      "seconds": 1.88
      }
     },
     {
@@ -2143,7 +2144,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.74
+      "seconds": 1.88
      }
     }
    ]
@@ -2171,7 +2172,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.21
+      "seconds": 1.25
      }
     },
     {
@@ -2191,7 +2192,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.21
+      "seconds": 1.25
      }
     }
    ]
@@ -2219,7 +2220,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.21
+      "seconds": 1.25
      }
     },
     {
@@ -2239,7 +2240,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.21
+      "seconds": 1.25
      }
     }
    ]
@@ -2363,7 +2364,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.25
+      "seconds": 1.39
      }
     },
     {
@@ -2383,7 +2384,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.25
+      "seconds": 1.39
      }
     }
    ]
@@ -2411,7 +2412,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.25
+      "seconds": 1.39
      }
     },
     {
@@ -2431,7 +2432,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.25
+      "seconds": 1.39
      }
     }
    ]
@@ -2459,7 +2460,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     },
     {
@@ -2479,7 +2480,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     }
    ]
@@ -2507,7 +2508,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     },
     {
@@ -2527,7 +2528,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     }
    ]
@@ -2555,7 +2556,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     },
     {
@@ -2575,7 +2576,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     }
    ]
@@ -2603,7 +2604,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     },
     {
@@ -2623,7 +2624,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     },
     {
@@ -2643,7 +2644,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.0
+      "seconds": 1.06
      }
     }
    ]
@@ -2671,7 +2672,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.12
+      "seconds": 1.32
      }
     },
     {
@@ -2691,7 +2692,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.12
+      "seconds": 1.32
      }
     }
    ]
@@ -2719,7 +2720,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.12
+      "seconds": 1.32
      }
     },
     {
@@ -2739,7 +2740,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.12
+      "seconds": 1.32
      }
     }
    ]
@@ -2767,7 +2768,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.12
+      "seconds": 1.32
      }
     },
     {
@@ -2787,7 +2788,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.12
+      "seconds": 1.32
      }
     }
    ]
@@ -2815,7 +2816,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.8
+      "seconds": 2.07
      }
     },
     {
@@ -2835,7 +2836,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.8
+      "seconds": 2.07
      }
     }
    ]
@@ -2862,8 +2863,8 @@
       "catch_all": null,
       "smtp_code": null,
       "status": "unknown",
-      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
-      "seconds": 0.74
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.86
      }
     },
     {
@@ -2882,8 +2883,8 @@
       "catch_all": null,
       "smtp_code": null,
       "status": "unknown",
-      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
-      "seconds": 0.74
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.86
      }
     }
    ]
@@ -2910,8 +2911,8 @@
       "catch_all": null,
       "smtp_code": null,
       "status": "unknown",
-      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
-      "seconds": 0.74
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.86
      }
     },
     {
@@ -2930,8 +2931,8 @@
       "catch_all": null,
       "smtp_code": null,
       "status": "unknown",
-      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
-      "seconds": 0.74
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.86
      }
     }
    ]
@@ -2958,8 +2959,8 @@
       "catch_all": null,
       "smtp_code": null,
       "status": "unknown",
-      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.210.172] blocked using Spamhaus. To reques",
-      "seconds": 0.74
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.86
      }
     }
    ]
@@ -2987,7 +2988,7 @@
       "smtp_code": null,
       "status": "invalid",
       "reason": "domain does not exist",
-      "seconds": 0.16
+      "seconds": 0.17
      }
     },
     {
@@ -3007,7 +3008,7 @@
       "smtp_code": null,
       "status": "invalid",
       "reason": "domain does not exist",
-      "seconds": 0.16
+      "seconds": 0.17
      }
     }
    ]
@@ -3035,7 +3036,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     },
     {
@@ -3055,7 +3056,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     }
    ]
@@ -3083,7 +3084,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     },
     {
@@ -3103,7 +3104,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     }
    ]
@@ -3131,7 +3132,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.14
+      "seconds": 1.19
      }
     }
    ]
@@ -3159,7 +3160,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.27
      }
     },
     {
@@ -3179,7 +3180,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.27
      }
     }
    ]
@@ -3207,7 +3208,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.27
      }
     },
     {
@@ -3227,7 +3228,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.27
      }
     }
    ]
@@ -3255,7 +3256,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.27
      }
     },
     {
@@ -3275,7 +3276,7 @@
       "smtp_code": 250,
       "status": "catch_all",
       "reason": "server accepts any recipient on this domain",
-      "seconds": 1.1
+      "seconds": 1.27
      }
     }
    ]
@@ -3303,7 +3304,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.68
+      "seconds": 1.77
      }
     },
     {
@@ -3323,7 +3324,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.68
+      "seconds": 1.77
      }
     }
    ]
@@ -3351,7 +3352,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.19
      }
     },
     {
@@ -3371,7 +3372,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.1
+      "seconds": 1.19
      }
     }
    ]
@@ -3399,7 +3400,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.19
      }
     },
     {
@@ -3419,7 +3420,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.1
+      "seconds": 1.19
      }
     }
    ]
@@ -3447,7 +3448,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.1
+      "seconds": 1.19
      }
     },
     {
@@ -3467,7 +3468,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.1
+      "seconds": 1.19
      }
     }
    ]
@@ -3495,7 +3496,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.26
+      "seconds": 1.31
      }
     },
     {
@@ -3515,7 +3516,7 @@
       "smtp_code": 550,
       "status": "invalid",
       "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
-      "seconds": 1.26
+      "seconds": 1.31
      }
     }
    ]
@@ -3543,7 +3544,7 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.26
+      "seconds": 1.31
      }
     },
     {
@@ -3563,7 +3564,2303 @@
       "smtp_code": 250,
       "status": "verified",
       "reason": "recipient accepted; random address rejected",
-      "seconds": 1.26
+      "seconds": 1.31
+     }
+    }
+   ]
+  },
+  {
+   "slug": "adalat-ai",
+   "person": "Utkarsh Saxena",
+   "company": "Adalat AI",
+   "domain": "adalat.ai",
+   "candidates": [
+    {
+     "address": "u******@adalat.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.2
+     }
+    },
+    {
+     "address": "u*************@adalat.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "slug": "adalat-ai",
+   "person": "Arghya Bhattacharya",
+   "company": "Adalat AI",
+   "domain": "adalat.ai",
+   "candidates": [
+    {
+     "address": "a*****@adalat.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.2
+     }
+    },
+    {
+     "address": "a******************@adalat.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "slug": "adalat-ai",
+   "person": null,
+   "company": "Adalat AI",
+   "domain": "adalat.ai",
+   "candidates": [
+    {
+     "address": "support@adalat.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://adalat.ai/about-us",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "slug": "raven",
+   "person": "Priyansh Srivastava",
+   "company": "Raven",
+   "domain": "startraven.com",
+   "candidates": [
+    {
+     "address": "p*******@startraven.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.36
+     }
+    },
+    {
+     "address": "p******************@startraven.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.36
+     }
+    }
+   ]
+  },
+  {
+   "slug": "raven",
+   "person": "Sriyansh Srivastava",
+   "company": "Raven",
+   "domain": "startraven.com",
+   "candidates": [
+    {
+     "address": "s*******@startraven.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.36
+     }
+    },
+    {
+     "address": "s******************@startraven.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.36
+     }
+    }
+   ]
+  },
+  {
+   "slug": "flux-auto",
+   "person": "Pranav Manpuria",
+   "company": "Flux Auto",
+   "domain": "fluxauto.ai",
+   "candidates": [
+    {
+     "address": "p*****@fluxauto.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.15
+     }
+    },
+    {
+     "address": "p**************@fluxauto.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.15
+     }
+    }
+   ]
+  },
+  {
+   "slug": "flux-auto",
+   "person": "Abhishek Gupta",
+   "company": "Flux Auto",
+   "domain": "fluxauto.ai",
+   "candidates": [
+    {
+     "address": "a*******@fluxauto.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.15
+     }
+    },
+    {
+     "address": "a*************@fluxauto.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.15
+     }
+    }
+   ]
+  },
+  {
+   "slug": "flux-auto",
+   "person": null,
+   "company": "Flux Auto",
+   "domain": "fluxauto.ai",
+   "candidates": [
+    {
+     "address": "contact@fluxauto.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://fluxauto.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.15
+     }
+    },
+    {
+     "address": "support@fluxauto.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://fluxauto.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.15
+     }
+    }
+   ]
+  },
+  {
+   "slug": "weekday",
+   "person": "Amit Singh",
+   "company": "Weekday",
+   "domain": "weekday.works",
+   "candidates": [
+    {
+     "address": "a***@weekday.works",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.23
+     }
+    },
+    {
+     "address": "a*********@weekday.works",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.23
+     }
+    }
+   ]
+  },
+  {
+   "slug": "weekday",
+   "person": "Chetan Dalal",
+   "company": "Weekday",
+   "domain": "weekday.works",
+   "candidates": [
+    {
+     "address": "c*****@weekday.works",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.23
+     }
+    },
+    {
+     "address": "c***********@weekday.works",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.23
+     }
+    }
+   ]
+  },
+  {
+   "slug": "weekday",
+   "person": "Anubhav Malik",
+   "company": "Weekday",
+   "domain": "weekday.works",
+   "candidates": [
+    {
+     "address": "a******@weekday.works",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.23
+     }
+    },
+    {
+     "address": "a************@weekday.works",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.23
+     }
+    }
+   ]
+  },
+  {
+   "slug": "weekday",
+   "person": null,
+   "company": "Weekday",
+   "domain": "weekday.works",
+   "candidates": [
+    {
+     "address": "founders@weekday.works",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://weekday.works/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.23
+     }
+    }
+   ]
+  },
+  {
+   "slug": "rocketsdr",
+   "person": "Ayush Pateria",
+   "company": "RocketSDR",
+   "domain": "rocketsdr.ai",
+   "candidates": [
+    {
+     "address": "a****@rocketsdr.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    },
+    {
+     "address": "a************@rocketsdr.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "rocketsdr",
+   "person": "Keshav chouksey",
+   "company": "RocketSDR",
+   "domain": "rocketsdr.ai",
+   "candidates": [
+    {
+     "address": "k*****@rocketsdr.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    },
+    {
+     "address": "k**************@rocketsdr.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "rocketsdr",
+   "person": null,
+   "company": "RocketSDR",
+   "domain": "rocketsdr.ai",
+   "candidates": [
+    {
+     "address": "contact@rocketsdr.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://rocketsdr.ai/about",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.24
+     }
+    }
+   ]
+  },
+  {
+   "slug": "rivia-ai",
+   "person": "Samay Jain",
+   "company": "Rivia.AI",
+   "domain": "rivia.ai",
+   "candidates": [
+    {
+     "address": "s****@rivia.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.94
+     }
+    },
+    {
+     "address": "s*********@rivia.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.94
+     }
+    }
+   ]
+  },
+  {
+   "slug": "mysivi",
+   "person": "Akshay Sanghai",
+   "company": "MySivi",
+   "domain": "mysivi.ai",
+   "candidates": [
+    {
+     "address": "a*****@mysivi.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    },
+    {
+     "address": "a*************@mysivi.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    }
+   ]
+  },
+  {
+   "slug": "mysivi",
+   "person": "Shivam Gupta",
+   "company": "MySivi",
+   "domain": "mysivi.ai",
+   "candidates": [
+    {
+     "address": "s*****@mysivi.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    },
+    {
+     "address": "s***********@mysivi.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    }
+   ]
+  },
+  {
+   "slug": "mysivi",
+   "person": "Anoop Jaiswal",
+   "company": "MySivi",
+   "domain": "mysivi.ai",
+   "candidates": [
+    {
+     "address": "a****@mysivi.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    },
+    {
+     "address": "a************@mysivi.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.21
+     }
+    }
+   ]
+  },
+  {
+   "slug": "superkalam",
+   "person": "Vimal Singh Rathore",
+   "company": "SuperKalam",
+   "domain": "superkalam.com",
+   "candidates": [
+    {
+     "address": "v****@superkalam.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.29
+     }
+    },
+    {
+     "address": "v************@superkalam.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.29
+     }
+    }
+   ]
+  },
+  {
+   "slug": "superkalam",
+   "person": "Aseem Gupta",
+   "company": "SuperKalam",
+   "domain": "superkalam.com",
+   "candidates": [
+    {
+     "address": "a****@superkalam.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.29
+     }
+    },
+    {
+     "address": "a**********@superkalam.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.29
+     }
+    }
+   ]
+  },
+  {
+   "slug": "superkalam",
+   "person": null,
+   "company": "SuperKalam",
+   "domain": "superkalam.com",
+   "candidates": [
+    {
+     "address": "hello@superkalam.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://superkalam.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.29
+     }
+    }
+   ]
+  },
+  {
+   "slug": "businessonbot",
+   "person": "Kirushanth Kumar",
+   "company": "BusinessOnBot",
+   "domain": "businessonbot.com",
+   "candidates": [
+    {
+     "address": "k*********@businessonbot.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.94
+     }
+    },
+    {
+     "address": "k***************@businessonbot.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.94
+     }
+    }
+   ]
+  },
+  {
+   "slug": "anatomic",
+   "person": "Abhishek Bhayana",
+   "company": "Anatomic",
+   "domain": "askanatomic.com",
+   "candidates": [
+    {
+     "address": "a*******@askanatomic.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.75
+     }
+    },
+    {
+     "address": "a***************@askanatomic.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.75
+     }
+    }
+   ]
+  },
+  {
+   "slug": "urbankisaan",
+   "person": "Vihari Kanukollu",
+   "company": "UrbanKisaan",
+   "domain": "urbankisaan.com",
+   "candidates": [
+    {
+     "address": "v*****@urbankisaan.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "mx.zoho.com",
+      "provider": "zoho",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+      "seconds": 1.25
+     }
+    },
+    {
+     "address": "v***************@urbankisaan.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "mx.zoho.com",
+      "provider": "zoho",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+      "seconds": 1.25
+     }
+    }
+   ]
+  },
+  {
+   "slug": "urbankisaan",
+   "person": "Srinivas Chaganti",
+   "company": "UrbanKisaan",
+   "domain": "urbankisaan.com",
+   "candidates": [
+    {
+     "address": "s*******@urbankisaan.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "mx.zoho.com",
+      "provider": "zoho",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+      "seconds": 1.25
+     }
+    },
+    {
+     "address": "s****************@urbankisaan.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "mx.zoho.com",
+      "provider": "zoho",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+      "seconds": 1.25
+     }
+    }
+   ]
+  },
+  {
+   "slug": "urbankisaan",
+   "person": "Dr. Sairam Reddy Palicherla",
+   "company": "UrbanKisaan",
+   "domain": "urbankisaan.com",
+   "candidates": [
+    {
+     "address": "d**@urbankisaan.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "mx.zoho.com",
+      "provider": "zoho",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+      "seconds": 1.25
+     }
+    },
+    {
+     "address": "d************@urbankisaan.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "mx.zoho.com",
+      "provider": "zoho",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+      "seconds": 1.25
+     }
+    }
+   ]
+  },
+  {
+   "slug": "frekil",
+   "person": "Nikhil Tiwari",
+   "company": "Frekil",
+   "domain": "frekil.com",
+   "candidates": [
+    {
+     "address": "n*****@frekil.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    },
+    {
+     "address": "n************@frekil.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    }
+   ]
+  },
+  {
+   "slug": "frekil",
+   "person": "Shivesh Gupta",
+   "company": "Frekil",
+   "domain": "frekil.com",
+   "candidates": [
+    {
+     "address": "s******@frekil.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    },
+    {
+     "address": "s************@frekil.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    }
+   ]
+  },
+  {
+   "slug": "frekil",
+   "person": null,
+   "company": "Frekil",
+   "domain": "frekil.com",
+   "candidates": [
+    {
+     "address": "founders@frekil.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.frekil.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    }
+   ]
+  },
+  {
+   "slug": "signoz",
+   "person": "Pranay Prateek",
+   "company": "SigNoz",
+   "domain": "signoz.io",
+   "candidates": [
+    {
+     "address": "pranay@signoz.io",
+     "public": true,
+     "method": "published_named",
+     "pattern": "first",
+     "source_url": "https://signoz.io/about-us",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.6
+     }
+    }
+   ]
+  },
+  {
+   "slug": "signoz",
+   "person": "Ankit Nayan",
+   "company": "SigNoz",
+   "domain": "signoz.io",
+   "candidates": [
+    {
+     "address": "a****@signoz.io",
+     "public": false,
+     "method": "pattern_supported",
+     "pattern": "first",
+     "source_url": "https://signoz.io",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.6
+     }
+    }
+   ]
+  },
+  {
+   "slug": "signoz",
+   "person": null,
+   "company": "SigNoz",
+   "domain": "signoz.io",
+   "candidates": [
+    {
+     "address": "hello@signoz.io",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://signoz.io",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.6
+     }
+    }
+   ]
+  },
+  {
+   "slug": "chatwoot",
+   "person": "Pranav Raj",
+   "company": "Chatwoot",
+   "domain": "chatwoot.com",
+   "candidates": [
+    {
+     "address": "p*****@chatwoot.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.39
+     }
+    },
+    {
+     "address": "p*********@chatwoot.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.39
+     }
+    }
+   ]
+  },
+  {
+   "slug": "chatwoot",
+   "person": "Sojan Jose",
+   "company": "Chatwoot",
+   "domain": "chatwoot.com",
+   "candidates": [
+    {
+     "address": "s****@chatwoot.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.39
+     }
+    },
+    {
+     "address": "s*********@chatwoot.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.39
+     }
+    }
+   ]
+  },
+  {
+   "slug": "middleware",
+   "person": "Laduram Vishnoi",
+   "company": "Middleware",
+   "domain": "middleware.io",
+   "candidates": [
+    {
+     "address": "l******@middleware.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.54
+     }
+    },
+    {
+     "address": "l**************@middleware.io",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.54
+     }
+    }
+   ]
+  },
+  {
+   "slug": "middleware",
+   "person": null,
+   "company": "Middleware",
+   "domain": "middleware.io",
+   "candidates": [
+    {
+     "address": "hello@middleware.io",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://middleware.io/about-us",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.54
+     }
+    }
+   ]
+  },
+  {
+   "slug": "sarvam-ai",
+   "person": "Vivek Raghavan",
+   "company": "Sarvam AI",
+   "domain": "sarvam.ai",
+   "candidates": [
+    {
+     "address": "v****@sarvam.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.43
+     }
+    },
+    {
+     "address": "v*************@sarvam.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 550,
+      "status": "invalid",
+      "reason": "recipient rejected 550: 5.1.1 The email account that you tried to reach does not exist. Please try\n5.1.1",
+      "seconds": 1.43
+     }
+    }
+   ]
+  },
+  {
+   "slug": "sarvam-ai",
+   "person": "Pratyush Kumar",
+   "company": "Sarvam AI",
+   "domain": "sarvam.ai",
+   "candidates": [
+    {
+     "address": "p*******@sarvam.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.43
+     }
+    },
+    {
+     "address": "p*************@sarvam.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "smtp.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 0,
+      "smtp_code": 250,
+      "status": "verified",
+      "reason": "recipient accepted; random address rejected",
+      "seconds": 1.43
+     }
+    }
+   ]
+  },
+  {
+   "slug": "gnani-ai",
+   "person": "Ganesh Gopalan",
+   "company": "Gnani.ai",
+   "domain": "gnani.ai",
+   "candidates": [
+    {
+     "address": "g*****@gnani.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "gnani-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.81
+     }
+    },
+    {
+     "address": "g*************@gnani.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "gnani-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.81
+     }
+    }
+   ]
+  },
+  {
+   "slug": "gnani-ai",
+   "person": "Ananth Nagaraj",
+   "company": "Gnani.ai",
+   "domain": "gnani.ai",
+   "candidates": [
+    {
+     "address": "a*****@gnani.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "gnani-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.81
+     }
+    },
+    {
+     "address": "a*************@gnani.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "gnani-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.81
+     }
+    }
+   ]
+  },
+  {
+   "slug": "gnani-ai",
+   "person": null,
+   "company": "Gnani.ai",
+   "domain": "gnani.ai",
+   "candidates": [
+    {
+     "address": "hello@gnani.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://gnani.ai",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "gnani-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.81
+     }
+    }
+   ]
+  },
+  {
+   "slug": "appsmith",
+   "person": "Abhishek Nayak",
+   "company": "Appsmith",
+   "domain": "appsmith.com",
+   "candidates": [
+    {
+     "address": "a*******@appsmith.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "a*************@appsmith.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "appsmith",
+   "person": "Arpit Mohan",
+   "company": "Appsmith",
+   "domain": "appsmith.com",
+   "candidates": [
+    {
+     "address": "a****@appsmith.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "a**********@appsmith.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "appsmith",
+   "person": "Nikhil Nandagopal",
+   "company": "Appsmith",
+   "domain": "appsmith.com",
+   "candidates": [
+    {
+     "address": "n*****@appsmith.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    },
+    {
+     "address": "n****************@appsmith.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "appsmith",
+   "person": null,
+   "company": "Appsmith",
+   "domain": "appsmith.com",
+   "candidates": [
+    {
+     "address": "sales@appsmith.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://www.appsmith.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.14
+     }
+    }
+   ]
+  },
+  {
+   "slug": "unbox-robotics",
+   "person": "Pramod Ghadge",
+   "company": "Unbox Robotics",
+   "domain": "unboxrobotics.com",
+   "candidates": [
+    {
+     "address": "p*****@unboxrobotics.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    },
+    {
+     "address": "p************@unboxrobotics.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    }
+   ]
+  },
+  {
+   "slug": "unbox-robotics",
+   "person": "Shahid Memon",
+   "company": "Unbox Robotics",
+   "domain": "unboxrobotics.com",
+   "candidates": [
+    {
+     "address": "s*****@unboxrobotics.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    },
+    {
+     "address": "s***********@unboxrobotics.com",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    }
+   ]
+  },
+  {
+   "slug": "unbox-robotics",
+   "person": null,
+   "company": "Unbox Robotics",
+   "domain": "unboxrobotics.com",
+   "candidates": [
+    {
+     "address": "hello@unboxrobotics.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://unboxrobotics.com",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    },
+    {
+     "address": "sales@unboxrobotics.com",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://unboxrobotics.com/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "aspmx.l.google.com",
+      "provider": "google",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": 1,
+      "smtp_code": 250,
+      "status": "catch_all",
+      "reason": "server accepts any recipient on this domain",
+      "seconds": 1.18
+     }
+    }
+   ]
+  },
+  {
+   "slug": "neysa",
+   "person": "Sharad Sanghi",
+   "company": "Neysa",
+   "domain": "neysa.ai",
+   "candidates": [
+    {
+     "address": "s*****@neysa.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
+     }
+    },
+    {
+     "address": "s************@neysa.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
+     }
+    }
+   ]
+  },
+  {
+   "slug": "neysa",
+   "person": "Anindya Das",
+   "company": "Neysa",
+   "domain": "neysa.ai",
+   "candidates": [
+    {
+     "address": "a******@neysa.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
+     }
+    },
+    {
+     "address": "a**********@neysa.ai",
+     "public": false,
+     "method": "pattern_guess",
+     "pattern": "first.last",
+     "source_url": null,
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 0,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
+     }
+    }
+   ]
+  },
+  {
+   "slug": "neysa",
+   "person": null,
+   "company": "Neysa",
+   "domain": "neysa.ai",
+   "candidates": [
+    {
+     "address": "hello@neysa.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://neysa.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
+     }
+    },
+    {
+     "address": "partners@neysa.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://neysa.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
+     }
+    },
+    {
+     "address": "support@neysa.ai",
+     "public": true,
+     "method": "role_inbox",
+     "pattern": null,
+     "source_url": "https://neysa.ai/contact",
+     "check": {
+      "mx_ok": 1,
+      "mx_host": "neysa-ai.mail.protection.outlook.com",
+      "provider": "microsoft",
+      "is_disposable": 0,
+      "syntax_ok": 1,
+      "is_role": 1,
+      "catch_all": null,
+      "smtp_code": null,
+      "status": "unknown",
+      "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+      "seconds": 0.73
      }
     }
    ]

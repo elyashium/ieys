@@ -3,6 +3,7 @@
 For every startup in data/startups.csv:
   * YC company page (allowed by ycombinator.com/robots.txt): company facts, founders
     with their public bios, and public job postings (pay and location signals)
+  * up to 4 of those job pages: description and listed skills (the stack the ranker matches on)
   * the company's own site: home, about, team, contact and careers pages, only where
     robots.txt allows. We keep title, meta description, a short text excerpt and any
     published email addresses.
@@ -30,6 +31,7 @@ from app.web import PoliteFetcher  # noqa: E402
 OUT = DATA / "sources.json"
 SITE_PATHS = ["", "/about", "/about-us", "/team", "/company", "/contact", "/careers"]
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+MAX_JOBS = 4                      # job pages read per company
 ASSET_EXT = (".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".js", ".css")
 
 
@@ -91,6 +93,24 @@ def parse_yc(h: str) -> dict | None:
     }
 
 
+def parse_yc_job(h: str) -> dict | None:
+    """A YC job page: the markdown description (trimmed) and the listed skills."""
+    m = re.search(r'data-page="([^"]+)"', h or "")
+    if not m:
+        return None
+    job = json.loads(html.unescape(m.group(1))).get("props", {}).get("job") or {}
+    skills = job.get("skills")
+    if isinstance(skills, str):
+        try:
+            skills = json.loads(skills)
+        except ValueError:
+            skills = []
+    desc = re.sub(r"\(https?://[^)]*\)", "", job.get("description") or "")      # drop link targets, keep link text
+    desc = re.sub(r"[#*_`>]+", " ", desc)
+    return {"description": re.sub(r"\s+", " ", desc).strip()[:4000],
+            "skills": [s if isinstance(s, str) else (s or {}).get("name", "") for s in skills or []]}
+
+
 def name_hits(text: str, names: list[str]) -> dict[str, str]:
     """Excerpt (+-160 chars) around the first mention of each founder name on a page."""
     hits = {}
@@ -113,6 +133,14 @@ def fetch_one(f: PoliteFetcher, row: dict, use_cache: bool, manual_names: list[s
         rec["yc"] = {"url": url, "status": p.status, "robots": p.robots, "fetched_at": p.fetched_at, "data": yc}
         if yc and not website:
             website = yc.get("website") or ""
+        # job posts carry the real stack (description + skills); read a few, same host, same throttle
+        for jb in (yc or {}).get("jobs", [])[:MAX_JOBS]:
+            if not jb.get("url"):
+                continue
+            jp = f.get("https://www.ycombinator.com" + jb["url"], use_cache)
+            detail = parse_yc_job(jp.text) if jp.status == 200 else None
+            if detail:
+                jb.update(detail)
     website = website.split("?")[0].rstrip("/")
     if website and not website.startswith("http"):
         website = "https://" + website

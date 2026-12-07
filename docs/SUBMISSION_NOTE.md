@@ -2,9 +2,9 @@
 
 ## Your database and founder-email approach (short note)
 
-**Startups:** 41 Indian startups with 79 people, 64 of them confirmed founders at 33 startups.
-- **YC startups (30):** found through the public yc-oss dataset, because YC's robots.txt disallows its search pages but allows company pages. Filtered to India, active, 50 people or fewer, batch 2021 or later. I kept the 30 I would want to join (agents, voice, evals, vision, robotics, devtools).
-- **Manual leads (11):** from my own reading. A founder counts as confirmed only if their own site names them.
+**Startups:** 63 Indian startups with 121 people, 104 of them confirmed founders at 53 startups.
+- **YC startups (45):** found through the public yc-oss dataset, because YC's robots.txt disallows its search pages but allows company pages. Filtered to India, active, 50 people or fewer, batch 2021 or later; I kept the 30 I would want to join (agents, voice, evals, vision, robotics, devtools). A second pass (100 people or fewer, batch 2019 or later) added 12, and 3 more have India teams but are listed under San Francisco.
+- **Manual leads (18):** from my own reading. A founder counts as confirmed only if their own site names them.
 - **How it was fetched:** respecting robots.txt, 2 s between requests to a host, cached, and never touching LinkedIn, Wellfound, Crunchbase or Tracxn.
 
 **Founder emails:**
@@ -13,7 +13,7 @@
   2. A pattern taken from a published staff address.
   3. A pattern guess.
 - **Checking:** MX lookup, then SMTP RCPT probes with no message sent. A random address is probed first to detect catch-all domains. An address counts as "verified" only if it was accepted and the random one was rejected.
-- **Real sample of 64 founders:** 19 verified, 37 catch-all (unproven), 6 unknown (our IP was refused), 2 invalid.
+- **Real sample of 104 founders:** 28 verified, 61 catch-all (unproven), 13 unknown (our IP was refused or the server hung up), 2 invalid.
 - **Cost per 1,000 founders:** $0 checking ourselves (about 7 minutes of machine time), or about $0.75–$5.60 with a paid verifier for the unresolved ones. Catch-all domains stay unproven either way.
 
 ## Beyond the product (optional box)

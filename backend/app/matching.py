@@ -6,10 +6,12 @@ nothing; it is never guessed. Weights live in config/weights.yaml.
 """
 from __future__ import annotations
 
+import math
 import sqlite3
+from collections import Counter
 
 from . import emailfind, config, db
-from .vocab import norm, same_city
+from .vocab import norm, same_city, tech_in, tech_of_skill
 
 THEME_LABEL = {"agents": "agents", "voice": "voice ai", "rag": "rag and retrieval", "knowledge-graph": "knowledge graphs",
                "evals": "evals", "vision": "computer vision", "robotics": "robotics", "drones": "drones",
@@ -17,6 +19,45 @@ THEME_LABEL = {"agents": "agents", "voice": "voice ai", "rag": "rag and retrieva
                "automation": "automation", "video": "video", "enterprise": "enterprise software", "llm": "llms",
                "research": "research"}
 GENERIC = {"infra", "devtools"}
+WORKED_ON = 0.85        # a team project I "worked on" is weaker proof than one I built
+LISTED_ONLY = 0.7       # a tool I only list under skills is weaker proof than one a project used
+
+
+def corpus(con: sqlite3.Connection) -> dict:
+    """How many startups carry each theme and name each tool. Rare overlaps say more than common ones:
+    sharing "drones" with 3 companies is a stronger signal than sharing "agents" with 35."""
+    startups = db.rows(con, "SELECT id, themes_json FROM startups")
+    themes = Counter(t for s in startups for t in set(db.unj(s["themes_json"])))
+    tech = Counter(r["phrasing"] for r in db.rows(con, "SELECT DISTINCT startup_id, phrasing FROM facts WHERE kind='stack'"))
+    return {"n": len(startups), "themes": themes, "tech": tech}
+
+
+def theme_weight(t: str, cp: dict) -> float:
+    w = math.log((cp["n"] + 1) / (cp["themes"].get(t, 0) + 1)) + 1
+    return w * (0.5 if t in GENERIC else 1.0)
+
+
+def tech_weight(t: str, cp: dict) -> float:
+    """0..1: about 0.8 for a tool one company names, about 0.4 for one a sixth of them name."""
+    return math.log((cp["n"] + 1) / (cp["tech"].get(t, 0) + 1)) / math.log(cp["n"] + 1)
+
+
+def my_stack(me: list[dict]) -> dict[str, tuple[dict, float]]:
+    """{tool: (my fact that shows it, strength)}. A project that used the tool beats a line in my skills."""
+    out: dict[str, tuple[dict, float]] = {}
+    for f in me:
+        if f["kind"] == "project":
+            v = db.unj(f.get("value_json"), {}) or {}
+            text = " ".join([v.get("name", ""), v.get("summary", ""), " ".join(v.get("details") or []), f["text"]])
+            terms = set(tech_in(text, strict=False)) | {t for item in v.get("stack") or [] for t in tech_of_skill(item)}
+            strength = WORKED_ON if v.get("role") == "worked on" else 1.0
+            for t in terms:
+                if t not in out or out[t][1] < strength:
+                    out[t] = (f, strength)
+        elif f["kind"] == "skill":
+            for t in tech_of_skill(f.get("phrasing") or ""):
+                out.setdefault(t, (f, LISTED_ONLY))
+    return out
 
 
 def _me(f: dict) -> dict:
@@ -54,11 +95,13 @@ def best_contact(con: sqlite3.Connection, person_id: int) -> dict:
     rows = db.rows(con, """SELECT c.*, k.status, k.reason, k.provider, k.catch_all FROM email_candidates c
                            LEFT JOIN email_checks k ON k.candidate_id=c.id WHERE c.person_id=?""", person_id)
     order = {"verified": 0, "catch_all": 1, "unknown": 2, "not_checked": 3, "invalid": 4, None: 5}
-    rows.sort(key=lambda r: (order.get(r["status"], 5), r["method"] != "published_named"))
+    rows.sort(key=lambda r: (r["method"] != "published_for_applicants", order.get(r["status"], 5), r["method"] != "published_named"))
     if not rows:
         return {"label": "none", "status": None, "method": None}
     b = rows[0]
-    if b["status"] == "verified":
+    if b["method"] == "published_for_applicants":      # they asked applicants to write here: the best route there is
+        label = "published_for_applicants"
+    elif b["status"] == "verified":
         label = "verified"
     elif b["method"] == "published_named":
         label = "published_named"
@@ -75,7 +118,8 @@ def best_contact(con: sqlite3.Connection, person_id: int) -> dict:
             "candidates": rows}
 
 
-def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[dict], kernel: dict, w: dict) -> dict:
+def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[dict], kernel: dict, w: dict,
+                 cp: dict | None = None) -> dict:
     W = w["components"]
     them_p = db.rows(con, "SELECT * FROM facts WHERE person_id=?", person["id"])
     them_s = db.rows(con, "SELECT * FROM facts WHERE startup_id=?", startup["id"])
@@ -84,23 +128,55 @@ def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[
     prefs = kernel.get("preferences", {})
     comps, unknowns = [], []
 
-    # 1. skills and product stack: themes my projects demonstrate that their product is about
+    # 1. skills and product stack, in two parts.
+    #    themes: how much of what the company does my projects cover, rare themes weighted up and
+    #            generic ones (infra, devtools) down. For each theme take the project that shares the
+    #            MOST themes with this company, not the first one in my list.
+    #    stack:  tools named on their own pages or job posts that my projects (or, weaker, my skills) use.
+    cp = cp or corpus(con)
+    S = w.get("skills_split", {"themes": 15, "stack": 10})
     projects = [f for f in me if f["kind"] == "project"]
+    comp_themes = sorted(s_themes - {"llm"}, key=lambda t: -theme_weight(t, cp))
     hits = []
-    # specific themes first; generic ones (infra, devtools) count half. For each theme take the project
-    # that shares the MOST themes with this company, not the first one in my list.
-    for t in sorted(s_themes - {"llm"}, key=lambda t: (t in GENERIC, t)):
+    for t in comp_themes:
         cands = [p for p in projects if t in db.unj(p.get("themes_json"))]
         if cands:
-            best = max(cands, key=lambda p: (len(s_themes & set(db.unj(p.get("themes_json")))), -p["id"]))
-            hits.append((t, best))
-    weight = sum(0.5 if t in GENERIC else 1.0 for t, _ in hits)
-    pts = round(W["skills_stack"] * min(1.0, weight / 2))
-    if hits and product:
-        names = ", ".join(dict.fromkeys(db.unj(h[1]["value_json"], {}).get("name", "a project").lower() for h in hits[:2]))
-        comps.append({"key": "skills_stack", "points": pts, "max": W["skills_stack"],
-                      "reason": f"{' and '.join(THEME_LABEL[h[0]] for h in hits[:2])}: your {names}",
-                      "evidence": [_me(h[1]) for h in hits[:2]] + [_them(product)]})
+            best = max(cands, key=lambda p: (len(s_themes & set(db.unj(p.get("themes_json")))),
+                                             (db.unj(p["value_json"], {}) or {}).get("role") != "worked on", -p["id"]))
+            role = (db.unj(best["value_json"], {}) or {}).get("role")
+            hits.append((t, best, WORKED_ON if role == "worked on" else 1.0))
+    total_w = sum(theme_weight(t, cp) for t in comp_themes)
+    floor = 2 * theme_weight("agents", cp)          # one matched theme out of one is not a full match
+    coverage = sum(theme_weight(t, cp) * k for t, _, k in hits) / max(total_w, floor) if hits and product else 0.0
+    theme_pts = round(S["themes"] * min(1.0, coverage))
+
+    mine_stack = cp["mine"] if "mine" in cp else my_stack(me)       # rank() computes it once for everyone
+    their_stack = {f["phrasing"]: f for f in them_s if f["kind"] == "stack"}
+    shared_tech = sorted(set(mine_stack) & set(their_stack),
+                         key=lambda t: (-tech_weight(t, cp) * mine_stack[t][1], t))
+    stack_strength = sum(tech_weight(t, cp) * mine_stack[t][1] for t in shared_tech)
+    stack_pts = round(S["stack"] * min(1.0, stack_strength / 1.6))
+
+    pts = min(W["skills_stack"], theme_pts + stack_pts)
+    if pts:
+        parts, ev = [], []
+        if theme_pts:
+            names = ", ".join(dict.fromkeys(db.unj(h[1]["value_json"], {}).get("name", "a project").lower() for h in hits[:2]))
+            parts.append(f"{' and '.join(THEME_LABEL[h[0]] for h in hits[:2])}: your {names}")
+            ev += [_me(h[1]) for h in hits[:2]] + [_them(product)]
+        if stack_pts:
+            parts.append(f"same stack: {', '.join(shared_tech[:3])}")
+            seen = {e["fact_id"] for e in ev if e["side"] == "me"}
+            for t in shared_tech[:2]:
+                f = mine_stack[t][0]
+                if f["id"] not in seen:
+                    seen.add(f["id"])
+                    ev.append(_me(f))
+                ev.append(_them(their_stack[t]))
+        comps.append({"key": "skills_stack", "points": pts, "max": W["skills_stack"], "reason": "; ".join(parts),
+                      "evidence": ev, "detail": {"themes_covered": [h[0] for h in hits], "themes": comp_themes,
+                                                 "theme_points": theme_pts, "shared_stack": shared_tech,
+                                                 "stack_points": stack_pts}})
     else:
         comps.append({"key": "skills_stack", "points": 0, "max": W["skills_stack"], "reason": "", "evidence": []})
 
@@ -188,6 +264,7 @@ def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[
     rpts = w["reachability"].get(contact["label"], 0)
     comps.append({"key": "reachability", "points": rpts, "max": W["reachability"],
                   "reason": {"verified": "address verified", "published_named": "address published by the company",
+                             "published_for_applicants": "address they published for applicants (HN job post)",
                              "catch_all": "catch-all domain, address unproven", "pattern_supported": "address from the company's pattern",
                              "unknown": "address could not be checked", "invalid": "guessed addresses rejected",
                              "none": "no contact route"}.get(contact["label"], contact["label"]),
@@ -217,10 +294,11 @@ def rank(con: sqlite3.Connection, pv_id: int, kernel: dict) -> list[dict]:
     people = db.rows(con, """SELECT p.*, s.id AS sid FROM people p JOIN startups s ON s.id=p.startup_id
                             WHERE p.confirmed=1""")
     startups = {s["id"]: s for s in db.rows(con, "SELECT * FROM startups")}
+    cp = corpus(con) | {"mine": my_stack(me)}
     out = []
     for p in people:
         s = startups[p["sid"]]
-        r = score_person(con, p, s, me, kernel, w)
+        r = score_person(con, p, s, me, kernel, w, cp)
         r.update({"name": p["name"], "role": p["role"], "company": s["name"], "startup_id": s["id"], "city": s["city"],
                   "one_liner": s["one_liner"], "themes": db.unj(s["themes_json"]), "team_size": s["team_size"]})
         out.append(r)

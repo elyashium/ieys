@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { api } from '../api'
 import { cx } from '../ui'
 
-type S = { send_mode: string; smtp_host: string; smtp_port: number; smtp_user: string; password_set: boolean; from_name: string; my_addresses: string[]; llm: boolean; model: string; provider?: string; public?: boolean }
+type S = { founder_sending: boolean; daily_limit: number; send_mode: string; smtp_host: string; smtp_port: number; smtp_user: string; password_set: boolean; from_name: string; my_addresses: string[]; llm: boolean; model: string; provider?: string; public?: boolean }
 
 const PRESETS = [
   { id: 'gmail', label: 'Gmail', host: 'smtp.gmail.com', port: 587, hint: 'Gmail needs an app password: Google Account, Security, App passwords.' },
@@ -47,7 +47,8 @@ export default function Settings({ onClose }: { onClose: () => void }) {
     try {
       const list = typing.trim() ? [...addrs, typing.trim()] : addrs
       const r = await api<S>('/settings', { method: 'PUT', json: { send_mode: s!.send_mode, smtp_host: s!.smtp_host, smtp_port: s!.smtp_port,
-        smtp_user: s!.smtp_user, smtp_pass: pass, from_name: s!.from_name, my_addresses: list.join(', ') } })
+        smtp_user: s!.smtp_user, smtp_pass: pass, from_name: s!.from_name, my_addresses: list.join(', '),
+        ...(s!.public ? {} : { founder_sending: s!.founder_sending ? 'on' : 'off', daily_limit: String(s!.daily_limit) }) } })
       setS({ ...s!, ...r }); setAddrs(r.my_addresses); setPass(''); setTyping('')
       if (test) {
         const c = await api<{ ok: boolean; message: string }>('/settings/check-smtp', { method: 'POST' })
@@ -101,7 +102,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
             </div>
           </Section>}
 
-          <Section title="Your addresses" hint={s.public ? 'Used as the To of your .eml drafts.' : 'ieys only ever sends to these. Press Enter after each one.'}>
+          <Section title="Your addresses" hint={s.public ? 'Used as the To of your .eml drafts.' : 'Test copies go here. Press Enter after each one.'}>
             <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface p-1.5 transition focus-within:border-ink/30 focus-within:ring-4 focus-within:ring-[var(--accent-soft)]">
               {addrs.map((a) => (
                 <span key={a} className="inline-flex items-center gap-1 rounded-md bg-them-soft py-0.5 pl-2 pr-0.5 text-[12.5px] text-them">
@@ -117,6 +118,24 @@ export default function Settings({ onClose }: { onClose: () => void }) {
                 placeholder={addrs.length ? 'add another' : 'you@gmail.com'} className="min-w-[150px] flex-1 bg-transparent px-1.5 py-1 text-[13px] outline-none placeholder:text-faint" />
             </div>
           </Section>
+
+          {!s.public && <Section title="Send to founders" hint="Campaigns only. Off by default.">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-sunken px-3.5 py-3">
+              <input type="checkbox" className="mt-1" checked={s.founder_sending} onChange={(e) => set('founder_sending', e.target.checked)} />
+              <span className="text-[12.5px] leading-relaxed text-muted">
+                <span className="block text-[13.5px] font-medium text-ink">Let campaigns email founders by SMTP</span>
+                Only approved emails, only to addresses that were verified or published by the company, each with a line
+                saying you will not write again if they reply no. Needs “Send by SMTP” and a mail server below.
+              </span>
+            </label>
+            {s.founder_sending && (
+              <label className="mt-3 flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-muted">At most this many founder emails a day</span>
+                <input type="number" min={1} max={50} value={s.daily_limit} onChange={(e) => set('daily_limit', Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
+                  className="w-20 rounded-lg border border-line bg-surface px-2 py-1.5 text-right" />
+              </label>
+            )}
+          </Section>}
 
           {!s.public && <Section title="Mail server" hint={s.send_mode === 'dry' ? 'Only used when sending by SMTP.' : undefined}>
             <div className="mb-3 flex gap-1.5">

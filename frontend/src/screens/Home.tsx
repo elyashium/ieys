@@ -221,6 +221,7 @@ function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => voi
 const CONTACT: Record<string, { text: string; dot: string }> = {
   verified: { text: 'Email verified', dot: 'bg-good' },
   published_named: { text: 'Email published', dot: 'bg-good' },
+  published_for_applicants: { text: 'Asked to be emailed', dot: 'bg-good' },
   catch_all: { text: 'Email likely', dot: 'bg-warn' },
   pattern_supported: { text: 'Email likely', dot: 'bg-warn' },
   pattern_guess: { text: 'Email guessed', dot: 'bg-faint' },

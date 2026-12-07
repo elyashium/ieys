@@ -163,7 +163,7 @@ export function ScorePill({ score, components, unknowns }: { score: number; comp
 }
 
 export function ContactBadge({ label, reason }: { label: string; reason?: string | null }) {
-  const tone: Record<string, Tone> = { verified: 'good', published_named: 'good', catch_all: 'warn', pattern_supported: 'accent', pattern_guess: 'neutral', unknown: 'neutral', invalid: 'bad', none: 'bad' }
+  const tone: Record<string, Tone> = { verified: 'good', published_named: 'good', published_for_applicants: 'good', catch_all: 'warn', pattern_supported: 'accent', pattern_guess: 'neutral', unknown: 'neutral', invalid: 'bad', none: 'bad' }
   return <Badge tone={tone[label] ?? 'neutral'} title={reason ?? undefined}>{CONTACT_LABEL[label] ?? label}</Badge>
 }
 

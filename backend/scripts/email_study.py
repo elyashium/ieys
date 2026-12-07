@@ -44,7 +44,8 @@ def main() -> None:
     con.row_factory = sqlite3.Row
     people = [dict(r) for r in con.execute(
         """SELECT p.id, p.name, p.role, s.slug, s.name AS company, s.domain FROM people p
-           JOIN startups s ON s.id = p.startup_id WHERE p.confirmed = 1 ORDER BY s.id, p.id""")]
+           JOIN startups s ON s.id = p.startup_id WHERE p.confirmed = 1     -- HN contacts were published, not found
+           AND COALESCE(s.discovery, '') NOT LIKE 'hn:%' ORDER BY s.id, p.id""")]
 
     cohort = [{"slug": p["slug"], "person": p["name"], "domain": p["domain"]} for p in people]
     (DATA / "email_cohort.json").write_text(json.dumps({"frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S"),

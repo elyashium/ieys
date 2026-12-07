@@ -49,7 +49,9 @@ class DraftState(TypedDict, total=False):
 
 
 def _first_name(name: str) -> str:
-    return name.split()[0].lower() if name else "there"
+    if not name or name.lower().startswith("hiring team"):     # a hiring inbox from an HN post
+        return "there"
+    return name.split()[0].lower()
 
 
 def select_claims(con: sqlite3.Connection, person: dict, startup: dict, kernel: dict, pv_id: int,
@@ -75,10 +77,14 @@ def select_claims(con: sqlite3.Connection, person: dict, startup: dict, kernel: 
                 elif f and ev["side"] == "me":
                     claims.append({"id": f"m{f['id']}", "side": "me", "kind": f["kind"], "text": f["text"],
                                    "phrasing": f["phrasing"], "url": f["source_url"], "source": f["source_ref"]})
-    # my projects, by how many of their themes each one shares
+    # my projects: the ones the ranker cited for this match first (so the email gives the same reason as
+    # the score), then by how many of their themes each one shares
     themes = set(db.unj(startup["themes_json"]))
     projects = db.rows(con, "SELECT * FROM facts WHERE profile_version_id=? AND kind='project'", pv_id)
-    projects.sort(key=lambda p: (-len(themes & set(db.unj(p["themes_json"])) - {"llm"}), p["id"]))
+    skills = next((c for c in (ranked or {}).get("components", []) if c["key"] == "skills_stack"), {})
+    cited = [e["fact_id"] for e in skills.get("evidence", []) if e["side"] == "me"]
+    projects.sort(key=lambda p: (cited.index(p["id"]) if p["id"] in cited else len(cited),
+                                 -len(themes & set(db.unj(p["themes_json"])) - {"llm"}), p["id"]))
     for p in projects[:2]:
         if not (themes & set(db.unj(p["themes_json"]))) and len(claims) > 1:
             continue

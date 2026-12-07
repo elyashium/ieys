@@ -5,7 +5,9 @@ ieys lands you at startups.
 2. It ranks founders from a small, hand-sourced database by what you really have in common, and shows the evidence on both sides.
 3. It drafts a short email that only states sourced facts.
 
-Before drafting, a local model reads each startup's own pages and writes a short cited brief. The email then pitches one small, concrete thing you could ship for them, backed by your own project. Use it as a web app or as a chat bot that runs over WhatsApp or SMS. It can never send to anyone except your own test address.
+Before drafting, a local model reads each startup's own pages and writes a short cited brief. The email then pitches one small, concrete thing you could ship for them, backed by your own project. Use it as a web app or as a chat bot that runs over WhatsApp or SMS.
+
+**Campaigns** write to many founders at once: pick them, let ieys write each first email and its follow-ups, review and approve every one, then send on a schedule (day 0, 4, 10 by default). A logged reply, bounce or close stops the rest. By default nothing reaches a founder: due emails become `.eml` files you send yourself. Locally you can switch on **Send to founders** in Settings; then approved emails go by SMTP, only to verified or company-published addresses, threaded, with an opt-out line and a daily limit. The online version never sends.
 
 The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and the choices behind it, with real numbers, are in [DECISIONS.md](DECISIONS.md).
 
@@ -28,7 +30,8 @@ Open http://127.0.0.1:8000. Or run `./run.sh` or `./run.ps1`, which do the same 
 - **Click through without a CV:** run `python backend/scripts/load_demo.py`, which loads a demo profile and four drafts through the real API.
 - **Local model (optional):** install [Ollama](https://ollama.com), run `ollama pull qwen2.5:3b-instruct`, and set `OLLAMA_MODEL=qwen2.5:3b-instruct` in `.env` (use 7B if you have 8 GB of VRAM). If the model is not reachable, every step falls back to the template.
 - **Whole flow from the command line:** `python backend/scripts/run_flow.py --github <user> --site <url> --out report.md` runs profile, ranking, research, pitches and a dry send, then writes a readable report.
-- **Custom send:** open Settings and add your SMTP (a Gmail app password works) and your own addresses. The To field accepts only those addresses.
+- **Custom send:** open Settings and add your SMTP (a Gmail app password works) and your own addresses. The To field on a draft accepts only those addresses.
+- **Send to founders (opt-in):** in Settings, set "Send by SMTP", add your mail server, and tick "Let campaigns email founders". Only campaign emails you approved go out, to verified or published addresses only, at most 20 a day by default (max 50).
 - **Test send (optional):** copy `.env.example` to `.env`, then set `SEND_MODE=test`, `TEST_RECIPIENT` and `SMTP_*` (a Gmail app password works). Mail goes to `TEST_RECIPIENT` only. A guard re-checks To, Cc and Bcc right before SMTP, and a unit test covers it.
 - **Frontend dev server:** `cd frontend && npm run dev` serves on :5173 and proxies `/api`.
 - **Docker:** `docker compose up --build`. The Dockerfile is written but was not run on the build machine.
@@ -58,10 +61,11 @@ The repo deploys to Vercel as it is. `vercel.json` builds the frontend, and `api
 | People | Founders ranked out of 100. Each score splits into six parts, and each part shows the fact on their side and on yours. Missing facts are listed as unknown and never guessed. |
 | Profile | Founder bio and background, company facts with source links, and the best email route with how sure we are of it. |
 | Emails | The draft with live checks (length, dashes, lowercase, banned phrases, claims). Every sentence is linked to its source. Edits are saved as revisions. |
-| Tracker | One row per founder, built from an event log. Only "marked sent" counts as contact. A follow-up is due after 5 days. Exports to CSV. |
+| Campaigns | Pick founders (filters, one per company), write all first emails and follow-ups, review each against the same checks, approve, then send or export what is due. Edits to a first email happen on the founder page. |
+| Tracker | One row per founder, built from an event log. Only "marked sent" (or a campaign send) counts as contact. A follow-up is due after 5 days. Exports to CSV. |
 | Chat | The same flow as a conversation, and the same bot you can connect to WhatsApp or SMS. |
 | Inspector | Every model or template run, with its prompt, output, time and checks. |
-| Data | "Hiring in India now" (14 companies from 1,376 Hacker News job posts, 6 with a published email), the startup database, where each row came from, and the email study. |
+| Data | "Hiring in India now" (37 companies from 3,302 Hacker News job posts over 12 months; the 13 that published an address for applicants are also in the main ranking), the startup database, where each row came from, and the email study. |
 
 ## The chat bot (web, SMS, WhatsApp)
 

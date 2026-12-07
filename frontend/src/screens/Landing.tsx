@@ -11,10 +11,10 @@ export { Landscape }
  */
 
 const STATS = [
-  { n: '55', label: 'startups', note: '41 researched by hand, 14 hiring right now' },
-  { n: '64', label: 'founders', note: 'each with a public bio or source page' },
-  { n: '1,376', label: 'job posts read', note: "from Hacker News' monthly hiring threads" },
-  { n: '124', label: 'addresses checked', note: 'over SMTP, without sending a single email' },
+  { n: '76', label: 'startups', note: '63 researched by hand, 13 hiring right now' },
+  { n: '104', label: 'founders', note: 'each with a public bio or source page, plus 13 hiring contacts' },
+  { n: '3,302', label: 'job posts read', note: "from a year of Hacker News' monthly hiring threads" },
+  { n: '202', label: 'addresses checked', note: 'over SMTP, without sending a single email' },
 ]
 
 const SOURCES = ["YC's company directory", 'Hacker News hiring threads', "each startup's own site", 'public GitHub profiles']

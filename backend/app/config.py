@@ -55,7 +55,7 @@ def env(name: str, default: str = "") -> str:
     return os.getenv(name, default)
 
 
-# Sending. There is deliberately no mode that addresses a founder.
+# Sending. Founders are only ever emailed when you switch it on in Settings (local runs only); see delivery.py.
 SEND_MODE = env("SEND_MODE", "dry").lower()           # dry | test
 TEST_RECIPIENT = env("TEST_RECIPIENT")                 # your own inbox, only used in test mode
 SMTP_HOST = env("SMTP_HOST")

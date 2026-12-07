@@ -1,5 +1,5 @@
 {
- "frozen_at": "2026-12-06T02:04:28",
+ "frozen_at": "2026-12-07T19:12:54",
  "rule": "every founder confirmed on a public page",
  "founders": [
   {
@@ -321,6 +321,206 @@
    "slug": "flytbase",
    "person": "Nitin Gupta",
    "domain": "flytbase.com"
+  },
+  {
+   "slug": "adalat-ai",
+   "person": "Utkarsh Saxena",
+   "domain": "adalat.ai"
+  },
+  {
+   "slug": "adalat-ai",
+   "person": "Arghya Bhattacharya",
+   "domain": "adalat.ai"
+  },
+  {
+   "slug": "raven",
+   "person": "Priyansh Srivastava",
+   "domain": "startraven.com"
+  },
+  {
+   "slug": "raven",
+   "person": "Sriyansh Srivastava",
+   "domain": "startraven.com"
+  },
+  {
+   "slug": "flux-auto",
+   "person": "Pranav Manpuria",
+   "domain": "fluxauto.ai"
+  },
+  {
+   "slug": "flux-auto",
+   "person": "Abhishek Gupta",
+   "domain": "fluxauto.ai"
+  },
+  {
+   "slug": "weekday",
+   "person": "Amit Singh",
+   "domain": "weekday.works"
+  },
+  {
+   "slug": "weekday",
+   "person": "Chetan Dalal",
+   "domain": "weekday.works"
+  },
+  {
+   "slug": "weekday",
+   "person": "Anubhav Malik",
+   "domain": "weekday.works"
+  },
+  {
+   "slug": "rocketsdr",
+   "person": "Ayush Pateria",
+   "domain": "rocketsdr.ai"
+  },
+  {
+   "slug": "rocketsdr",
+   "person": "Keshav chouksey",
+   "domain": "rocketsdr.ai"
+  },
+  {
+   "slug": "rivia-ai",
+   "person": "Samay Jain",
+   "domain": "rivia.ai"
+  },
+  {
+   "slug": "mysivi",
+   "person": "Akshay Sanghai",
+   "domain": "mysivi.ai"
+  },
+  {
+   "slug": "mysivi",
+   "person": "Shivam Gupta",
+   "domain": "mysivi.ai"
+  },
+  {
+   "slug": "mysivi",
+   "person": "Anoop Jaiswal",
+   "domain": "mysivi.ai"
+  },
+  {
+   "slug": "superkalam",
+   "person": "Vimal Singh Rathore",
+   "domain": "superkalam.com"
+  },
+  {
+   "slug": "superkalam",
+   "person": "Aseem Gupta",
+   "domain": "superkalam.com"
+  },
+  {
+   "slug": "businessonbot",
+   "person": "Kirushanth Kumar",
+   "domain": "businessonbot.com"
+  },
+  {
+   "slug": "anatomic",
+   "person": "Abhishek Bhayana",
+   "domain": "askanatomic.com"
+  },
+  {
+   "slug": "urbankisaan",
+   "person": "Vihari Kanukollu",
+   "domain": "urbankisaan.com"
+  },
+  {
+   "slug": "urbankisaan",
+   "person": "Srinivas Chaganti",
+   "domain": "urbankisaan.com"
+  },
+  {
+   "slug": "urbankisaan",
+   "person": "Dr. Sairam Reddy Palicherla",
+   "domain": "urbankisaan.com"
+  },
+  {
+   "slug": "frekil",
+   "person": "Nikhil Tiwari",
+   "domain": "frekil.com"
+  },
+  {
+   "slug": "frekil",
+   "person": "Shivesh Gupta",
+   "domain": "frekil.com"
+  },
+  {
+   "slug": "signoz",
+   "person": "Pranay Prateek",
+   "domain": "signoz.io"
+  },
+  {
+   "slug": "signoz",
+   "person": "Ankit Nayan",
+   "domain": "signoz.io"
+  },
+  {
+   "slug": "chatwoot",
+   "person": "Pranav Raj",
+   "domain": "chatwoot.com"
+  },
+  {
+   "slug": "chatwoot",
+   "person": "Sojan Jose",
+   "domain": "chatwoot.com"
+  },
+  {
+   "slug": "middleware",
+   "person": "Laduram Vishnoi",
+   "domain": "middleware.io"
+  },
+  {
+   "slug": "sarvam-ai",
+   "person": "Vivek Raghavan",
+   "domain": "sarvam.ai"
+  },
+  {
+   "slug": "sarvam-ai",
+   "person": "Pratyush Kumar",
+   "domain": "sarvam.ai"
+  },
+  {
+   "slug": "gnani-ai",
+   "person": "Ganesh Gopalan",
+   "domain": "gnani.ai"
+  },
+  {
+   "slug": "gnani-ai",
+   "person": "Ananth Nagaraj",
+   "domain": "gnani.ai"
+  },
+  {
+   "slug": "appsmith",
+   "person": "Abhishek Nayak",
+   "domain": "appsmith.com"
+  },
+  {
+   "slug": "appsmith",
+   "person": "Arpit Mohan",
+   "domain": "appsmith.com"
+  },
+  {
+   "slug": "appsmith",
+   "person": "Nikhil Nandagopal",
+   "domain": "appsmith.com"
+  },
+  {
+   "slug": "unbox-robotics",
+   "person": "Pramod Ghadge",
+   "domain": "unboxrobotics.com"
+  },
+  {
+   "slug": "unbox-robotics",
+   "person": "Shahid Memon",
+   "domain": "unboxrobotics.com"
+  },
+  {
+   "slug": "neysa",
+   "person": "Sharad Sanghi",
+   "domain": "neysa.ai"
+  },
+  {
+   "slug": "neysa",
+   "person": "Anindya Das",
+   "domain": "neysa.ai"
   }
  ]
 }

@@ -19,6 +19,7 @@ education_place:
   same_city: 5
 
 reachability:             # best checked status of the founder's address
+  published_for_applicants: 5   # they asked applicants to write to this address
   verified: 5
   published_named: 5
   pattern_supported: 3
@@ -33,3 +34,7 @@ planner:
   full_draft_min_score: 35      # at or above: full draft (model if available, else template)
   skip_below_score: 12          # below: skip and explain why
   min_company_facts: 1          # need at least one sourced company fact to say anything specific
+
+skills_split:             # how skills_stack's 25 points divide
+  themes: 15              # share of the company's themes my projects cover (rare themes weigh more)
+  stack: 10               # tools on their pages/job posts that my projects or skills use

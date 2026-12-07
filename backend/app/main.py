@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import channels, chat, config, db, delivery, ledger, llm, matching, outreach, profile, research, services, social
+from . import campaigns, channels, chat, config, db, delivery, ledger, llm, matching, outreach, profile, research, services, social
 
 config.ensure_runtime()
 with db.tx() as _c:
@@ -454,6 +454,96 @@ def data_summary():
             s["themes"] = db.unj(s.pop("themes_json"))
         return {"summary": study["summary"] if study else None, "ran_at": study["ran_at"] if study else None,
                 "startups": startups}
+
+
+# --- campaigns: many founders, reviewed emails, timed follow-ups -------------------------------------------------
+class CampaignIn(BaseModel):
+    name: str = Field(max_length=80)
+    person_ids: list[int] = Field(max_length=200)
+    steps: list[int] = Field(default_factory=lambda: list(campaigns.DEFAULT_STEPS), max_length=4)
+
+
+class MembersIn(BaseModel):
+    person_ids: list[int] = Field(max_length=200)
+
+
+class StatusIn(BaseModel):
+    status: str
+
+
+def _campaign_call(fn, *args):
+    with con() as c:
+        try:
+            return fn(c, *args)
+        except LookupError as e:
+            raise HTTPException(404, str(e))
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+
+
+@app.get("/api/campaigns")
+def campaign_list():
+    with con() as c:
+        live, why = delivery.founder_sending_ready()
+        return {"campaigns": campaigns.list_all(c), "sending": {"live": live, "why_not": why}}
+
+
+@app.post("/api/campaigns")
+def campaign_create(body: CampaignIn):
+    return _campaign_call(campaigns.create, body.name, body.person_ids, body.steps)
+
+
+@app.get("/api/campaigns/{cid}")
+def campaign_detail(cid: int):
+    return _campaign_call(campaigns.detail, cid)
+
+
+@app.patch("/api/campaigns/{cid}")
+def campaign_status(cid: int, body: StatusIn):
+    return _campaign_call(campaigns.set_status, cid, body.status)
+
+
+@app.post("/api/campaigns/{cid}/members")
+def campaign_add(cid: int, body: MembersIn):
+    _campaign_call(campaigns.add_members, cid, body.person_ids)
+    return _campaign_call(campaigns.detail, cid)
+
+
+@app.delete("/api/campaigns/{cid}/members/{pid}")
+def campaign_remove(cid: int, pid: int):
+    _campaign_call(campaigns.remove_member, cid, pid)
+    return {"ok": True}
+
+
+@app.post("/api/campaigns/{cid}/members/{pid}/prepare")
+def campaign_prepare(cid: int, pid: int):
+    """Writes one founder's first email (research + draft) and follow-ups. The browser calls it per founder."""
+    return _campaign_call(campaigns.prepare, cid, pid, config.env("RESEARCH_LIVE", "on") != "off")
+
+
+@app.post("/api/campaigns/{cid}/members/{pid}/skip")
+def campaign_skip(cid: int, pid: int):
+    return _campaign_call(campaigns.skip, cid, pid)
+
+
+@app.post("/api/campaigns/{cid}/approve")
+def campaign_approve(cid: int, person_id: int | None = None):
+    return _campaign_call(campaigns.approve, cid, person_id)
+
+
+@app.post("/api/campaigns/{cid}/send-due")
+def campaign_send_due(cid: int):
+    return _campaign_call(campaigns.send_due, cid)
+
+
+@app.put("/api/campaigns/messages/{mid}")
+def campaign_edit(mid: int, body: EditIn):
+    return _campaign_call(campaigns.edit_message, mid, body.subject, body.body)
+
+
+@app.post("/api/campaigns/messages/{mid}/mark-sent")
+def campaign_mark_sent(mid: int):
+    return _campaign_call(campaigns.mark_sent, mid)
 
 
 # --- settings, enrichment, research -----------------------------------------------------------------------------

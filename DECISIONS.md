@@ -10,7 +10,7 @@ This file records the choices that shaped the tool, what was tried and dropped, 
 
 ## Sourcing
 
-- **Discovery from the yc-oss dataset, not YC's directory.** YC's robots.txt disallows the `/companies?` query pages, while individual company pages are allowed. yc-oss is a public JSON mirror of the directory. Filters: India with a word boundary (the first regex matched "Indianapolis"), Active, team of 50 or fewer, batch 2021 or later, themes I care about. That gave 39 candidates, and I kept 30.
+- **Discovery from the yc-oss dataset, not YC's directory.** YC's robots.txt disallows the `/companies?` query pages, while individual company pages are allowed. yc-oss is a public JSON mirror of the directory. Filters: India with a word boundary (the first regex matched "Indianapolis"), Active, team of 50 or fewer, batch 2021 or later, themes I care about. That gave 39 candidates, and I kept 30. A second pass on 7 Dec (team of 100 or fewer, batch 2019 or later) added 12, plus 3 YC companies with India teams listed under San Francisco and 7 more manual leads.
 - **11 manual leads** came from my own reading. Founders count as confirmed only if their own company site names them. That held for TrueFoundry (3), FlytBase (1) and Smallest.ai (1). The rest show "not confirmed" in the UI and are not used to claim anything.
 - **Never automated:** LinkedIn, Wellfound, Crunchbase, Tracxn. The fetcher has a hard-coded refusal list, checks robots.txt for every URL, waits 2 s between requests to one host, and caches to disk so a rerun does not hit anyone.
 - **Two phases.** `fetch_sources.py` is the only online step and writes `data/sources.json`. `seed_startups.py` is offline and deterministic. A fresh clone works without the network, and a reviewer can diff exactly what was collected.
@@ -22,38 +22,38 @@ This file records the choices that shaped the tool, what was tried and dropped, 
 
 **Curation time:** TODO(Ashish), fill in your measured hours for reading, choosing and writing the hard questions. The machine time is in the study below.
 
-## Email study (real sample, run 2026-12-06)
+## Email study (real sample, first run 2026-12-06, re-run 2026-12-07 after adding founders)
 
-- **Cohort:** 33 startups with at least one confirmed founder, 64 founders, 57 of them with a public bio.
+- **Cohort:** 53 startups with at least one confirmed founder, 104 founders, 83 of them with a public bio. (First run: 33 startups, 64 founders.)
 - **Port 25** was open from the build machine. A control connection to Gmail's MX answered.
 
 How addresses were found:
 
 | Source | Founders |
 |---|---|
-| Published by the company, naming the person | 2 |
-| Pattern taken from a published staff address | 2 |
-| Pattern guess only | 60 |
-| Shared inboxes found (hello@, careers@; not people, not used as a founder address) | 21 |
+| Published by the company, naming the person | 3 |
+| Pattern taken from a published staff address | 3 |
+| Pattern guess only | 98 |
+| Shared inboxes found (hello@, careers@; not people, not used as a founder address) | 37 |
 
-124 candidate addresses were checked, using RCPT TO only with a null sender. No DATA was sent, so no mail went out. Each address took about 0.21 s.
+202 candidate addresses were checked, using RCPT TO only with a null sender. No DATA was sent, so no mail went out. Each address took about 0.22 s.
 
 Best result per founder:
 
 | Result | Founders | Meaning |
 |---|---|---|
-| verified | 19 | mailbox accepted, random address rejected |
-| catch-all | 37 | the domain accepts anything, so nothing is proven |
-| unknown | 6 | 8 policy refusals of our IP (5.7.x), 4 servers closed the connection before RCPT |
+| verified | 28 | mailbox accepted, random address rejected |
+| catch-all | 61 | the domain accepts anything, so nothing is proven |
+| unknown | 13 | 22 policy refusals of our IP (5.7.x), 4 servers closed the connection before RCPT |
 | invalid | 2 | the domain does not exist |
 
-Domains: 32 of 33 have valid MX records, 19 are catch-all and 10 are not. 29 are hosted on Google Workspace.
+Domains: 52 of 53 have valid MX records, 32 are catch-all, 14 are not and 7 could not be tested. 46 are hosted on Google Workspace.
 
 Two mistakes during the study:
 - **5.7.x replies were first counted as "invalid".** They are refusals of *our IP*, not answers about the mailbox, so they are now classified as "policy" and reported as unknown.
 - **Every non-published address is masked** in the committed file. The full results stay in the ignored `.data/email_study_private.json`.
 
-**What this means:** most small Indian startups run on Google Workspace with catch-all turned on, so SMTP checking proves little for them. The cheap win is the 10 non-catch-all domains. The expensive part is the rest.
+**What this means:** most small Indian startups run on Google Workspace with catch-all turned on, so SMTP checking proves little for them. The cheap win is the 14 non-catch-all domains. The expensive part is the rest.
 
 ## Ranking
 
@@ -62,6 +62,10 @@ The score is 100 points across six parts, with weights in `config/weights.yaml`.
 - **Generic infra dominated.** Almost every devtools or infra company scored high on "skills" because my CV mentions APIs and cloud. Generic themes (infra, devtools) now count half.
 - **Interests counted my skills twice.** The interests part had been matching themes inferred from my CV, which skills already counts. It now uses only facts that came from my own answers.
 - **Wrong reason for Bolna.** Bolna (voice agents) was matched through an unrelated project before the fix. Afterwards it matches through NERV, my voice and mock-interview project, which is the honest link.
+- **Skills saturated.** With the bigger database, 40 of 64 founders still hit the 25-point skills cap: any two shared themes gave full marks, and the skills listed on the CV were never used. Skills now split into theme coverage (15, rare themes weighted up by inverse frequency) and shared stack (10, tools named in the company's own job posts and pages). The cap is now rare and points spread from 0 to 25.
+- **Stack false positives.** The first stack pass matched "ROs" (repair orders, on a dealership site) as ROS, and a founder's bio on an about page ("image recognition") as the company's stack. Capitalised aliases now match case on company pages, and about, team and contact pages are not read for stack.
+- **"research" was too loose.** SCOUT, a web research agent, was tagged as ML research and matched research labs. The theme now needs ML research words (research lab, reinforcement learning, foundation models, publications).
+- **Draft and score agree.** The draft now leads with the projects the ranker cited for that founder.
 - **Team projects.** The CV parser marks a project "worked on" when the text says it was a team effort ("10-person team", "we", "co-built"). The confirm screen lets you change it. A draft that said "i built skydra" was wrong for a 10-person team.
 
 The planner turns a score into depth:
@@ -83,7 +87,17 @@ The planner turns a score into depth:
 
 ## Sending
 
-`SEND_MODE` is `dry` (writes a `.eml`) or `test` (SMTP to `TEST_RECIPIENT`). There is no third mode. `guard()` runs right before SMTP and refuses unless To, Cc and Bcc are exactly the test address, and `test_send_guard.py` covers it. Contacting a founder happens outside the tool. You mark it sent, and the 5-day follow-up clock starts from that event.
+`SEND_MODE` is `dry` (writes a `.eml`) or `test` (SMTP to `TEST_RECIPIENT`). `guard()` runs right before SMTP and refuses unless To, Cc and Bcc are exactly the allowed addresses, and `test_send_guard.py` covers it. By default, contacting a founder happens outside the tool. You mark it sent, and the 5-day follow-up clock starts from that event.
+
+**Campaigns and opt-in founder sending (added 2026-12-07).** The brief forbade emailing founders during the assignment, so this stays **off by default** and is impossible online. When you switch it on locally:
+- Only campaign messages you approved go out, and each is re-validated right before sending.
+- The To address is looked up by the server (`best_contact`) and must be verified, published by the company, or published for applicants in an HN post. The browser never supplies it, and `guard()` is called with exactly that one address. Catch-all and guessed addresses are never sent to; those founders show "send this one yourself".
+- At most 20 founder emails per 24 hours by default (50 max), because a fresh sender domain that sends more gets flagged.
+- Every email carries a plain opt-out line and a `List-Unsubscribe` header. Follow-ups thread under the first email (`In-Reply-To`).
+- A reply, bounce or close logged for a founder stops every step not yet sent. Step 0 is skipped if the founder was already contacted outside the campaign.
+- Follow-ups are written by code, not the model: one project the first email did not use, their hard question, or a one-line close. Each passes the same validator, with the follow-up framing ("following up on my earlier email") as a claim on my side.
+
+There is no background scheduler: "Send what is due" runs the schedule when you press it. A cron job would need a server that stays up, and pressing a button keeps a person in the loop for every batch.
 
 ## Chat bot (web, SMS, WhatsApp)
 

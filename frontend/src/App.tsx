@@ -11,6 +11,7 @@ import Chat from './screens/Chat'
 import Home from './screens/Home'
 import Write from './screens/Write'
 import Settings from './screens/Settings'
+import Campaigns from './screens/Campaigns'
 import { Wordmark } from './brand'
 import { NavLink, PillNav, ThemeToggle } from './screens/Landing'
 
@@ -55,7 +56,7 @@ export default function App() {
 
   // Online, visitors get their founders, the founder page, the tracker and chat. The database, run logs and
   // the rest of the workbench are the operator's (the server refuses them too).
-  const CLIENT = ['home', 'founders', 'write', 'chat', 'tracker']
+  const CLIENT = ['home', 'founders', 'write', 'chat', 'tracker', 'campaigns']
   const pub = !!health?.public
   useEffect(() => { if (pub && !CLIENT.includes(page)) go('home') }, [pub, page])
   if (pub && !CLIENT.includes(page)) return null
@@ -67,6 +68,7 @@ export default function App() {
           <div className="sticky top-0 z-30 flex justify-center px-3 pt-3">
             <PillNav>
               <NavLink href="#founders" current={page === 'founders'} always>Founders</NavLink>
+              <NavLink href="#campaigns" current={page === 'campaigns'}>Campaigns</NavLink>
               <NavLink href="#chat" current={page === 'chat'}>Chat</NavLink>
               <NavLink href="#tracker" current={page === 'tracker'}>Tracker</NavLink>
               {!pub && <NavLink href="#people">Workbench</NavLink>}
@@ -83,6 +85,7 @@ export default function App() {
         {(page === 'home' || page === 'founders') && <Home view={page} go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {page === 'chat' && <Chat onProfile={refreshHealth} />}
+        {page === 'campaigns' && <Campaigns id={route[1] ? Number(route[1]) : undefined} go={go} />}
         {page === 'tracker' && <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:px-8"><Tracker go={go} /></main>}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>

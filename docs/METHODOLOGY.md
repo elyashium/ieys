@@ -37,19 +37,20 @@ The chat bot came last. A cold-email assistant you can text fits how people actu
 
 ## Data sourcing
 
-- **Discovery:** the public yc-oss dataset, a JSON mirror of YC's directory. I used it because YC's robots.txt disallows its search pages while allowing individual company pages. Filters: India (as a whole word; "Indianapolis" was matching), active, team of 50 or fewer, batch 2021 or later. That gave 39 candidates.
-- **Choosing:** I kept the 30 I would actually want to join: agents, voice, evals, vision, robotics and drones, devtools. These overlap with what I have built, and the teams are small enough that one engineer matters. I added 11 startups from my own reading.
+- **Discovery:** the public yc-oss dataset, a JSON mirror of YC's directory. I used it because YC's robots.txt disallows its search pages while allowing individual company pages. Filters: India (as a whole word; "Indianapolis" was matching), active, team of 50 or fewer, batch 2021 or later. That gave 39 candidates. A second pass (team of 100 or fewer, batch 2019 or later) added 12 more that fit the same themes.
+- **Choosing:** I kept the 30 I would actually want to join: agents, voice, evals, vision, robotics and drones, devtools. These overlap with what I have built, and the teams are small enough that one engineer matters. Three YC companies with India-based teams (SigNoz, Chatwoot, Middleware) are listed under San Francisco, so the India filter missed them; I added them by hand from their YC pages. I added 18 more startups from my own reading.
 - **Facts per startup:**
   - YC company pages give founders, bios and job pay.
+  - Up to 4 YC job posts per company give the stack: their description and listed skills.
   - The company's own site gives the home, about, team, contact and careers pages.
 
   Each fact keeps its URL and the excerpt it came from. Pay is only taken from labelled full-time posts.
 - **Politeness:** robots.txt is checked for every URL, there are 2 seconds between requests to one host, results are cached to disk, and a hard refusal list covers LinkedIn, Wellfound, Crunchbase and Tracxn. Fetching is one online step that writes `sources.json`. Building the database is a separate offline step, so anyone can rebuild it without touching a site.
-- **Result:** 41 startups and 79 people. 64 founders are confirmed, at 33 startups, and 57 of them have a public bio. A founder from a manual lead counts as confirmed only if the company's own site names them. Five did. The rest show as unconfirmed and are never used in an email.
-- **Hiring now (second list):** Hacker News "Who is hiring?" threads, July to December 2026, read through the public HN Search API (`backend/scripts/hn_hiring.py`, one request per thread, cached).
-  - 1,376 job posts gave 14 companies hiring in India that are not in the main list.
+- **Result:** 63 startups and 121 people. 104 founders are confirmed, at 53 startups, and 83 of them have a public bio. A founder from a manual lead counts as confirmed only if the company's own site names them. 16 did (ToolJet's and Garuda Aerospace's sites did not name theirs). The rest show as unconfirmed and are never used in an email.
+- **Hiring now:** Hacker News "Who is hiring?" threads, January to December 2026, read through the public HN Search API (`backend/scripts/hn_hiring.py`, one request per thread, cached).
+  - 3,302 job posts gave 37 companies hiring in India.
   - Removed: job seekers posting in the wrong thread, roles marked filled, and 3 large IT firms.
-  - 6 of the 14 published an email for applicants, so these are the only leads that asked to be emailed.
+  - 19 published an address for applicants. After a hand review (dropping a large fund, a 1992 IT firm, two non-engineering roles, one non-India contract and one post with no product description) 13 joined the main database, each with one **hiring contact**: the person who posted (when the address is personal, e.g. `arnav@`) or the hiring inbox. These are the only contacts that asked to be emailed, so their reachability ranks highest ("asked to be emailed"). The topic and hard question for each are mine, written after reading the post.
   - Yield is about 1%, because the threads are mostly US companies. The list stays small, but each lead is current.
 
 ## Email-finding method
@@ -70,16 +71,16 @@ Shared inboxes (hello@, careers@) are recorded but never treated as a founder's 
 
 "Verified" therefore means one thing: the mailbox was accepted *and* the random address was rejected.
 
-**Real sample:** 64 founders, 124 addresses checked at about 0.21 s each.
+**Real sample (re-run 7 Dec 2026):** 104 founders, 202 addresses checked at about 0.22 s each.
 
 | Result | Founders |
 |---|---|
-| Verified | 19 (30%) |
-| Catch-all | 37 (58%) |
-| Unknown | 6 (9%): 8 servers refused our IP on policy, 4 dropped the connection |
+| Verified | 28 (27%) |
+| Catch-all | 61 (59%) |
+| Unknown | 13 (13%): 22 policy refusals of our IP, 4 servers dropped the connection |
 | Invalid | 2 (the domain does not exist) |
 
-29 of 33 domains run on Google Workspace, and most are catch-all. Only 2 founders had a personal address published by their company.
+46 of 53 domains run on Google Workspace, and most are catch-all. Only 3 founders had a personal address published by their company.
 
 The 6 addresses published in HN job posts went through the same check: 2 verified, 3 catch-all, 1 unknown. A published address beats any guess, which is why the hiring threads are worth reading even at 1% yield.
 
@@ -105,6 +106,12 @@ The 6 addresses published in HN job posts went through the same check: 2 verifie
 - Two changes after reading real output:
   - Generic themes such as infra count half.
   - Interests use only your answers, so your skills are not counted twice.
+
+**Skills and stack, in detail.** The 25 points split in two:
+- **Themes (15):** the share of the company's themes your projects cover. Rare themes weigh more than common ones (by inverse frequency across the database), so sharing "drones" with 3 companies says more than sharing "agents" with 35. A project you "worked on" counts 0.85 of one you built. One matched theme out of one is not a full match.
+- **Stack (10):** concrete tools (ROS, LangGraph, OpenTelemetry, FastAPI and about 60 more) named both by you and by the company in its job posts, YC description, homepage or careers page. A tool your project used counts more than one you only list under skills. Each company mention is stored as a `stack` fact with its URL and excerpt, so the chip opens the exact line. About, team and contact pages are skipped because they carry founder bios and customer quotes, not the company's stack.
+
+Before the split, 40 of 64 founders sat at the 25-point cap, so the part could not tell them apart. Now the points spread from 0 to 25.
 
 The score also decides effort: a full draft, a light draft, or "skip" with the reason shown.
 
@@ -208,10 +215,10 @@ CV / chat message
 
 ## Limitations and trade-offs
 
-- **The database is small** (41 startups) and leans on YC, because YC is the main source whose terms allow reading founder pages. Non-YC startups are under-represented. I chose depth and honesty over size, as the brief asks.
-- **58% of founders sit on catch-all domains.** For them, ieys says "likely" or "pattern guess" and never "verified".
+- **The database is small** (63 startups) and leans on YC, because YC is the main source whose terms allow reading founder pages. Non-YC startups are under-represented. I chose depth and honesty over size, as the brief asks.
+- **59% of founders sit on catch-all domains.** For them, ieys says "likely" or "pattern guess" and never "verified".
 - **Some mail servers refused our IP.** Checks from a home connection can look like spam probing. At scale this needs a clean IP, low volume and backoff.
-- **Theme matching is keyword-based with aliases.** It is explainable, but it misses links a person would see.
+- **Theme and stack matching is keyword-based with aliases.** It is explainable, but it misses links a person would see. Acronyms such as ROS or RAG match on company pages only when written that way ("ROs" on a dealership site means repair orders).
 - **The CV parser is built for one-column CVs.** Scanned PDFs are rejected. The confirm screen exists because parsing will sometimes be wrong.
 - **Not tested end to end:** the live-model path, and the WhatsApp and Twilio channels (tested with signed fake requests only).
 - **Cut:**

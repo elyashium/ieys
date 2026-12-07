@@ -22,7 +22,9 @@ THEMES: dict[str, list[str]] = {
     "video": ["video", "videos", "clips", "shorts", "footage", "stream"],
     "enterprise": ["erp", "enterprise", "b2b", "implementation"],
     "llm": ["llm", "llms", "llama", "qwen", "gpt", "openai", "bedrock", "generative", "genai", "model"],
-    "research": ["research", "reinforcement learning", "pretraining"],
+    # ML research, not "research" in general: a web research agent is an agent, not a research lab
+    "research": ["research lab", "research paper", "ml research", "ai research", "reinforcement learning",
+                 "pretraining", "foundation model", "foundation models", "publication", "publications", "neurips", "icml"],
 }
 
 ALIASES = {
@@ -55,3 +57,67 @@ def themes_in(text: str) -> list[str]:
         if any(re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", t) for w in words):
             out.append(theme)
     return out
+
+
+# Concrete tools and techniques, matched between my skills/projects and a company's own pages and job posts.
+# Plain aliases, matched as whole words. On a company's pages an alias with a capital letter must appear
+# written that way: "ROS" is the robot framework, "ROs" on a dealership site is repair orders, and
+# "React" is the library while "react to incidents" is English. My own CV is matched ignoring case.
+TECH: dict[str, list[str]] = {
+    "python": ["python"], "typescript": ["typescript"], "javascript": ["javascript"], "java": ["java"],
+    "go": ["golang"], "rust": ["Rust"], "c++": ["c++"],
+    "react": ["React", "react.js", "reactjs"], "react native": ["react native"], "next.js": ["next.js", "nextjs"],
+    "node.js": ["node.js", "nodejs"], "flutter": ["flutter"], "tailwind": ["tailwind"],
+    "fastapi": ["fastapi"], "django": ["django"], "flask": ["Flask"], "graphql": ["graphql"],
+    "postgresql": ["postgres", "postgresql"], "redis": ["redis"], "kafka": ["kafka"], "clickhouse": ["clickhouse"],
+    "websockets": ["websocket", "websockets"], "webrtc": ["webrtc"], "microservices": ["microservice", "microservices"],
+    "docker": ["docker"], "kubernetes": ["kubernetes", "k8s"], "aws": ["AWS", "amazon web services", "SQS", "EC2"],
+    "gcp": ["GCP", "google cloud"], "azure": ["azure"],
+    "langchain": ["langchain"], "langgraph": ["langgraph"], "llamaindex": ["llamaindex", "llama index"],
+    "mcp": ["MCP", "model context protocol"], "rag": ["RAG", "retrieval augmented", "retrieval-augmented"],
+    "vector databases": ["vector database", "vector databases", "vector db", "pinecone", "weaviate", "qdrant",
+                         "chromadb", "pgvector", "milvus", "embeddings"],
+    "knowledge graphs": ["knowledge graph", "knowledge graphs", "neo4j"],
+    "multi-agent systems": ["multi-agent", "multi agent", "multiagent"],
+    "tool calling": ["tool calling", "tool-calling", "function calling"],
+    "llm evals": ["llm-as-judge", "llm-as-a-judge", "llm as a judge", "evals", "eval harness", "evaluation framework"],
+    "human in the loop": ["human-in-the-loop", "human in the loop", "HITL", "human review"],
+    "structured outputs": ["structured output", "structured outputs", "json schema"],
+    "fine-tuning": ["fine-tuning", "fine tuning", "finetuning", "LoRA", "distillation", "distilled"],
+    "llm inference": ["vllm", "tensorrt", "Triton", "inference engine", "llm inference", "model serving"],
+    "gpu": ["GPU", "GPUs", "CUDA"], "pytorch": ["pytorch"], "tensorflow": ["tensorflow"],
+    "open weights models": ["Llama", "Qwen", "Mistral", "open-source models", "open source models", "open weights"],
+    "speech to text": ["speech-to-text", "speech to text", "STT", "ASR", "speech recognition", "Whisper"],
+    "text to speech": ["text-to-speech", "text to speech", "TTS", "voice synthesis"],
+    "ocr": ["OCR", "handwriting", "handwritten"],
+    "computer vision": ["computer vision", "object detection", "yolo", "yolov8", "opencv", "image recognition"],
+    "ros": ["ROS", "ROS2", "ros2"], "flight control": ["mavlink", "px4", "ardupilot", "flight controller"],
+    "sensor fusion": ["sensor fusion"], "slam": ["SLAM"], "gps": ["GPS", "GNSS"],
+    "telemetry": ["telemetry"], "opentelemetry": ["opentelemetry", "OTel"],
+    "browser automation": ["playwright", "puppeteer", "selenium", "browser automation", "computer-use", "computer use"],
+    "n8n": ["n8n"], "airflow": ["airflow"],
+}
+def _tech_re(alias: str, strict: bool) -> re.Pattern:
+    flags = 0 if strict and alias != alias.lower() else re.I
+    return re.compile(r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])", flags)
+
+
+_TECH_RES = {strict: {k: [_tech_re(a, strict) for a in v] for k, v in TECH.items()} for strict in (True, False)}
+
+
+def tech_in(text: str, strict: bool = True) -> dict[str, tuple[int, int]]:
+    """{canonical term: (start, end) of its first mention} for every TECH term in the text.
+    strict (company pages): capitalised aliases must match case. Not strict: my own CV and skills."""
+    out = {}
+    for term, pats in _TECH_RES[strict].items():
+        hits = [m.span() for p in pats if (m := p.search(text or ""))]
+        if hits:
+            out[term] = min(hits)
+    return out
+
+
+def tech_of_skill(phrase: str, strict: bool = False) -> list[str]:
+    """A skill entry ('Go', 'AWS (EC2, SQS, S3)') as canonical terms; an exact name counts too."""
+    p = (phrase or "").strip().lower()
+    exact = [k for k in TECH if k == p]
+    return sorted(set(exact) | set(tech_in(phrase, strict)))

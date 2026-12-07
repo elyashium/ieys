@@ -31,14 +31,44 @@
    "id": "48747976",
    "title": "Ask HN: Who is hiring? (July 2026)",
    "comments": 415
+  },
+  {
+   "id": "48357725",
+   "title": "Ask HN: Who is hiring? (June 2026)",
+   "comments": 488
+  },
+  {
+   "id": "47975571",
+   "title": "Ask HN: Who is hiring? (May 2026)",
+   "comments": 540
+  },
+  {
+   "id": "47601859",
+   "title": "Ask HN: Who is hiring? (April 2026)",
+   "comments": 454
+  },
+  {
+   "id": "47219668",
+   "title": "Ask HN: Who is hiring? (March 2026)",
+   "comments": 458
+  },
+  {
+   "id": "46857488",
+   "title": "Ask HN: Who is hiring? (February 2026)",
+   "comments": 591
+  },
+  {
+   "id": "46466074",
+   "title": "Ask HN: Who is hiring? (January 2026)",
+   "comments": 399
   }
  ],
  "counts": {
-  "job_posts_read": 1376,
-  "india_companies": 14,
-  "with_published_email": 6,
-  "with_core_theme": 11,
-  "posted_in_2_or_more_months": 2,
+  "job_posts_read": 3302,
+  "india_companies": 37,
+  "with_published_email": 19,
+  "with_core_theme": 31,
+  "posted_in_2_or_more_months": 7,
   "large_companies_left_out": 3
  },
  "large_companies_left_out": [
@@ -47,6 +77,46 @@
   "Tech Mahindra"
  ],
  "leads": [
+  {
+   "company": "RDE Advisors",
+   "big_company": false,
+   "header": "RDE Advisors | Senior Full-Stack Engineer | REMOTE (Europe, LatAm, India) | CONTRACT | $4K–6K USD/mo",
+   "roles": [
+    "Senior Full-Stack Engineer"
+   ],
+   "location": [
+    "REMOTE (Europe, LatAm, India)",
+    "CONTRACT"
+   ],
+   "india_line": "RDE Advisors | Senior Full-Stack Engineer | REMOTE (Europe, LatAm, India) | CONTRACT | $4K–6K USD/mo",
+   "site": "https://forms.office.com/Pages/ResponsePage.aspx?id=bw3hQziC60OaWhxZPOZz0DFoli8FFMdBhL1fGTrUdqpUNUhGOVMwMFFRMk5CQ1RaRUJVUzY1R1dCRC4u",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "voice",
+    "devtools",
+    "video",
+    "llm"
+   ],
+   "fit": [
+    "devtools",
+    "llm",
+    "video",
+    "voice"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "rdeadvisors",
+   "posted": "2026-04-10",
+   "thread": "Ask HN: Who is hiring? (April 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47712573",
+   "excerpt": "We're a boutique commercial real estate advisory in NYC building two production web applications: a CRE search platform and a property management platform with QuickBooks integration. Both are live with real users. Stack is Next.js 14, TypeScript, Supabase/Postgres, Prisma, Anthropic Claude API, Mapbox, Vercel + Contabo. Hiring one senior full-stack engineer to take both products from early-stage to production-mature",
+   "months": [
+    "2026-04"
+   ],
+   "email_checks": {}
+  },
   {
    "company": "Microcom",
    "big_company": false,
@@ -96,6 +166,43 @@
    }
   },
   {
+   "company": "Strata Core",
+   "big_company": false,
+   "header": "Strata Core | Founding AI Architect | Remote (India) | $30k-$40k + Equity\nBuilding the \"Sovereign OS\" for supply chain compliance. We replace manual audits with multi-agentic workforces (Halal/ESG).\n Stack: Python, LangGraph, Vector DBs, Azure OpenAI.\nRole: Build the RAG infrastructure + Tenant Isolation from scratch \nApply  https://peerlist.io/company/stratacoreai/careers/founding-ai...",
+   "roles": [
+    "Founding AI Architect"
+   ],
+   "location": [
+    "Remote (India)"
+   ],
+   "india_line": "Strata Core | Founding AI Architect | Remote (India) | $30k-$40k + Equity\nBuilding the \"Sovereign OS\" for supply chain compliance. We replace manual audits with multi-agentic workforces (Halal/ESG).\n Stack: Python, LangGraph, Vector DBs, Azure OpenAI.\nRole: Build the RAG infrastructure + Tenant Isolation from scratch \nApply  https://peerlist.io/company/stratacoreai/careers/founding-ai...",
+   "site": "https://peerlist.io/company/stratacoreai/careers/founding-ai-architect-multiagent-systems/jobheog9kj7mg7qlacob7mrgq7oddq",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "agents",
+    "rag",
+    "llm"
+   ],
+   "fit": [
+    "agents",
+    "llm",
+    "rag"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "gamechanger123",
+   "posted": "2026-02-05",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46897836",
+   "excerpt": "",
+   "months": [
+    "2026-02"
+   ],
+   "email_checks": {}
+  },
+  {
    "company": "Irash Tech",
    "big_company": false,
    "header": "Irash Tech | Business Development Manager (Freelance, Commission-only) | REMOTE (Worldwide) | Contract",
@@ -136,6 +243,233 @@
      "status": "catch_all",
      "reason": "server accepts any recipient on this domain",
      "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Jurisphere.ai",
+   "big_company": false,
+   "header": "Jurisphere.ai | Frontend Engineer, Backend Engineer, Design Engineer | Bangalore, India | Hybrid | Full Time",
+   "roles": [
+    "Frontend Engineer, Backend Engineer, Design Engineer"
+   ],
+   "location": [
+    "Bangalore, India",
+    "Hybrid",
+    "Full Time"
+   ],
+   "india_line": "Jurisphere.ai | Frontend Engineer, Backend Engineer, Design Engineer | Bangalore, India | Hybrid | Full Time",
+   "site": "",
+   "apply": "https://docs.google.com/document/d/1Vlfnh0pMUynMy8e1vwfj7HSzCM8xQyRkp0eILFpH_O0/edit?usp=sharing",
+   "emails": [
+    "sumit@jurisphere.ai"
+   ],
+   "themes": [
+    "observability",
+    "devtools",
+    "automation",
+    "enterprise"
+   ],
+   "fit": [
+    "automation",
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "SkullTech",
+   "posted": "2026-03-12",
+   "thread": "Ask HN: Who is hiring? (March 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47350658",
+   "excerpt": "Jurisphere is building an enterprise-grade Legal AI platform used by top law firms in India and the US. We are building serious product and systems infrastructure around legal workflows, document intelligence, review systems, and AI-powered execution. This is not a generic SaaS dashboard product. Our engineers work on dense, high-utility interfaces, long-running async workflows, large document pipelines, and enterpri",
+   "months": [
+    "2026-03",
+    "2026-02",
+    "2026-01"
+   ],
+   "email_checks": {
+    "sumit@jurisphere.ai": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Emergent AI",
+   "big_company": false,
+   "header": "Emergent AI | Full-time | Bangalore |",
+   "roles": [],
+   "location": [
+    "Full-time",
+    "Bangalore"
+   ],
+   "india_line": "Emergent AI | Full-time | Bangalore |",
+   "site": "",
+   "apply": "https://job-boards.greenhouse.io/emergentlabsinc/jobs/4108047009",
+   "emails": [
+    "akhil@emergent.sh"
+   ],
+   "themes": [
+    "agents",
+    "observability",
+    "llm"
+   ],
+   "fit": [
+    "agents",
+    "llm"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "akhil77901990",
+   "posted": "2026-02-03",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46867159",
+   "excerpt": "At Emergent AI, we’re building agentic AI systems that move beyond demos—AI agents that are reliable, observable, and production-grade for real businesses. You’ll work on:",
+   "months": [
+    "2026-02"
+   ],
+   "email_checks": {
+    "akhil@emergent.sh": {
+     "status": "verified",
+     "reason": "recipient accepted; random address rejected",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "JigsawStack",
+   "big_company": false,
+   "header": "JigsawStack | Founding GTM (Go to market) / Growth | San Francisco, London, India, REMOTE (US) | Full Time",
+   "roles": [
+    "Founding GTM (Go to market) / Growth"
+   ],
+   "location": [
+    "San Francisco, London, India, REMOTE (US)",
+    "Full Time"
+   ],
+   "india_line": "JigsawStack | Founding GTM (Go to market) / Growth | San Francisco, London, India, REMOTE (US) | Full Time",
+   "site": "https://jigsawstack.com",
+   "apply": "https://yoeven.notion.site/founding-gtm",
+   "emails": [
+    "careers@jigsawstack.com"
+   ],
+   "themes": [
+    "vision",
+    "automation"
+   ],
+   "fit": [
+    "automation",
+    "vision"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "yoeven",
+   "posted": "2026-02-12",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46996070",
+   "excerpt": "Company site: https://jigsawstack.com At JigsawStack, we’re building specialized small models that automate complex backend tasks like OCR, web scraping, classification, data extraction, and more. We power thousands of developers and process billions of tokens every month.",
+   "months": [
+    "2026-02"
+   ],
+   "email_checks": {
+    "careers@jigsawstack.com": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Zenskar",
+   "big_company": false,
+   "header": "Zenskar | Bengaluru, India (Hybrid – 2 days/week in-office) | Senior Backend Engineer",
+   "roles": [
+    "Senior Backend Engineer"
+   ],
+   "location": [
+    "Bengaluru, India (Hybrid",
+    "2 days/week in-office)"
+   ],
+   "india_line": "Zenskar | Bengaluru, India (Hybrid – 2 days/week in-office) | Senior Backend Engineer",
+   "site": "",
+   "apply": "https://evolve.keka.com/careers/applyjob/36861",
+   "emails": [
+    "nitya@zenskar.com"
+   ],
+   "themes": [
+    "infra",
+    "devtools",
+    "automation",
+    "enterprise"
+   ],
+   "fit": [
+    "automation",
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "series a",
+   "team": null,
+   "author": "nityazen",
+   "posted": "2026-05-01",
+   "thread": "Ask HN: Who is hiring? (May 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47977066",
+   "excerpt": "Zenskar is an AI-native revenue automation platform built to handle real-world complexity. We raised $15M in Series A funding in April 2026, led by Susquehanna Venture Capital, Bessemer Venture Partners, Shine Capital, and Rho, with participation from Rocketship, J-Ventures, Future Back Ventures by Bain & Company, and Converge.",
+   "months": [
+    "2026-05"
+   ],
+   "email_checks": {
+    "nitya@zenskar.com": {
+     "status": "verified",
+     "reason": "recipient accepted; random address rejected",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Oaktree Capital",
+   "big_company": false,
+   "header": "Oaktree Capital | Senior Software Engineer | Los Angeles, CA (HYBRID) / Hyderabad, India | 1 LA + 2 Hyderabad",
+   "roles": [
+    "Senior Software Engineer"
+   ],
+   "location": [
+    "Los Angeles, CA (HYBRID) / Hyderabad, India",
+    "1 LA + 2 Hyderabad"
+   ],
+   "india_line": "Oaktree Capital | Senior Software Engineer | Los Angeles, CA (HYBRID) / Hyderabad, India | 1 LA + 2 Hyderabad",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "jubrown@oaktreecapital.com"
+   ],
+   "themes": [
+    "infra",
+    "devtools",
+    "llm"
+   ],
+   "fit": [
+    "devtools",
+    "llm"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "julien_at_ot",
+   "posted": "2026-05-11",
+   "thread": "Ask HN: Who is hiring? (May 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=48099184",
+   "excerpt": "I'm Julien — I lead Product Engineering at Oaktree. My background is tech, not finance: startups, Meta, data infrastructure companies. I'm hands-on and building a flat, small team that operates like an engineering org, not a bank IT department. If you come from a tech background, this post is for you.",
+   "months": [
+    "2026-05"
+   ],
+   "email_checks": {
+    "jubrown@oaktreecapital.com": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+     "provider": "microsoft"
     }
    }
   },
@@ -333,7 +667,8 @@
    "excerpt": "Stpkr Technologies is hiring for the following roles to build the next generation of wearable devices. We are currently looking for the following roles but we are also open to interviewing any candidates who feel like they will do their best work here - even if your skillset/experience doesn't fit the current defined roles. Our current team doesn't fit the conventional mold, and we don't expect our future hires will ",
    "months": [
     "2026-09",
-    "2026-08"
+    "2026-08",
+    "2026-06"
    ],
    "email_checks": {
     "arnav@stpkr.in": {
@@ -342,6 +677,506 @@
      "provider": "google"
     }
    }
+  },
+  {
+   "company": "ASBL",
+   "big_company": false,
+   "header": "ASBL | Mobile Engineers, Engineering managers | Hyderabad, India | ONSITE | 35-100L INR We're a fast-growing, profitable real estate company in India, using technology to solve deeply complex problems in the construction and real estate space. Our mission is to build high-quality homes and deliver them on time—a massive challenge in this industry. Your code directly impacts everything from our sup",
+   "roles": [
+    "Mobile Engineers, Engineering managers"
+   ],
+   "location": [
+    "Hyderabad, India",
+    "ONSITE",
+    "35-100L INR We're a fast-growing, profitable real estate company in India, using technology to solve deeply complex problems in the construction and real estate space. Our mission is to build high-quality homes and deliver them on time—a massive challenge in this industry. Your code directly impacts everything from our sup"
+   ],
+   "india_line": "ASBL | Mobile Engineers, Engineering managers | Hyderabad, India | ONSITE | 35-100L INR We're a fast-growing, profitable real estate company in India, using technology to solve deeply complex problems in the construction and real estate space. Our mission is to build high-quality homes and deliver them on time—a massive challenge in this industry. Your code directly impacts everything from our sup",
+   "site": "https://asbl.in/careers/software-engineering",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "archerabi",
+   "posted": "2026-02-02",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46857739",
+   "excerpt": "Culture: AI-native (everyone uses Cursor/Copilot), small teams, high ownership, fast iteration. Learn more and apply at: https://asbl.in/careers/software-engineering. Please mention you saw us on Hacker News.",
+   "months": [
+    "2026-02",
+    "2026-01"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "DoShare Labs",
+   "big_company": false,
+   "header": "DoShare Labs | India | Locations : New Delhi, Bangalore, NY(US) , SF(US) ,Remote Positions we're hiring for :\n1. Technical Liaison :",
+   "roles": [],
+   "location": [
+    "India",
+    "Locations : New Delhi, Bangalore, NY(US) , SF(US) ,Remote Positions we're hiring for :\n1. Technical Liaison :"
+   ],
+   "india_line": "DoShare Labs | India | Locations : New Delhi, Bangalore, NY(US) , SF(US) ,Remote Positions we're hiring for :\n1. Technical Liaison :",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "careers@doshare.me"
+   ],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "vednig",
+   "posted": "2026-02-03",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46865353",
+   "excerpt": "Requirements: 2+ Years of Working in Tech Experience | Good Communication Skills | Bachelors or Equivalent Degree",
+   "months": [
+    "2026-02",
+    "2026-01"
+   ],
+   "email_checks": {
+    "careers@doshare.me": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (550): 5.7.1 Mail rejected by <Zoho Mail> for policy reasons. We generally do not accept email fr",
+     "provider": "zoho"
+    }
+   }
+  },
+  {
+   "company": "Zigment",
+   "big_company": false,
+   "header": "Zigment (https://zigment.ai) | Bangalore / Bengaluru, India | Full-time | ONSITE Zigment is a customer journey platform. We make it super simple to build AI agents for enterprises. Why should you join us? - Small & lean tech team. - See AI in action with enterprises. - Build reliable & scalable AI systems. - Passion for tech & AI. - Access to the latest AI coding & productivity tools.\nOpen Roles (",
+   "roles": [
+    "ONSITE Zigment is a customer journey platform. We make it super simple to build AI agents for enterprises. Why should you join us? - Small & lean tech team. - See AI in action with enterprises. - Build reliable & scalable AI systems. - Passion for tech & AI. - Access to the latest AI coding & productivity tools.\nOpen Roles ("
+   ],
+   "location": [
+    "Bangalore / Bengaluru, India",
+    "Full-time",
+    "ONSITE Zigment is a customer journey platform. We make it super simple to build AI agents for enterprises. Why should you join us? - Small & lean tech team. - See AI in action with enterprises. - Build reliable & scalable AI systems. - Passion for tech & AI. - Access to the latest AI coding & productivity tools.\nOpen Roles ("
+   ],
+   "india_line": "Zigment (https://zigment.ai) | Bangalore / Bengaluru, India | Full-time | ONSITE Zigment is a customer journey platform. We make it super simple to build AI agents for enterprises. Why should you join us? - Small & lean tech team. - See AI in action with enterprises. - Build reliable & scalable AI systems. - Passion for tech & AI. - Access to the latest AI coding & productivity tools.\nOpen Roles (",
+   "site": "https://zigment.ai",
+   "apply": "https://forms.gle/qSeJpsdaWEVJjDwv6",
+   "emails": [
+    "contact@zigment.ai"
+   ],
+   "themes": [
+    "agents"
+   ],
+   "fit": [
+    "agents"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "karma_p",
+   "posted": "2026-04-02",
+   "thread": "Ask HN: Who is hiring? (April 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47610669",
+   "excerpt": "- Software Engineer (Fresher/Interns). \n- Senior Software Engineer. (4+ years experience) For SDE roles, you will need experience with TS/JS/Python.",
+   "months": [
+    "2026-04",
+    "2026-02"
+   ],
+   "email_checks": {
+    "contact@zigment.ai": {
+     "status": "verified",
+     "reason": "recipient accepted; random address rejected",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Ziva.sh",
+   "big_company": false,
+   "header": "Ziva.sh | Expert Godot developer | Remote | Contract position",
+   "roles": [
+    "Expert Godot developer"
+   ],
+   "location": [
+    "Remote",
+    "Contract position"
+   ],
+   "india_line": "Ziva.sh integrates AI to make developing games in Godot over 2x faster. We are an early stage company with developers in Canada, US and India, and are looking for Godot experts to use and enhance our product.",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "dan@ziva.sh"
+   ],
+   "themes": [
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "OsrsNeedsf2P",
+   "posted": "2026-01-02",
+   "thread": "Ask HN: Who is hiring? (January 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46467801",
+   "excerpt": "Ziva.sh integrates AI to make developing games in Godot over 2x faster. We are an early stage company with developers in Canada, US and India, and are looking for Godot experts to use and enhance our product. Compensation depends on developer ability, and we offer flexible hours and equity.",
+   "months": [
+    "2026-01"
+   ],
+   "email_checks": {
+    "dan@ziva.sh": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "MyLegalPal",
+   "big_company": false,
+   "header": "MyLegalPal | India (Remote/Hybrid) | Full Time | https://mylegalpal.com",
+   "roles": [],
+   "location": [
+    "India (Remote/Hybrid)",
+    "Full Time"
+   ],
+   "india_line": "MyLegalPal | India (Remote/Hybrid) | Full Time | https://mylegalpal.com",
+   "site": "https://mylegalpal.com",
+   "apply": "",
+   "emails": [
+    "contact@mylegalpal.com"
+   ],
+   "themes": [
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "onlinelegal",
+   "posted": "2026-01-05",
+   "thread": "Ask HN: Who is hiring? (January 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46496647",
+   "excerpt": "MyLegalPal is a legal technology platform that simplifies contract drafting, review, and legal support for startups, founders, and businesses globally. We help people deal with legal work without confusion, delays, or unnecessary costs. We are looking for:",
+   "months": [
+    "2026-01"
+   ],
+   "email_checks": {
+    "contact@mylegalpal.com": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable; client [119.252.197.17] blocked using Spamhaus. For removal ple",
+     "provider": "other"
+    }
+   }
+  },
+  {
+   "company": "Hudl",
+   "big_company": false,
+   "header": "Hudl | Multiple positions | Global hybrid/remote",
+   "roles": [],
+   "location": [
+    "Global hybrid/remote"
+   ],
+   "india_line": "Offices in the US, Netherlands, India, UK, Italy, China, Japan, Spain, New Zealand, Australia. Multiple roles across hardware, IT, MLOps, engineering, sales and beyond:",
+   "site": "https://www.hudl.com/jobs",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "video"
+   ],
+   "fit": [
+    "video"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "thom",
+   "posted": "2026-02-02",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46860592",
+   "excerpt": "Hudl is the leader in sports technology, video analysis & data. We're looking for the best talent around the world. Come help teams and athletes reach their potential—and find yours, too. Offices in the US, Netherlands, India, UK, Italy, China, Japan, Spain, New Zealand, Australia. Multiple roles across hardware, IT, MLOps, engineering, sales and beyond:",
+   "months": [
+    "2026-02"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Empire Flippers",
+   "big_company": false,
+   "header": "Empire Flippers | Remote (no office), all timezones | Full-time | https://empireflippers.com",
+   "roles": [],
+   "location": [
+    "Remote (no office), all timezones",
+    "Full-time"
+   ],
+   "india_line": "Empire Flippers is a true global-remote company with travel in our DNA and employees scattered across 5 continents and all sorts of countries. Since I joined 6 years ago, I've personally been to India, the US, Brazil, Ecuador, Colombia, Mexico, the Philippines, China, Japan, Thailand, the UAE, all while working remotely and coding our Ruby on Rails + React app. More about us here: https://empireflippers.com/about-us",
+   "site": "https://empireflippers.com",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "theunixbeard",
+   "posted": "2026-03-02",
+   "thread": "Ask HN: Who is hiring? (March 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47225051",
+   "excerpt": "Empire Flippers is a true global-remote company with travel in our DNA and employees scattered across 5 continents and all sorts of countries. Since I joined 6 years ago, I've personally been to India, the US, Brazil, Ecuador, Colombia, Mexico, the Philippines, China, Japan, Thailand, the UAE, all while working remotely and coding our Ruby on Rails + React app. More about us here: https://empireflippers.com/about-us ",
+   "months": [
+    "2026-03"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Senior Software Engineer",
+   "big_company": false,
+   "header": "Senior Software Engineer | Ping Data Intelligence | ONSITE (Delhi, India) | Full-Time | https://www.pingintel.com",
+   "roles": [],
+   "location": [
+    "ONSITE (Delhi, India)",
+    "Full-Time"
+   ],
+   "india_line": "Senior Software Engineer | Ping Data Intelligence | ONSITE (Delhi, India) | Full-Time | https://www.pingintel.com",
+   "site": "https://www.pingintel.com",
+   "apply": "",
+   "emails": [
+    "jobs@pingintel.com"
+   ],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "misiti3780",
+   "posted": "2026-04-01",
+   "thread": "Ask HN: Who is hiring? (April 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47605527",
+   "excerpt": "Ping Data Intelligence is a dynamic startup based in Miami, FL, revolutionizing the property insurance sector with cutting-edge web technologies and ML-powered tools. Despite rapid growth, we retain the stability of a self-funded, profitable company.\nRole Overview: As a Senior Software Engineer at Ping, you will work onsite in Delhi, India, sitting alongside our data entry team to increase efficiency, streamline proc",
+   "months": [
+    "2026-04"
+   ],
+   "email_checks": {
+    "jobs@pingintel.com": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "Infystrat",
+   "big_company": false,
+   "header": "Infystrat | Full Stack Engineer (Java, Microservices) | Remote (India) | Full-Time | 6–10 LPA",
+   "roles": [
+    "Full Stack Engineer (Java, Microservices)"
+   ],
+   "location": [
+    "Remote (India)",
+    "Full-Time"
+   ],
+   "india_line": "Infystrat | Full Stack Engineer (Java, Microservices) | Remote (India) | Full-Time | 6–10 LPA",
+   "site": "",
+   "apply": "",
+   "emails": [
+    "talent_hiring@infystrat.com"
+   ],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "rmnull",
+   "posted": "2026-04-02",
+   "thread": "Ask HN: Who is hiring? (April 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47614285",
+   "excerpt": "We’re hiring early-career engineers (0–2 yrs) to work on open digital infrastructure with real-world impact. You’ll work on backend systems that power high-throughput services used at population scale, with a focus on privacy, reliability, and interoperability. Most of your work will be open source, contributing to reusable digital public infrastructure adopted by governments and organizations.",
+   "months": [
+    "2026-04"
+   ],
+   "email_checks": {
+    "talent_hiring@infystrat.com": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+     "provider": "microsoft"
+    }
+   }
+  },
+  {
+   "company": "I3W",
+   "big_company": false,
+   "header": "I3W | https://i3w.ai/ | Multiple roles | Noida (On site) | Full time",
+   "roles": [],
+   "location": [
+    "Noida (On site)",
+    "Full time"
+   ],
+   "india_line": "I3W | https://i3w.ai/ | Multiple roles | Noida (On site) | Full time",
+   "site": "https://i3w.ai/",
+   "apply": "https://forms.gle/bN4Pfp62rsJGzok98",
+   "emails": [
+    "bharat@i3w.ai",
+    "achal.tiwari@infinitylearn.com"
+   ],
+   "themes": [
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "Achal_Tiwari",
+   "posted": "2026-04-10",
+   "thread": "Ask HN: Who is hiring? (April 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47715444",
+   "excerpt": "I3W (Infinity Intelligence Innovation Wing) builds intelligent and scalable products across AI, design, and engineering, focused on solving real world problems with speed, clarity, and impact. We are hiring for the following roles:",
+   "months": [
+    "2026-04"
+   ],
+   "email_checks": {
+    "bharat@i3w.ai": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+     "provider": "microsoft"
+    },
+    "achal.tiwari@infinitylearn.com": {
+     "status": "unknown",
+     "reason": "policy refusal of our IP (550): 5.7.1 Service unavailable, Client host [119.252.197.17] blocked using Spamhaus. To request",
+     "provider": "microsoft"
+    }
+   }
+  },
+  {
+   "company": "FunnelStory",
+   "big_company": false,
+   "header": "FunnelStory | Principal Engineer, AI Systems | Remote (India) | Full-Time | funnelstory.ai",
+   "roles": [
+    "Principal Engineer, AI Systems",
+    "funnelstory.ai"
+   ],
+   "location": [
+    "Remote (India)",
+    "Full-Time"
+   ],
+   "india_line": "FunnelStory | Principal Engineer, AI Systems | Remote (India) | Full-Time | funnelstory.ai",
+   "site": "",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "agents",
+    "knowledge-graph",
+    "enterprise"
+   ],
+   "fit": [
+    "agents"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "preetamjinka",
+   "posted": "2026-05-02",
+   "thread": "Ask HN: Who is hiring? (May 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=47988194",
+   "excerpt": "FunnelStory builds a queryable context graph over enterprise data — the infrastructure layer that lets AI agents reason over live customer intelligence. We've built a federated query engine purpose-built for agents, ML models from scratch in Go (health scoring, cohort expansion, process mining, Markov chains, Genetic Pareto optimization), and on-prem deployment infrastructure for enterprise customers. All on a determ",
+   "months": [
+    "2026-05"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "At SentiLink, we stop identity fraud at scale. Our products protect banks, finte",
+   "big_company": false,
+   "header": "At SentiLink, we stop identity fraud at scale. Our products protect banks, fintechs, marketplaces, and leading financial institutions from synthetic identity fraud, identity theft, and emerging threats — analyzing millions of applications while keeping real users moving fast.",
+   "roles": [],
+   "location": [],
+   "india_line": "SentiLink supports a variety of ways to work, ranging from fully remote to in-office. We operate as a digital-first company with strong collaboration across the U.S. and India. We maintain physical offices in Austin, San Francisco, New York City, Seattle, Los Angeles, and Chicago in the U.S., and in Gurugram (Delhi) and Bengaluru in India. If you’re located near one of these offices, we would love for you to spend time in the office regularly. Some roles are hybrid or in-office by design. For example, our engineering team in India works primarily from our Gurugram office.",
+   "site": "",
+   "apply": "https://jobs.ashbyhq.com/sentilink?utm_source=hacker_news",
+   "emails": [],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "lizwoodfieldta",
+   "posted": "2026-05-05",
+   "thread": "Ask HN: Who is hiring? (May 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=48017490",
+   "excerpt": "We’ve seen tremendous traction and are growing extremely quickly. Our real-time APIs have helped verify hundreds of millions of identities, starting with financial services and rapidly expanding into new markets. SentiLink is backed by world-class investors including Craft Ventures, Andreessen Horowitz, NYCA, and Max Levchin. SentiLink supports a variety of ways to work, ranging from fully remote to in-office. We ope",
+   "months": [
+    "2026-05"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "*Labor Solutions",
+   "big_company": false,
+   "header": "*Labor Solutions (YC-style) | Senior Software Engineer | Remote (India) | Full-time*",
+   "roles": [
+    "Senior Software Engineer"
+   ],
+   "location": [
+    "Remote (India)",
+    "Full-time*"
+   ],
+   "india_line": "*Labor Solutions (YC-style) | Senior Software Engineer | Remote (India) | Full-time*",
+   "site": "",
+   "apply": "",
+   "emails": [],
+   "themes": [
+    "infra",
+    "devtools"
+   ],
+   "fit": [
+    "devtools"
+   ],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "abybaddi009",
+   "posted": "2026-05-06",
+   "thread": "Ask HN: Who is hiring? (May 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=48037311",
+   "excerpt": "We run a worker wellbeing and compliance platform used by global buyers and their supply chain sites across Asia. We're in the middle of a meaningful migration and platform buildout — you'd be joining at a point where architectural decisions matter and your fingerprints will be on the system for years. *The work:*\nOur stack is Django + Python on the backend, dbt for data transformation, React/Next.js on web, and Expo",
+   "months": [
+    "2026-05"
+   ],
+   "email_checks": {}
   },
   {
    "company": "SentiLink",
@@ -507,7 +1342,99 @@
    "hn_url": "https://news.ycombinator.com/item?id=49192593",
    "excerpt": "We're Hiring at Adalat AI: Join Us in Building the Future of Justice Adalat AI is on a mission to transform India’s judicial system with cutting-edge AI — reimagining courtroom workflows from transcription to summarization, just as UPI transformed payments and Aadhaar revolutionized identity verification. Deployed across 10 states and recently mandated in Andhra Pradesh, our platform is backed by global foundations a",
    "months": [
-    "2026-08"
+    "2026-08",
+    "2026-03",
+    "2026-02",
+    "2026-01"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "SurveyMonkey",
+   "big_company": false,
+   "header": "SurveyMonkey | Canada (Remote), US (Remote), Ireland (Remote), India (on-site) |  https://www.surveymonkey.com/",
+   "roles": [],
+   "location": [
+    "Canada (Remote), US (Remote), Ireland (Remote), India (on-site)"
+   ],
+   "india_line": "SurveyMonkey | Canada (Remote), US (Remote), Ireland (Remote), India (on-site) |  https://www.surveymonkey.com/",
+   "site": "https://www.surveymonkey.com/",
+   "apply": "",
+   "emails": [],
+   "themes": [],
+   "fit": [],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "sciurus",
+   "posted": "2026-01-02",
+   "thread": "Ask HN: Who is hiring? (January 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46469041",
+   "excerpt": "SurveyMonkey lets people create beautiful, engaging surveys and forms that inspire powerful feedback and inform smarter business decisions. We're hiring for a number of roles, including * Director of Platform Services",
+   "months": [
+    "2026-01"
+   ],
+   "email_checks": {}
+  },
+  {
+   "company": "Runable",
+   "big_company": false,
+   "header": "Runable | Software Engineer | Bangalore | 60-120K USD depending on the candidate",
+   "roles": [
+    "Software Engineer"
+   ],
+   "location": [
+    "Bangalore"
+   ],
+   "india_line": "Runable | Software Engineer | Bangalore | 60-120K USD depending on the candidate",
+   "site": "https://runable.com",
+   "apply": "",
+   "emails": [
+    "saksham@runable.com"
+   ],
+   "themes": [],
+   "fit": [],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "cmdtab",
+   "posted": "2026-02-03",
+   "thread": "Ask HN: Who is hiring? (February 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=46868088",
+   "excerpt": "https://runable.com is an AI suite for everyone. You can create decks, reports, documents, designs, websites etc by just describing what you want. We are looking for exceptional engineers to join us as we scale. We already process 100 billion+ tokens and billions of requests monthly.",
+   "months": [
+    "2026-02"
+   ],
+   "email_checks": {
+    "saksham@runable.com": {
+     "status": "catch_all",
+     "reason": "server accepts any recipient on this domain",
+     "provider": "google"
+    }
+   }
+  },
+  {
+   "company": "India(Guna,Madhya Pradesh), remote",
+   "big_company": false,
+   "header": "India(Guna,Madhya Pradesh), remote",
+   "roles": [],
+   "location": [],
+   "india_line": "India(Guna,Madhya Pradesh), remote",
+   "site": "",
+   "apply": "",
+   "emails": [],
+   "themes": [],
+   "fit": [],
+   "yc": "",
+   "stage": "",
+   "team": null,
+   "author": "Hemantjain25",
+   "posted": "2026-05-10",
+   "thread": "Ask HN: Who is hiring? (May 2026)",
+   "hn_url": "https://news.ycombinator.com/item?id=48087214",
+   "excerpt": "",
+   "months": [
+    "2026-05"
    ],
    "email_checks": {}
   },

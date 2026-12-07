@@ -69,10 +69,10 @@ export const THEMES = ['agents', 'voice', 'evals', 'rag', 'knowledge-graph', 'vi
   'infra', 'observability', 'automation', 'video', 'enterprise', 'research']
 
 export const CONTACT_LABEL: Record<string, string> = {
-  verified: 'Verified', published_named: 'Published', catch_all: 'Catch-all', pattern_supported: 'Pattern',
+  verified: 'Verified', published_named: 'Published', published_for_applicants: 'Asked to be emailed', catch_all: 'Catch-all', pattern_supported: 'Pattern',
   pattern_guess: 'Guess', unknown: 'Unchecked', invalid: 'Rejected', none: 'No route',
 }
 export const STATUS_LABEL: Record<string, string> = {
-  drafted: 'Drafted', previewed: 'Preview (.eml)', test_sent: 'Self-test sent', marked_sent: 'Sent by me',
+  drafted: 'Drafted', previewed: 'Preview (.eml)', test_sent: 'Self-test sent', marked_sent: 'Sent by me', sent: 'Sent by ieys',
   follow_up_due: 'Follow-up due', replied: 'Replied', bounced: 'Bounced', closed: 'Closed',
 }

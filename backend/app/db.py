@@ -210,6 +210,34 @@ CREATE TABLE IF NOT EXISTS research (
   PRIMARY KEY (startup_id, profile_version_id)
 );
 
+-- campaigns: a group of founders, one first email each plus timed follow-ups. Step 0 IS the founder's draft
+-- (edited on the write page, with its revisions); later steps keep their own text. A reply, bounce or close
+-- in outreach_events stops every step that has not gone out.
+CREATE TABLE IF NOT EXISTS campaigns (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  steps_json TEXT NOT NULL DEFAULT '[0, 4, 10]',   -- days after the first email for each step
+  status TEXT NOT NULL DEFAULT 'active',            -- active | paused | archived
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sequence_messages (
+  id INTEGER PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaigns(id),
+  person_id INTEGER NOT NULL REFERENCES people(id),
+  step INTEGER NOT NULL,
+  draft_id INTEGER,            -- step 0 only: the founder's draft
+  subject TEXT,                -- follow-ups only
+  body TEXT,
+  claims_json TEXT DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'pending',   -- pending | approved | skipped | exported | sent | stopped
+  sent_at TEXT,
+  message_id TEXT,             -- so follow-ups thread under the first email
+  eml_path TEXT,
+  detail TEXT,
+  UNIQUE (campaign_id, person_id, step)
+);
+
 -- settings you change in the UI (smtp, your own addresses). Lives in .data/, never in git.
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
