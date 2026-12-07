@@ -347,7 +347,31 @@ export function PillNav({ children, className = '' }: { children: ReactNode; cla
     <nav className={`flex items-center gap-0.5 rounded-full border border-line bg-surface/85 py-1.5 pl-4 pr-1.5 font-display shadow-[0_6px_24px_-14px_rgba(0,0,0,.35)] backdrop-blur ${className}`}>
       <a href="#home" aria-label="ieys home" className="mr-2"><Wordmark size={20} /></a>
       {children}
+      <ThemeToggle />
     </nav>
+  )
+}
+
+/** Light by default. The choice is remembered in this browser; index.html applies it before the first paint. */
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const flip = () => {
+    const next = !dark
+    setDark(next)
+    if (next) document.documentElement.dataset.theme = 'dark'
+    else delete document.documentElement.dataset.theme
+    try { localStorage.setItem('ieys.theme', next ? 'dark' : 'light') } catch { /* private window: fine */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next ? '#161513' : '#fbf8f1')
+  }
+  return (
+    <button onClick={flip} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
+      className={`ml-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:border-olive hover:text-ink ${className}`}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {dark
+          ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+          : <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+      </svg>
+    </button>
   )
 }
 

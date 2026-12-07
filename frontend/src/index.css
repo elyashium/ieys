@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* ieys: warm paper, ink, and one highlighter. Tokens switch for dark mode; components only use the names. */
 :root {
@@ -55,8 +56,8 @@
   --foot-glow-2: rgba(246, 205, 184, .35);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Light is the default; the toggle in the nav sets data-theme="dark" on <html>. */
+:root[data-theme="dark"] {
     --bg: #161513;
     --paper: #161513;
     --surface: #1e1c19;
@@ -108,7 +109,6 @@
     --foot-glow: rgba(179, 195, 87, .38);
     --foot-glow-2: rgba(122, 85, 104, .45);
     color-scheme: dark;
-  }
 }
 
 @theme {

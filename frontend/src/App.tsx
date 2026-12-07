@@ -12,7 +12,7 @@ import Home from './screens/Home'
 import Write from './screens/Write'
 import Settings from './screens/Settings'
 import { Wordmark } from './brand'
-import { Footer, NavLink, PillNav } from './screens/Landing'
+import { Footer, NavLink, PillNav, ThemeToggle } from './screens/Landing'
 
 type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null; public?: boolean; provider?: string }
 
@@ -111,9 +111,12 @@ export default function App() {
     <div className="min-h-screen md:flex">
       <aside className={cx('border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r', 'border-b md:border-b-0')}>
         <div className="flex items-center justify-between px-4 py-3.5 md:block">
-          <a href="#home" className="flex items-center gap-2" aria-label="ieys home">
-            <Wordmark size={26} />
-          </a>
+          <div className="flex items-center justify-between gap-2">
+            <a href="#home" className="flex items-center gap-2" aria-label="ieys home">
+              <Wordmark size={26} />
+            </a>
+            <ThemeToggle className="ml-auto" />
+          </div>
           <button className="rounded-md border border-line px-2 py-1 text-[12px] md:hidden" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>Menu</button>
         </div>
         <nav className={cx('space-y-0.5 px-2 pb-3 md:block', navOpen ? 'block' : 'hidden')}>
