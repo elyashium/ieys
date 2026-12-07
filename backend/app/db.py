@@ -200,6 +200,21 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   at TEXT DEFAULT (datetime('now'))
 );
 
+-- product research per startup and profile version (the brief cites snippets of their pages)
+CREATE TABLE IF NOT EXISTS research (
+  startup_id INTEGER NOT NULL,
+  profile_version_id INTEGER NOT NULL,
+  brief_json TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (startup_id, profile_version_id)
+);
+
+-- settings you change in the UI (smtp, your own addresses). Lives in .data/, never in git.
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(kind, ref_id UNINDEXED, name, body);
 """
 

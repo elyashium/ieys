@@ -114,6 +114,8 @@ def _route(con: sqlite3.Connection, st: dict, text: str) -> list[str]:
             return [f"{i + 1}/3 {profile.QUESTIONS[i]['text']}"]
         return _finish_profile(con, st)
 
+    if low.startswith("edit"):              # before the CV check: an edited email can be long too
+        return _edit(con, st, text[4:].lstrip(" :\n"))
     # a long message is a pasted CV
     if len(text) > 400 or low.startswith("cv:"):
         return _start_cv(st, [re.sub(r"^cv:\s*", "", text, flags=re.I)], [])
@@ -258,7 +260,7 @@ def _show(detail: dict, rep: dict) -> list[str]:
 
 def _draft(con, st, pid: int) -> list[str]:
     d = db.one(con, "SELECT id FROM drafts WHERE person_id=?", pid)
-    detail = services.draft_detail(con, d["id"]) if d else services.generate(con, pid)
+    detail = services.draft_detail(con, d["id"]) if d else services.generate(con, pid, live=config.env("RESEARCH_LIVE", "on") != "off")
     st["draft_id"] = detail["id"]
     cur = detail["current"]
     rep = services.check(con, detail["id"], cur["subject"], cur["body"])

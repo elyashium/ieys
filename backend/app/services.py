@@ -6,7 +6,7 @@ import re
 import sqlite3
 from typing import Any
 
-from . import config, db, delivery, drafting, ledger, matching, outreach
+from . import config, db, delivery, drafting, ledger, matching, outreach, research
 from .profile import compile_kernel
 from .validation import validate
 
@@ -82,7 +82,9 @@ def _ranked_one(con, pv, person, startup):
                                  config.weights())
 
 
-def generate(con: sqlite3.Connection, person_id: int) -> dict:
+def generate(con: sqlite3.Connection, person_id: int, pitch: bool = True, live: bool = True) -> dict:
+    """pitch=True: research their product first, then write a pitch (observation, offer, proof).
+    pitch=False: the shorter question email from the first version."""
     pv = active_profile(con)
     if not pv:
         raise ValueError("confirm your background first")
@@ -92,7 +94,13 @@ def generate(con: sqlite3.Connection, person_id: int) -> dict:
     depth = ranked["plan"]["depth"]
     if depth == "skip":
         depth = "light"     # the user asked explicitly; the planner's "skip" only stops spending model time
-    out = drafting.write_draft(con, person, startup, pv["kernel"], pv["id"], ranked, depth)
+    rclaims = None
+    if pitch:
+        res = research.research(con, startup, pv, live=live)
+        rclaims = research.claims_from(res)
+        if res.get("origin") == "model":
+            depth = "full"            # we already spent model time on research; write with the model too
+    out = drafting.write_draft(con, person, startup, pv["kernel"], pv["id"], ranked, depth, research_claims=rclaims)
     run_id = None
     for run in out["runs"]:
         run_id = ledger.record(con, run, person_id=person_id, retrieved=out["claims"], depth=out["depth"])
@@ -149,7 +157,7 @@ class SendBlocked(Exception):
         self.report = report
 
 
-def test_send(con: sqlite3.Connection, draft_id: int) -> dict:
+def test_send(con: sqlite3.Connection, draft_id: int, to: str | None = None) -> dict:
     """Validate the saved revision, then write a .eml (dry) or send it to TEST_RECIPIENT only (test).
     Used by the web screen and the chat bot, so both go through the same checks and the same guard."""
     detail = draft_detail(con, draft_id)
@@ -161,7 +169,7 @@ def test_send(con: sqlite3.Connection, draft_id: int) -> dict:
     p = detail["person"]
     try:
         res = delivery.deliver(cur["subject"], cur["body"], f"{p['name']} ({p['company']})", p["slug"],
-                               (pv or {}).get("kernel", {}).get("name", ""))
+                               (pv or {}).get("kernel", {}).get("name", ""), to=to)
     except delivery.SendGuardError as e:
         raise SendBlocked(str(e))
     outreach.add_event(con, p["id"], res["kind"], cur["id"], res["detail"], res["eml_path"])

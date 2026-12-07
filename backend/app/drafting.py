@@ -13,6 +13,7 @@ model is installed, so the whole product works on any laptop.
 from __future__ import annotations
 
 import hashlib
+import re
 import sqlite3
 import time
 from typing import Any, TypedDict
@@ -44,6 +45,7 @@ class DraftState(TypedDict, total=False):
     failures: list[str]
     runs: list[dict]
     t0: float
+    pitch: bool
 
 
 def _first_name(name: str) -> str:
@@ -86,7 +88,61 @@ def select_claims(con: sqlite3.Connection, person: dict, startup: dict, kernel: 
     return claims
 
 
+URL = re.compile(r"https?://\S+")
+
+
+def normalize_style(text: str) -> str:
+    """Voice rules that are pure style: lowercase outside links, no dashes as punctuation. Facts are untouched."""
+    parts = URL.split(text)
+    urls = URL.findall(text)
+    parts = [re.sub(r"\s*[—–]\s*|\s+-\s+", ", ", p).lower() for p in parts]
+    out = parts[0]
+    for u, p in zip(urls, parts[1:]):
+        out += u + p
+    return re.sub(r",\s*,", ",", out)
+
+
+def _sentence(t: str) -> str:
+    t = normalize_style(t.strip())
+    return t if not t or t[-1] in ".?!" else t + "."
+
+
+def _offer_line(t: str) -> str:
+    t = _sentence(t)
+    return t if re.match(r"(i|i'd|i'm|i could|one thing)", t) else f"one thing i could take on: {t}"
+
+
+def proof_line(claims: list[dict], pid: str | None = None) -> str:
+    """The proof sentence is never written by the model: it is your confirmed project fact, word for word."""
+    projects = [c for c in claims if c["kind"] == "project"]
+    offer = next((c for c in claims if c["kind"] == "offer"), None)
+    p = next((c for c in projects if c["id"] == pid), None) or         next((c for c in projects if offer and c["id"] == offer.get("proof_id")), None) or (projects[0] if projects else None)
+    if not p:
+        return ""
+    return f"{p['phrasing']} ({p['url']})." if p.get("url") else p["phrasing"] + "."
+
+
+def render_pitch(state: DraftState) -> tuple[str, str]:
+    s, k, v = state["startup"], state["kernel"], state["voice"]
+    claims = state["claims"]
+    signal = next((c for c in claims if c["kind"] == "signal"), None)
+    product = next((c for c in claims if c["kind"] == "product"), None)
+    offer = next((c for c in claims if c["kind"] == "offer"), None)
+    projects = [c for c in claims if c["kind"] == "project"]
+    lines = [f"hi {_first_name(state['person']['name'])},", ""]
+    obs = (signal or product or {}).get("phrasing", "")
+    lines.append(normalize_style(obs.rstrip(".") + ".") if obs else "")
+    if offer:
+        lines += ["", _offer_line(offer["phrasing"])]
+    if projects:
+        lines += ["", proof_line(claims)]
+    lines += ["", state["close"], ""] + footer_lines(k, v)
+    return f"a question about {s['subject_topic']}".lower(), "\n".join(lines)
+
+
 def render_template(state: DraftState) -> tuple[str, str]:
+    if state.get("pitch"):
+        return render_pitch(state)
     s, k, v = state["startup"], state["kernel"], state["voice"]
     them = [c for c in state["claims"] if c["side"] == "them"]
     projects = [c for c in state["claims"] if c["kind"] == "project"]
@@ -105,7 +161,34 @@ def render_template(state: DraftState) -> tuple[str, str]:
     return subject, "\n".join(lines)
 
 
+def _pitch_prompt(state: DraftState) -> tuple[str, str, dict]:
+    k = state["kernel"]
+    label = {"them": "about them", "me": "about me"}
+    claims = "\n".join(f"- [{c['id']}] ({label[c['side']]}, {c['kind']}) {c['phrasing']}"
+                       + (f" link: {c['url']}" if c['side'] == 'me' and c.get('url') and c['kind'] == 'project' else "")
+                       for c in state["claims"])
+    system = ("you write short, specific cold emails from a student engineer to a startup founder. all lowercase except "
+              "links. no dashes. no buzzwords, no flattery. never state a fact that is not in the list. use links exactly as given.")
+    prompt = (f"sender: {k.get('name')}. writing to {state['person']['name']} ({state['person']['role']}) at "
+              f"{state['startup']['name']}.\n\nfacts you may use (and nothing else):\n{claims}\n\n"
+              "write three short parts:\n"
+              "1. observation: one sentence showing you looked at their product closely (use a 'signal' or 'product' fact about them).\n"
+              "2. offer: one or two sentences naming a concrete thing you would build or improve for them, from an 'offer' fact, "
+              "tied to the challenge it helps.\n"
+              "3. proof_project: the id of the 'project' fact that best backs your offer (just the id, e.g. m12).\n"
+              "subject: 'a question about ...' naming their problem in a few words.\n"
+              f"the email ends with: \"{state['close']}\" (do not write it yourself). keep the observation and offer under 55 words together.")
+    if state.get("failures"):
+        prompt += "\n\nyour last draft failed these checks, fix them:\n- " + "\n- ".join(state["failures"])
+    schema = {"type": "object", "properties": {"subject": {"type": "string"}, "observation": {"type": "string"},
+                                               "offer": {"type": "string"}, "proof_project": {"type": "string"}},
+              "required": ["subject", "observation", "offer", "proof_project"]}
+    return system, prompt, schema
+
+
 def _prompt(state: DraftState) -> tuple[str, str, dict]:
+    if state.get("pitch"):
+        return _pitch_prompt(state)
     k = state["kernel"]
     claims = "\n".join(f"- [{c['id']}] ({'about them' if c['side'] == 'them' else 'about me'}) {c['phrasing']}"
                        + (f" link: {c['url']}" if c['side'] == 'me' and c.get('url') else "") for c in state["claims"])
@@ -133,6 +216,16 @@ def node_write(state: DraftState) -> DraftState:
     state["attempts"] = state.get("attempts", 0) + 1
     if not out:
         state["origin"] = "model_failed"
+        return state
+    if state.get("pitch"):
+        parts = [_sentence(str(out.get("observation", ""))), _offer_line(str(out.get("offer", ""))),
+                 proof_line(state["claims"], str(out.get("proof_project", "")).strip())]
+        lines = [f"hi {_first_name(state['person']['name'])},", ""]
+        for p in parts:
+            if p:
+                lines += [p, ""]
+        body = "\n".join(lines + [state["close"], ""] + footer_lines(state["kernel"], state["voice"]))
+        state.update(subject=normalize_style(out["subject"].strip()), body=body, origin="model")
         return state
     body = "\n".join([f"hi {_first_name(state['person']['name'])},", "", out["opening"].strip() + " " + state["question"],
                       "", out["proof"].strip(), "", state["close"], ""] + footer_lines(state["kernel"], state["voice"]))
@@ -200,13 +293,14 @@ def known_entities(con: sqlite3.Connection, kernel: dict) -> list[str]:
 
 
 def write_draft(con: sqlite3.Connection, person: dict, startup: dict, kernel: dict, pv_id: int,
-                ranked: dict | None, depth: str | None = None) -> dict[str, Any]:
+                ranked: dict | None, depth: str | None = None, research_claims: list[dict] | None = None) -> dict[str, Any]:
     voice = config.voice()
     closes = voice.get("close_questions") or ["would a short call next week be useful?"]
     state: DraftState = {
         "person": person, "startup": startup, "kernel": kernel, "voice": voice,
         "depth": depth or (ranked or {}).get("plan", {}).get("depth", "light"),
-        "claims": select_claims(con, person, startup, kernel, pv_id, ranked),
+        "claims": select_claims(con, person, startup, kernel, pv_id, ranked) + (research_claims or []),
+        "pitch": bool(research_claims),
         "question": startup["hard_question"], "close": closes[person["id"] % len(closes)],
         "entities": known_entities(con, kernel), "attempts": 0, "runs": [], "t0": time.time(),
     }

@@ -1,9 +1,13 @@
-"""Creating and test-sending an email. This module cannot address a founder.
+"""Creating and sending an email to YOUR OWN addresses. This module cannot address a founder.
 
-* Nothing here takes a recipient argument. The only recipient that exists is TEST_RECIPIENT.
+* Recipients must be on your own list: TEST_RECIPIENT plus the addresses you add in Settings ("my addresses").
+  You can type any of them in the To field; anything else is refused.
 * `guard()` runs on the finished message right before SMTP and raises if To/Cc/Bcc hold anything else.
 * dry mode (default) writes a .eml file you can open in any mail client; nothing leaves the machine.
-* Sending to the founder is something you do yourself, outside this tool, then log with "mark as sent".
+* SMTP can be set in .env or in the Settings panel (stored in .data/, git-ignored; the password is never returned
+  by the API or written to logs).
+* Sending to a founder is something you do yourself, outside this tool, then log with "mark as sent". The brief
+  forbids emailing real founders during the assignment, so there is no code path for it.
 """
 from __future__ import annotations
 
@@ -11,33 +15,76 @@ import re
 import smtplib
 import time
 from email.message import EmailMessage
-from email.utils import formatdate, make_msgid, getaddresses
+from email.utils import formatdate, getaddresses, make_msgid
 from pathlib import Path
 
 from . import config
 
 
 class SendGuardError(RuntimeError):
-    """Raised when a message would reach anyone other than TEST_RECIPIENT."""
+    """Raised when a message would reach anyone who is not on your own list."""
 
 
-def guard(msg: EmailMessage) -> None:
-    allowed = (config.TEST_RECIPIENT or "").strip().lower()
+def _settings() -> dict:
+    try:
+        from . import db
+        with db.tx() as con:
+            return {r["key"]: r["value"] for r in db.rows(con, "SELECT key, value FROM settings")}
+    except Exception:  # no runtime db yet (e.g. a unit test of the guard alone)
+        return {}
+
+
+def effective() -> dict:
+    """Settings saved in the UI win over .env, field by field."""
+    s = _settings()
+    mine = [a.strip().lower() for a in (s.get("my_addresses") or "").split(",") if a.strip()]
+    test = (config.TEST_RECIPIENT or "").strip().lower()
+    allowed = list(dict.fromkeys(([test] if test else []) + mine))
+    return {"send_mode": (s.get("send_mode") or config.SEND_MODE).lower(),
+            "smtp_host": s.get("smtp_host") or config.SMTP_HOST, "smtp_port": int(s.get("smtp_port") or config.SMTP_PORT),
+            "smtp_user": s.get("smtp_user") or config.SMTP_USER, "smtp_pass": s.get("smtp_pass") or config.SMTP_PASS,
+            "from_name": s.get("from_name") or "", "allowed": allowed}
+
+
+def public_settings() -> dict:
+    e = effective()
+    return {"send_mode": e["send_mode"], "smtp_host": e["smtp_host"], "smtp_port": e["smtp_port"],
+            "smtp_user": e["smtp_user"], "password_set": bool(e["smtp_pass"]), "from_name": e["from_name"],
+            "my_addresses": e["allowed"]}
+
+
+def save_settings(data: dict) -> dict:
+    from . import db
+    keys = {"send_mode", "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "from_name", "my_addresses"}
+    if data.get("send_mode") and data["send_mode"] not in ("dry", "send"):
+        raise ValueError("send_mode must be dry or send")
+    with db.tx() as con:
+        for k, v in data.items():
+            if k in keys and v is not None and not (k == "smtp_pass" and v == ""):   # blank password = keep the old one
+                con.execute("INSERT INTO settings(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                            (k, str(v).strip()))
+    return public_settings()
+
+
+def guard(msg: EmailMessage, allowed: list[str] | None = None) -> None:
+    allowed = [a.lower() for a in (allowed if allowed is not None else effective()["allowed"])]
     if not allowed:
-        raise SendGuardError("TEST_RECIPIENT is not set; test sending is disabled")
+        raise SendGuardError("no address of your own is set (TEST_RECIPIENT or my addresses); sending is disabled")
     addrs = [a.lower() for _, a in getaddresses(msg.get_all("To", []) + msg.get_all("Cc", []) + msg.get_all("Bcc", []))]
-    if not addrs or any(a != allowed for a in addrs):
-        raise SendGuardError(f"refusing to send: recipients {addrs} are not exactly [{allowed}]")
+    if not addrs or any(a not in allowed for a in addrs):
+        raise SendGuardError(f"refusing to send: {addrs} are not all on your own list {allowed}")
 
 
-def build_message(subject: str, body: str, founder_label: str, sender_name: str = "") -> EmailMessage:
-    to = config.TEST_RECIPIENT or "you@example.invalid"
+def build_message(subject: str, body: str, founder_label: str, sender_name: str = "", to: str | None = None) -> EmailMessage:
+    e = effective()
+    to = (to or (e["allowed"][0] if e["allowed"] else "you@example.invalid")).strip()
     msg = EmailMessage()
-    msg["From"] = f"{sender_name} <{config.SMTP_USER}>" if config.SMTP_USER else (sender_name or "draft")
+    name = e["from_name"] or sender_name
+    msg["From"] = f"{name} <{e['smtp_user']}>" if e["smtp_user"] else (name or "draft")
     msg["To"] = to
     msg["Subject"] = subject
     msg["Date"] = formatdate(localtime=True)
-    msg["Message-ID"] = make_msgid(domain="coldreach.local")
+    msg["Message-ID"] = make_msgid(domain="ieys.local")
     # who the draft was written for, without their address: this copy only ever goes to you
     msg["X-Draft-For"] = founder_label
     msg.set_content(body)
@@ -53,22 +100,38 @@ def write_eml(msg: EmailMessage, slug: str) -> Path:
 
 
 def smtp_send(msg: EmailMessage) -> None:
-    guard(msg)                                   # last line of defence, right before the network
-    if not (config.SMTP_HOST and config.SMTP_USER and config.SMTP_PASS):
-        raise SendGuardError("SMTP_HOST / SMTP_USER / SMTP_PASS are not set")
-    with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as s:
+    e = effective()
+    guard(msg, e["allowed"])                       # last line of defence, right before the network
+    if not (e["smtp_host"] and e["smtp_user"] and e["smtp_pass"]):
+        raise SendGuardError("SMTP host, user and password are not set (Settings or .env)")
+    with smtplib.SMTP(e["smtp_host"], e["smtp_port"], timeout=20) as s:
         s.starttls()
-        s.login(config.SMTP_USER, config.SMTP_PASS)
+        s.login(e["smtp_user"], e["smtp_pass"])
         s.send_message(msg)
 
 
-def deliver(subject: str, body: str, founder_label: str, slug: str, sender_name: str = "") -> dict:
-    """dry: write .eml only. test: write .eml and send it to TEST_RECIPIENT."""
-    msg = build_message(subject, body, founder_label, sender_name)
+def check_smtp() -> dict:
+    """Log in and log out. Sends nothing."""
+    e = effective()
+    if not (e["smtp_host"] and e["smtp_user"] and e["smtp_pass"]):
+        return {"ok": False, "message": "host, user and password are needed"}
+    try:
+        with smtplib.SMTP(e["smtp_host"], e["smtp_port"], timeout=15) as s:
+            s.starttls()
+            s.login(e["smtp_user"], e["smtp_pass"])
+        return {"ok": True, "message": f"logged in to {e['smtp_host']} as {e['smtp_user']}"}
+    except (smtplib.SMTPException, OSError) as ex:
+        return {"ok": False, "message": f"{type(ex).__name__}: {str(ex)[:160]}"}
+
+
+def deliver(subject: str, body: str, founder_label: str, slug: str, sender_name: str = "", to: str | None = None) -> dict:
+    """dry: write .eml only. send/test: write .eml and send it to one of your own addresses."""
+    e = effective()
+    msg = build_message(subject, body, founder_label, sender_name, to)
+    if to:
+        guard(msg, e["allowed"])                   # refuse early, even in dry mode, so the UI can say why
     path = write_eml(msg, slug)
-    if config.SEND_MODE == "test":
+    if e["send_mode"] in ("test", "send"):
         smtp_send(msg)
-        return {"kind": "test_sent", "eml_path": str(path), "to": config.TEST_RECIPIENT,
-                "detail": f"test copy sent to {config.TEST_RECIPIENT}"}
-    return {"kind": "previewed", "eml_path": str(path), "to": msg["To"],
-            "detail": "dry mode: .eml written, nothing sent"}
+        return {"kind": "test_sent", "eml_path": str(path), "to": msg["To"], "detail": f"sent to {msg['To']} (your own address)"}
+    return {"kind": "previewed", "eml_path": str(path), "to": msg["To"], "detail": "dry mode: .eml written, nothing sent"}

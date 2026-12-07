@@ -25,7 +25,7 @@ def available() -> bool:
     try:
         r = httpx.get(f"{config.OLLAMA_URL}/api/tags", timeout=1.0)
         names = [m["name"] for m in r.json().get("models", [])]
-        ok = r.status_code == 200 and any(n.split(":")[0] == config.OLLAMA_MODEL.split(":")[0] for n in names)
+        ok = r.status_code == 200 and config.OLLAMA_MODEL in names        # the exact tag must be pulled
     except (httpx.HTTPError, ValueError):
         ok = False
     _available = (time.time(), ok)
@@ -36,8 +36,8 @@ def model_name() -> str:
     return config.OLLAMA_MODEL if available() else "deterministic"
 
 
-def generate_json(prompt: str, schema: dict, step: str, system: str = "", timeout: float = 60,
-                  retries: int = 1) -> tuple[dict | None, dict]:
+def generate_json(prompt: str, schema: dict, step: str, system: str = "", timeout: float = 120,
+                  retries: int = 1, temperature: float = 0.3) -> tuple[dict | None, dict]:
     """Constrained JSON output (Ollama `format` = JSON schema). Retry once, then give up -> fallback."""
     run = {"step": step, "model": config.OLLAMA_MODEL, "prompt": (system + "\n\n" + prompt).strip(),
            "tokens_in": None, "tokens_out": None, "ok": 0, "output": "", "note": ""}
@@ -49,7 +49,7 @@ def generate_json(prompt: str, schema: dict, step: str, system: str = "", timeou
         try:
             r = httpx.post(f"{config.OLLAMA_URL}/api/chat", timeout=timeout, json={
                 "model": config.OLLAMA_MODEL, "stream": False, "format": schema,
-                "options": {"temperature": 0.3},
+                "options": {"temperature": temperature, "num_ctx": 8192},     # Ollama's default 2k context cuts sources off
                 "messages": ([{"role": "system", "content": system}] if system else []) +
                             [{"role": "user", "content": prompt}]})
             d = r.json()

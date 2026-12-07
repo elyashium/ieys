@@ -8,6 +8,9 @@ import Tracker from './screens/Tracker'
 import Inspector from './screens/Inspector'
 import Data from './screens/Data'
 import Chat from './screens/Chat'
+import Home from './screens/Home'
+import Write from './screens/Write'
+import Settings from './screens/Settings'
 import { Wordmark } from './brand'
 
 type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null }
@@ -26,7 +29,7 @@ const TOOLS = [
 
 /** Hash routes: #people, #emails/12, #inspector/draft/12 ... so the back button and links work. */
 function useRoute(): [string[], (r: string) => void] {
-  const read = () => (location.hash.replace(/^#\/?/, '') || 'background').split('/')
+  const read = () => (location.hash.replace(/^#\/?/, '') || 'home').split('/')
   const [route, setRoute] = useState(read)
   useEffect(() => {
     const on = () => setRoute(read())
@@ -44,6 +47,26 @@ export default function App() {
   useEffect(() => { refreshHealth() }, [route[0]])
   const page = route[0]
   const hasProfile = !!health?.profile_version
+  const [showSettings, setShowSettings] = useState(false)
+
+  if (page === 'home' || page === 'write') {
+    return (
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_55%)]">
+        <header className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-4">
+          <a href="#home" aria-label="ieys home"><Wordmark size={26} /></a>
+          <nav className="flex items-center gap-4 text-[13.5px] text-muted">
+            <a href="#chat" className="hover:text-ink">Chat</a>
+            <a href="#tracker" className="hover:text-ink">Tracker</a>
+            <a href="#people" className="hidden hover:text-ink sm:inline">Workbench</a>
+            <button onClick={() => setShowSettings(true)} className="rounded-full border border-line bg-surface px-3 py-1 hover:text-ink">Settings</button>
+          </nav>
+        </header>
+        {page === 'home' && <Home go={go} hasProfile={hasProfile} onProfile={refreshHealth} />}
+        {page === 'write' && <Write pid={Number(route[1])} go={go} />}
+        {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
+      </div>
+    )
+  }
 
   const navItem = (id: string, label: string, n?: number, hint?: string) => {
     const active = page === id
@@ -66,7 +89,7 @@ export default function App() {
     <div className="min-h-screen md:flex">
       <aside className={cx('border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r', 'border-b md:border-b-0')}>
         <div className="flex items-center justify-between px-4 py-3.5 md:block">
-          <a href="#background" className="flex items-center gap-2" aria-label="ieys home">
+          <a href="#home" className="flex items-center gap-2" aria-label="ieys home">
             <Wordmark size={26} />
           </a>
           <button className="rounded-md border border-line px-2 py-1 text-[12px] md:hidden" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>Menu</button>

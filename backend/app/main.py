@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import channels, chat, config, db, ledger, llm, matching, outreach, profile, services
+from . import channels, chat, config, db, delivery, ledger, llm, matching, outreach, profile, research, services, social
 
 config.ensure_runtime()
 with db.tx() as _c:
@@ -31,8 +31,8 @@ def con():
 def health():
     with con() as c:
         pv = services.active_profile(c)
-        return {"ok": True, "llm": llm.available(), "model": llm.model_name(), "send_mode": config.SEND_MODE,
-                "test_recipient_set": bool(config.TEST_RECIPIENT),
+        return {"ok": True, "llm": llm.available(), "model": llm.model_name(), "send_mode": delivery.effective()["send_mode"],
+                "test_recipient_set": bool(delivery.effective()["allowed"]),
                 "profile_version": pv["version"] if pv else None}
 
 
@@ -152,6 +152,7 @@ def person(pid: int):
 # --- drafts ------------------------------------------------------------------------------------------------
 class DraftIn(BaseModel):
     person_id: int
+    pitch: bool = True
 
 
 class EditIn(BaseModel):
@@ -168,7 +169,8 @@ class EventIn(BaseModel):
 def create_draft(body: DraftIn):
     with con() as c:
         try:
-            return services.generate(c, body.person_id)
+            return services.generate(c, body.person_id, pitch=body.pitch,
+                                     live=config.env("RESEARCH_LIVE", "on") != "off")
         except ValueError as e:
             raise HTTPException(409, str(e))
 
@@ -199,12 +201,16 @@ def save_draft(did: int, body: EditIn):
         return services.save_edit(c, did, body.subject, body.body)
 
 
+class SendIn(BaseModel):
+    to: str | None = None
+
+
 @app.post("/api/drafts/{did}/send")
-def send_test(did: int):
-    """Validates the exact saved revision, then dry-writes a .eml or sends it to TEST_RECIPIENT only."""
+def send_test(did: int, body: SendIn | None = None):
+    """Validates the exact saved revision, then dry-writes a .eml or sends it to one of YOUR addresses only."""
     with con() as c:
         try:
-            return services.test_send(c, did)
+            return services.test_send(c, did, (body.to if body else None) or None)
         except services.SendBlocked as e:
             if e.report:
                 raise HTTPException(422, {"message": str(e), "report": e.report})
@@ -308,6 +314,52 @@ def data_summary():
             s["themes"] = db.unj(s.pop("themes_json"))
         return {"summary": study["summary"] if study else None, "ran_at": study["ran_at"] if study else None,
                 "startups": startups}
+
+
+# --- settings, enrichment, research -----------------------------------------------------------------------------
+@app.get("/api/settings")
+def get_settings():
+    return delivery.public_settings() | {"llm": llm.available(), "model": llm.model_name()}
+
+
+@app.put("/api/settings")
+def put_settings(body: dict):
+    try:
+        return delivery.save_settings(body)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/settings/check-smtp")
+def smtp_check():
+    return delivery.check_smtp()
+
+
+class EnrichIn(BaseModel):
+    facts: list[dict]
+    links: list[str] = []
+    linkedin_text: str = ""
+
+
+@app.post("/api/profile/enrich")
+def enrich_profile(body: EnrichIn):
+    out = social.enrich(body.facts, body.links, body.linkedin_text)
+    with con() as c:
+        for r in out.pop("runs"):
+            ledger.record(c, r)
+    return out
+
+
+@app.get("/api/research/{sid}")
+def get_research(sid: int, refresh: bool = False):
+    with con() as c:
+        pv = services.active_profile(c)
+        if not pv:
+            raise HTTPException(409, "confirm your background first")
+        s = db.one(c, "SELECT * FROM startups WHERE id=?", sid)
+        if not s:
+            raise HTTPException(404)
+        return research.research(c, s, pv, live=config.env("RESEARCH_LIVE", "on") != "off", force=refresh)
 
 
 # --- chat: web, SMS and WhatsApp all reach chat.handle() -------------------------------------------------------

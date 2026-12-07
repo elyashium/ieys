@@ -9,6 +9,7 @@ RUNTIME = Path(tempfile.mkdtemp(prefix="ieys-test-"))
 os.environ["RUNTIME_DIR"] = str(RUNTIME)
 os.environ["LLM_ENABLED"] = "off"          # tests must be deterministic and must not need Ollama
 os.environ["SEND_MODE"] = "dry"
+os.environ["RESEARCH_LIVE"] = "off"       # research reads committed sources only; no network in tests
 os.environ.pop("TEST_RECIPIENT", None)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

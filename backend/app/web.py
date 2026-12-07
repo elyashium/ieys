@@ -9,6 +9,8 @@ Rules enforced here, in code:
 from __future__ import annotations
 
 import hashlib
+import html
+import re
 import json
 import threading
 import time
@@ -21,7 +23,7 @@ import httpx
 
 from .config import DATA
 
-UA = "coldreach-research/0.1 (student project; reads robots.txt; 1 req per 2s per host)"
+UA = "ieys-research/0.2 (student project; reads robots.txt; 1 req per 2s per host)"
 MIN_GAP = 2.0
 CACHE = DATA / "cache"
 # Sites whose terms forbid automated collection or need a login. Used for manual discovery only.
@@ -120,3 +122,21 @@ class PoliteFetcher:
                 time.sleep(2 * (attempt + 1))
         self._write_cache(page)
         return page
+
+
+def visible_text(h: str) -> str:
+    """HTML -> readable text: drop scripts/styles/svg, strip tags, collapse whitespace."""
+    h = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", h)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+def links_in(h: str, base: str) -> list[str]:
+    """Absolute same-site links from a page, without fragments or queries."""
+    from urllib.parse import urljoin
+    host = urlparse(base).netloc.lower().removeprefix("www.")
+    out = []
+    for href in re.findall(r"""href=["']([^"'#?]+)""", h, re.I):
+        u = urljoin(base, href).rstrip("/")
+        if urlparse(u).netloc.lower().removeprefix("www.") == host and u not in out:
+            out.append(u)
+    return out
