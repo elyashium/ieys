@@ -52,12 +52,13 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(() => route[1] === 'settings')   // #home/settings opens it
   const [landing, setLanding] = useState(false)   // the landing page brings its own nav
 
-  if (page === 'home' || page === 'write') {
+  if (page === 'home' || page === 'founders' || page === 'write') {
     return (
       <div className={cx('min-h-screen', !landing && 'bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_55%)]')}>
         {!landing && <header className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-4">
           <a href="#home" aria-label="ieys home"><Wordmark size={26} /></a>
           <nav className="flex items-center gap-4 text-[13.5px] text-muted">
+            <a href="#founders" className="hover:text-ink">Founders</a>
             <a href="#chat" className="hover:text-ink">Chat</a>
             <a href="#tracker" className="hover:text-ink">Tracker</a>
             <a href="#people" className="hidden hover:text-ink sm:inline">Workbench</a>
@@ -70,7 +71,7 @@ export default function App() {
             {health.provider === 'groq' ? ' Research and drafts are written with Groq.' : ''} ieys never sends email; you send from your own inbox.
           </p>
         )}
-        {page === 'home' && <Home go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
+        {(page === 'home' || page === 'founders') && <Home view={page} go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>

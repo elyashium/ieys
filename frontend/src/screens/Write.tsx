@@ -86,7 +86,7 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 pb-28 pt-6">
-      <button onClick={() => go('home')} className="mb-5 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13.5px] text-muted hover:bg-sunken hover:text-ink">← all founders</button>
+      <button onClick={() => go('founders')} className="mb-5 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13.5px] text-muted hover:bg-sunken hover:text-ink">← all founders</button>
       {person && (
         <header className="mb-7 flex items-start gap-4">
           <Initials name={person.person.name} size={60} className="mt-1" />

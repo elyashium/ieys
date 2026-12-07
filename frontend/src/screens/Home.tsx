@@ -13,20 +13,18 @@ export const field = 'w-full rounded-xl border border-line bg-surface px-3.5 py-
 
 const ONLINE = !['localhost', '127.0.0.1'].includes(window.location.hostname)
 
-export default function Home({ go, hasProfile, onProfile, onLanding, onSettings }: { go: (r: string) => void; hasProfile: boolean; onProfile: () => void; onLanding: (on: boolean) => void; onSettings: () => void }) {
-  const [stage, setStage] = useState<'intro' | 'confirm' | 'people'>(hasProfile ? 'people' : 'intro')
-  const [parsed, setParsed] = useState<Parsed | null>(null)
-  useEffect(() => { if (hasProfile && stage === 'intro') setStage('people') }, [hasProfile])
-  const landing = stage === 'intro' && !hasProfile
+/** #home is always the landing page (with the CV form at the end). #founders is the ranked list once a profile exists. */
+export default function Home({ view, go, hasProfile, onProfile, onLanding, onSettings }: { view: 'home' | 'founders'; go: (r: string) => void; hasProfile: boolean; onProfile: () => void; onLanding: (on: boolean) => void; onSettings: () => void }) {
+  const [confirming, setConfirming] = useState<Parsed | null>(null)
+  const landing = view === 'home' && !confirming
   useEffect(() => { onLanding(landing); window.scrollTo(0, 0) }, [landing])
   useEffect(() => () => onLanding(false), [])
 
-  if (landing) return <Landing online={ONLINE} onSettings={onSettings} start={<Intro bare onParsed={(p) => { setParsed(p); setStage('confirm') }} />} />
+  if (landing) return <Landing online={ONLINE} hasProfile={hasProfile} onSettings={onSettings} start={<Intro bare onParsed={setConfirming} />} />
   return (
     <div className="mx-auto w-full max-w-[720px] px-4 pb-24">
-      {stage === 'intro' && <Intro onParsed={(p) => { setParsed(p); setStage('confirm') }} />}
-      {stage === 'confirm' && parsed && <Confirm parsed={parsed} onBack={() => setStage('intro')} onDone={() => { onProfile(); setStage('people') }} />}
-      {stage === 'people' && <People go={go} onRedo={() => setStage('intro')} />}
+      {view === 'home' && confirming && <Confirm parsed={confirming} onBack={() => setConfirming(null)} onDone={() => { onProfile(); setConfirming(null); go('founders') }} />}
+      {view === 'founders' && <People go={go} onRedo={() => go('home')} />}
     </div>
   )
 }
@@ -207,8 +205,9 @@ function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => voi
 // --- 3. who -----------------------------------------------------------------------------------------------------
 function People({ go, onRedo }: { go: (r: string) => void; onRedo: () => void }) {
   const [people, setPeople] = useState<Ranked[] | null>(null)
+  const [missing, setMissing] = useState(false)
   const [n, setN] = useState(8)
-  useEffect(() => { api<{ people: Ranked[] }>('/people').then((r) => setPeople(r.people)) }, [])
+  useEffect(() => { api<{ people: Ranked[] }>('/people').then((r) => setPeople(r.people)).catch(() => setMissing(true)) }, [])
   const contact: Record<string, string> = { verified: 'email verified', published_named: 'email published', catch_all: 'email likely', pattern_supported: 'email likely', pattern_guess: 'email guessed', unknown: 'email unknown' }
   return (
     <>
@@ -229,9 +228,10 @@ function People({ go, onRedo }: { go: (r: string) => void; onRedo: () => void })
           </li>
         ))}
       </ol>
-      {!people && <p className="text-center text-muted">ranking…</p>}
+      {!people && !missing && <p className="text-center text-muted">ranking…</p>}
+      {missing && <p className="text-center text-muted">No profile yet. <a href="#home" className="text-ink underline underline-offset-2">Start with your CV</a> and your founders show up here.</p>}
       <div className="mt-5 flex items-center justify-between text-[13.5px]">
-        <button onClick={onRedo} className="text-muted hover:text-ink">← update my profile</button>
+        <button onClick={onRedo} className="text-muted hover:text-ink">← upload a new CV</button>
         {people && n < people.length && <button onClick={() => setN(n + 8)} className="text-muted hover:text-ink">show more ({people.length - n})</button>}
       </div>
     </>

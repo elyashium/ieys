@@ -22,7 +22,7 @@ const STEPS = [
   { n: '3', tone: 'text-lime', title: 'It writes one pitch', body: 'A short email offering one small thing you could build for them, backed by a project you did. Every sentence points to its source.' },
 ]
 
-export default function Landing({ start, online, onSettings }: { start: ReactNode; online: boolean; onSettings: () => void }) {
+export default function Landing({ start, online, hasProfile, onSettings }: { start: ReactNode; online: boolean; hasProfile: boolean; onSettings: () => void }) {
   const toStart = () => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <div className="overflow-x-clip bg-hero font-display text-ink">
@@ -35,7 +35,9 @@ export default function Landing({ start, online, onSettings }: { start: ReactNod
           <a href="#home" aria-label="ieys home" className="mr-2"><Wordmark size={20} /></a>
           <a href="#chat" className="hidden rounded-full px-3 py-1.5 text-[13.5px] text-muted hover:text-ink sm:block">Chat</a>
           <a href="#data" className="hidden rounded-full px-3 py-1.5 text-[13.5px] text-muted hover:text-ink sm:block">Data</a>
-          <button onClick={toStart} className="rounded-full bg-olive px-4 py-2 text-[13.5px] font-medium text-hero transition hover:bg-olive-deep">Start with your CV</button>
+          {hasProfile
+            ? <a href="#founders" className="rounded-full bg-olive px-4 py-2 text-[13.5px] font-medium text-hero transition hover:bg-olive-deep">Your founders</a>
+            : <button onClick={toStart} className="rounded-full bg-olive px-4 py-2 text-[13.5px] font-medium text-hero transition hover:bg-olive-deep">Start with your CV</button>}
         </nav>
 
         <div className="relative z-10 mt-20 max-w-[860px] px-4 text-center md:mt-28">
@@ -47,7 +49,8 @@ export default function Landing({ start, online, onSettings }: { start: ReactNod
             Drop your CV. ieys finds Indian startup founders you share real work with, reads what they are building, and drafts a short pitch where every line has a source.
           </p>
           <div className="rise mt-7 flex flex-wrap items-center justify-center gap-3 [animation-delay:.24s]">
-            <button onClick={toStart} className="rounded-full bg-olive px-6 py-3 text-[15px] font-medium text-hero shadow-[0_10px_30px_-12px_var(--olive)] transition hover:bg-olive-deep">Start with your CV</button>
+            {hasProfile && <a href="#founders" className="rounded-full bg-olive px-6 py-3 text-[15px] font-medium text-hero shadow-[0_10px_30px_-12px_var(--olive)] transition hover:bg-olive-deep">See your founders</a>}
+            <button onClick={toStart} className={hasProfile ? 'rounded-full border border-line bg-surface/70 px-6 py-3 text-[15px] text-ink backdrop-blur transition hover:border-ink' : 'rounded-full bg-olive px-6 py-3 text-[15px] font-medium text-hero shadow-[0_10px_30px_-12px_var(--olive)] transition hover:bg-olive-deep'}>{hasProfile ? 'Upload a new CV' : 'Start with your CV'}</button>
             <a href="#how" className="rounded-full border border-line bg-surface/70 px-6 py-3 text-[15px] text-ink backdrop-blur transition hover:border-ink">How it works</a>
           </div>
         </div>
@@ -136,6 +139,7 @@ export default function Landing({ start, online, onSettings }: { start: ReactNod
           <Wordmark size={18} />
           <nav className="flex flex-wrap gap-x-5 gap-y-2">
             <a href="#chat" className="hover:text-ink">Chat</a>
+            <a href="#founders" className="hover:text-ink">Your founders</a>
             <a href="#people" className="hover:text-ink">Workbench</a>
             <a href="#data" className="hover:text-ink">Data and email study</a>
             <button onClick={onSettings} className="hover:text-ink">Settings</button>
