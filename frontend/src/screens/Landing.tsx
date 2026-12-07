@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Eyes, Wordmark } from '../brand'
+import { Landscape } from './Scenery'
+
+export { Landscape }
 
 /**
  * The first screen for someone with no profile yet. The landscape, clouds and glass tiles are drawn here in SVG
@@ -426,127 +429,5 @@ function Tiles() {
         </span>
       ))}
     </div>
-  )
-}
-
-// deterministic scatter so the meadow looks the same on every load
-function rng(seed: number) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646 }
-
-function Pine({ x, y, h, fill }: { x: number; y: number; h: number; fill: string }) {
-  const w = h * 0.34
-  const tiers = [0, 0.28, 0.52].map((k) => {
-    const top = y - h + k * h
-    const bw = w * (0.55 + k * 0.9)
-    return `M${x} ${top} L${x - bw / 2} ${top + h * 0.42} L${x + bw / 2} ${top + h * 0.42} Z`
-  })
-  return <path d={tiers.join(' ') + ` M${x - 2} ${y - h * 0.1} h4 v${h * 0.12} h-4 Z`} fill={fill} />
-}
-
-/**
- * Mountains over a lake with pines and a meadow in front. Drawn on a wide 2400 x 700 canvas (the scene spans
- * x = -400..2000 inside a shifted group) so wide screens show more valley instead of cropping the peaks.
- */
-export function Landscape() {
-  const r = rng(7)
-  const pines: { x: number; y: number; h: number; f: string }[] = []
-  for (let i = 0; i < 30; i++) pines.push({ x: -400 + r() * 700, y: 560 + r() * 45, h: 70 + r() * 110, f: r() > 0.5 ? 'var(--pine)' : 'var(--pine-2)' })
-  for (let i = 0; i < 28; i++) pines.push({ x: 1320 + r() * 680, y: 555 + r() * 45, h: 60 + r() * 115, f: r() > 0.5 ? 'var(--pine)' : 'var(--pine-2)' })
-  for (let i = 0; i < 46; i++) pines.push({ x: 260 + r() * 1100, y: 487 + r() * 6, h: 9 + r() * 17, f: 'var(--shore)' })
-  for (let i = 0; i < 40; i++) pines.push({ x: -380 + r() * 2360, y: 452 + r() * 20, h: 8 + r() * 12, f: 'var(--mid-deep)' })
-  pines.sort((a, b) => a.y - b.y)
-  const flowers = Array.from({ length: 190 }, () => ({ x: -400 + r() * 2400, y: 598 + r() * 100, rr: 1.8 + r() * 2.6, c: ['var(--snow)', 'var(--far)', 'var(--cloud-top)', 'var(--lime)', 'var(--snow)'][Math.floor(r() * 5)] }))
-  const tufts = Array.from({ length: 150 }, () => ({ x: -400 + r() * 2400, y: 600 + r() * 95, h: 7 + r() * 9 }))
-  const birds = [[560, 190, 1], [600, 210, .8], [640, 182, .9], [1500, 150, .7], [1530, 168, .6]]
-  const far = 'M-400 380 L-260 330 L-140 362 L0 400 L110 350 L190 372 L300 300 L390 342 L470 318 L560 362 L680 330 L760 372 L860 352 L960 380 L1060 320 L1150 268 L1235 170 L1300 228 L1360 262 L1440 236 L1520 290 L1600 270 L1720 220 L1820 268 L1900 250 L2000 300 V700 H-400 Z'
-  return (
-    <svg viewBox="0 0 2400 700" preserveAspectRatio="xMidYMax slice" aria-hidden className="relative z-[1] -mb-px block h-[300px] w-full bg-[linear-gradient(transparent_calc(100%-6px),var(--meadow-dark)_0)] sm:h-[380px] lg:h-[max(470px,26vw)]">
-      <defs>
-        <linearGradient id="ls-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--far)" /><stop offset=".7" stopColor="var(--far)" stopOpacity=".75" /><stop offset="1" stopColor="var(--mid)" />
-        </linearGradient>
-        <linearGradient id="ls-mid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--mid)" /><stop offset="1" stopColor="var(--mid-deep)" />
-        </linearGradient>
-        <linearGradient id="ls-lake" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--lake-top)" /><stop offset=".6" stopColor="var(--lake)" />
-        </linearGradient>
-        <linearGradient id="ls-meadow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--meadow)" /><stop offset="1" stopColor="var(--meadow-deep)" />
-        </linearGradient>
-        <linearGradient id="ls-lit" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--far-lit)" /><stop offset="1" stopColor="var(--far-lit)" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="ls-mist" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--sky)" stopOpacity="0" /><stop offset=".55" stopColor="var(--sky)" stopOpacity=".7" /><stop offset="1" stopColor="var(--sky)" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="ls-sun">
-          <stop offset="0" stopColor="var(--cloud-top)" stopOpacity=".95" /><stop offset=".35" stopColor="var(--cloud-top)" stopOpacity=".45" /><stop offset="1" stopColor="var(--cloud-top)" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id="ls-lake-clip"><path d="M150 492 Q520 478 800 484 T1460 490 Q1520 524 1450 558 Q800 590 120 562 Q80 524 150 492 Z" /></clipPath>
-      </defs>
-      <g transform="translate(400 0)">
-        {/* sky: warm glow behind the big peak, a few birds */}
-        <circle cx="1235" cy="300" r="200" fill="url(#ls-sun)" />
-        <g fill="none" stroke="var(--pine)" strokeWidth="2.2" strokeLinecap="round" opacity=".55">
-          {birds.map(([x, y, k], i) => <path key={i} d={`M${x} ${y} q${7 * k} ${-7 * k} ${14 * k} 0 q${7 * k} ${-7 * k} ${14 * k} 0`} />)}
-        </g>
-        {/* hazy range behind everything */}
-        <path d="M-400 330 L-250 290 L-90 320 L80 270 L220 300 L420 240 L560 285 L760 250 L900 290 L1020 240 L1110 210 L1180 250 L1420 200 L1560 240 L1700 190 L1850 240 L2000 220 V700 H-400 Z" fill="var(--far)" opacity=".38" />
-        {/* far range, lit from the left, shadowed on the right */}
-        <path d={far} fill="url(#ls-far)" />
-        <g fill="var(--mid)" opacity=".32">
-          <path d="M1235 170 L1300 228 L1360 262 L1310 330 L1245 300 Z" /><path d="M300 300 L390 342 L350 382 L312 360 Z" />
-          <path d="M1720 220 L1820 268 L1760 320 Z" /><path d="M-260 330 L-140 362 L-210 390 Z" /><path d="M680 330 L760 372 L705 392 Z" />
-        </g>
-        <path d="M1235 170 L1150 268 L1060 320 L1180 312 L1228 262 Z" fill="url(#ls-lit)" />
-        <path d="M300 300 L190 372 L270 366 L296 330 Z" fill="url(#ls-lit)" opacity=".8" />
-        <path d="M1720 220 L1640 280 L1700 290 Z" fill="url(#ls-lit)" opacity=".7" />
-        <path d="M1235 170 L1262 196 L1250 204 L1236 194 L1222 210 L1210 198 Z" fill="var(--snow)" />
-        <path d="M300 300 L318 310 L306 316 L296 309 Z" fill="var(--snow)" />
-        <path d="M1720 220 L1738 230 L1726 236 L1716 229 Z" fill="var(--snow)" />
-        <g fill="none" stroke="var(--snow)" strokeLinecap="round" strokeWidth="2" opacity=".55">
-          <path d="M1230 212 l-18 46" /><path d="M1244 208 l10 38" /><path d="M1222 226 l-26 54" /><path d="M1256 214 l22 40" />
-          <path d="M304 318 l-10 22" /><path d="M1722 238 l-8 22" />
-        </g>
-        <rect x="-400" y="360" width="2400" height="120" fill="url(#ls-mist)" />
-        {/* nearer hills with a darker foothill layer */}
-        <path d="M-400 440 L-250 410 L-120 432 L0 450 L140 404 L240 428 L360 392 L470 438 L600 452 L700 470 L1000 474 L1100 440 L1220 400 L1330 420 L1460 380 L1600 410 L1760 392 L1880 420 L2000 404 V700 H-400 Z" fill="url(#ls-mid)" opacity=".9" />
-        <path d="M-400 470 Q-200 446 0 466 T420 474 Q700 486 1000 480 T1500 470 Q1800 452 2000 466 V700 H-400 Z" fill="var(--mid-deep)" opacity=".55" />
-        {/* lake: mirrored range, light, glint under the sun */}
-        <path d="M150 492 Q520 478 800 484 T1460 490 Q1520 524 1450 558 Q800 590 120 562 Q80 524 150 492 Z" fill="url(#ls-lake)" />
-        <g clipPath="url(#ls-lake-clip)">
-          <path d={far} fill="var(--far)" opacity=".22" transform="translate(0 980) scale(1 -1)" />
-          <g stroke="var(--snow)" strokeLinecap="round" opacity=".7">
-            {[500, 510, 520, 532, 544].map((y, i) => <path key={i} d={`M${1235 - 40 + i * 6} ${y} h${80 - i * 12}`} strokeWidth="2.4" strokeDasharray="14 9" />)}
-          </g>
-          <g stroke="var(--snow)" strokeLinecap="round" opacity=".5">
-            <path d="M560 512 h120" strokeWidth="2" /><path d="M760 524 h180" strokeWidth="2" /><path d="M640 540 h90" strokeWidth="1.5" />
-            <path d="M1010 506 h110" strokeWidth="1.5" /><path d="M420 530 h60" strokeWidth="1.5" /><path d="M300 548 h80" strokeWidth="1.5" />
-          </g>
-        </g>
-        <path d="M880 500 q40 -14 90 0 q-45 6 -90 0 Z" fill="var(--shore)" />
-        <path d="M1380 496 q30 -10 70 -2 q-36 6 -70 2 Z" fill="var(--shore)" />
-        {pines.map((p, i) => <Pine key={i} x={p.x} y={p.y} h={p.h} fill={p.f} />)}
-        {/* meadow, rocks, grass and flowers */}
-        <path d="M-400 586 Q-120 556 120 590 T520 590 T1040 584 Q1300 556 1600 580 T2000 576 V700 H-400 Z" fill="url(#ls-meadow)" />
-        <g>
-          <path d="M150 640 q30 -40 90 -34 q40 6 50 34 Z" fill="var(--rock)" /><path d="M176 616 q26 -12 54 -8" stroke="var(--snow)" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".6" />
-          <path d="M1180 628 q40 -34 96 -26 q30 8 34 26 Z" fill="var(--rock)" /><path d="M1210 608 q30 -10 58 -4" stroke="var(--snow)" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".6" />
-          <path d="M-260 650 q24 -30 70 -26 q30 6 36 26 Z" fill="var(--rock)" />
-          <path d="M1780 640 q30 -36 84 -30 q28 6 32 30 Z" fill="var(--rock)" />
-        </g>
-        <path d="M-400 652 Q-100 616 300 646 Q640 668 1000 650 T1600 640 T2000 646 V740 H-400 Z" fill="var(--meadow-dark)" />
-        <g stroke="var(--meadow-dark)" strokeWidth="2" strokeLinecap="round" fill="none" opacity=".8">
-          {tufts.map((t, i) => <path key={i} d={`M${t.x} ${t.y} l-3 ${-t.h} M${t.x + 3} ${t.y} l1 ${-t.h - 3} M${t.x + 6} ${t.y} l5 ${-t.h + 1}`} />)}
-        </g>
-        {flowers.map((f, i) => (
-          <g key={i}>
-            <path d={`M${f.x} ${f.y + f.rr} v${f.rr * 2.4}`} stroke="var(--meadow-deep)" strokeWidth="1.2" />
-            <circle cx={f.x} cy={f.y} r={f.rr} fill={f.c} />
-            <circle cx={f.x} cy={f.y} r={f.rr * 0.38} fill="var(--marker)" opacity=".9" />
-          </g>
-        ))}
-      </g>
-    </svg>
   )
 }
