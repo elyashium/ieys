@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type Ranked } from '../api'
+import { api, headcount, type Ranked } from '../api'
 import { Initials } from '../avatar'
 import { cx } from '../ui'
 import Landing from './Landing'
@@ -52,10 +52,12 @@ const CONTACT: Record<string, { text: string; dot: string }> = {
   verified: { text: 'Email verified', dot: 'bg-good' },
   published_named: { text: 'Email published', dot: 'bg-good' },
   published_for_applicants: { text: 'Asked to be emailed', dot: 'bg-good' },
-  catch_all: { text: 'Email likely', dot: 'bg-warn' },
-  pattern_supported: { text: 'Email likely', dot: 'bg-warn' },
+  // a catch-all server accepts every address, so the check proves nothing about this one
+  catch_all: { text: 'Catch-all, unproven', dot: 'bg-warn' },
+  pattern_supported: { text: 'Company pattern, unchecked', dot: 'bg-warn' },
   pattern_guess: { text: 'Email guessed', dot: 'bg-faint' },
-  unknown: { text: 'Email unknown', dot: 'bg-faint' },
+  unknown: { text: 'Email unchecked', dot: 'bg-faint' },
+  invalid: { text: 'Address rejected', dot: 'bg-bad' },
 }
 
 function Contact({ label }: { label: string }) {
@@ -83,7 +85,7 @@ function People({ go, onRedo }: { go: (r: string) => void; onRedo: () => void })
   return (
     <div className="font-display">
       <Hero title={<>Founders who’d <em>get you.</em></>}
-        sub={people ? `${people.length} founders, ranked by what you really share. Open one and ieys reads their product, then drafts a pitch.` : 'Ranked by what you really share.'} />
+        sub={people ? `${headcount(people)}, ranked by what you really share. Open one and ieys reads their product, then drafts a pitch.` : 'Ranked by what you really share.'} />
 
       {!people && !missing && <p className="text-center text-muted">Ranking founders…</p>}
       {missing && <p className="text-center text-muted">No profile yet. <a href="#home" className="text-ink underline underline-offset-4">Start with your CV</a> and your founders show up here.</p>}

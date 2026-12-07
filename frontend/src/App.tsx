@@ -65,7 +65,7 @@ export default function App() {
     return (
       <div className={cx(page === 'chat' ? 'md:h-[100dvh] md:overflow-hidden' : page === 'write' ? 'min-h-screen lg:h-[100dvh] lg:overflow-hidden' : 'min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
         {!landing && (
-          <div className="sticky top-0 z-30 flex justify-center px-3 pt-3">
+          <div className="sticky top-0 z-30 flex flex-col items-center gap-2 px-3 pt-3">
             <PillNav>
               <NavLink href="#founders" current={page === 'founders'} always>Founders</NavLink>
               <NavLink href="#campaigns" current={page === 'campaigns'}>Campaigns</NavLink>
@@ -74,6 +74,13 @@ export default function App() {
               {!pub && <NavLink href="#people">Workbench</NavLink>}
               <button onClick={() => setShowSettings(true)} className="ml-1 rounded-full border border-line px-3.5 py-1.5 text-[13.5px] text-muted transition hover:border-olive hover:text-ink">Settings</button>
             </PillNav>
+            {/* phones: the pill only fits the logo, Founders and Settings, so the other pages get their own row */}
+            <nav aria-label="Pages" className="flex gap-0.5 rounded-full border border-line bg-surface/85 p-1 font-display shadow-[0_6px_24px_-14px_rgba(0,0,0,.35)] backdrop-blur sm:hidden">
+              {([['campaigns', 'Campaigns'], ['chat', 'Chat'], ['tracker', 'Tracker']] as const).map(([k, l]) => (
+                <a key={k} href={`#${k}`} aria-current={page === k ? 'page' : undefined}
+                  className={cx('rounded-full px-3.5 py-1 text-[13px] transition', page === k ? 'bg-lime-soft text-olive-deep' : 'text-muted')}>{l}</a>
+              ))}
+            </nav>
           </div>
         )}
         {health?.public && !landing && page !== 'chat' && page !== 'write' && (

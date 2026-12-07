@@ -52,6 +52,7 @@ The chat bot came last. A cold-email assistant you can text fits how people actu
   - Removed: job seekers posting in the wrong thread, roles marked filled, and 3 large IT firms.
   - 19 published an address for applicants. After a hand review (dropping a large fund, a 1992 IT firm, two non-engineering roles, one non-India contract and one post with no product description) 13 joined the main database, each with one **hiring contact**: the person who posted (when the address is personal, e.g. `arnav@`) or the hiring inbox. These are the only contacts that asked to be emailed, so their reachability ranks highest ("asked to be emailed"). The topic and hard question for each are mine, written after reading the post.
   - Yield is about 1%, because the threads are mostly US companies. The list stays small, but each lead is current.
+- **In all:** 76 startups (63 researched plus 13 hiring now). The app ranks 117 people: the 104 confirmed founders and the 13 hiring contacts. The landing page, the Founders page and this note use these same numbers.
 
 ## Email-finding method
 

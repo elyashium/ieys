@@ -76,3 +76,15 @@ def test_a_sourced_draft_with_no_overlapping_project_is_labelled_thin():
     strong = drafting.link_strength([{"side": "me", "kind": "project", "text": "an otel tracing demo", "themes": ["observability"]}], startup)
     assert thin["level"] == "thin" and "none of your projects" in thin["why"]
     assert strong["level"] == "strong"
+
+
+def test_github_repos_merge_into_the_cv_project_not_beside_it():
+    from app import profile, social
+    cv = [profile._fact("project", {"name": "SCG", "details": "graph tool"}, 1, "projects", "SCG"),
+          profile._fact("project", {"name": "voice agent", "url": "https://github.com/someone/va"}, 1, "projects", "voice agent")]
+    gh = [profile._fact("project", {"name": "scg-engine", "repo": "https://github.com/someone/scg-engine"}, None, "github", "x", origin="github"),
+          profile._fact("project", {"name": "va-bot", "repo": "https://github.com/someone/va.git"}, None, "github", "y", origin="github"),
+          profile._fact("project", {"name": "voice cloner"}, None, "github", "z", origin="github")]
+    out, _ = social.merge(cv, gh)
+    names = [f["value"]["name"] for f in out if f["kind"] == "project"]
+    assert names == ["SCG", "voice agent", "voice cloner"]      # same name start or same repo link: one project

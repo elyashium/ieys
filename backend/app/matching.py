@@ -328,7 +328,7 @@ def rank(con: sqlite3.Connection, pv_id: int, kernel: dict) -> list[dict]:
     for p in people:
         s = startups[p["sid"]]
         r = score_person(con, p, s, me, kernel, w, cp)
-        r.update({"name": p["name"], "role": p["role"], "company": s["name"], "startup_id": s["id"], "city": s["city"],
+        r.update({"name": p["name"], "role": p["role"], "is_founder": bool(p["is_founder"]), "company": s["name"], "startup_id": s["id"], "city": s["city"],
                   "one_liner": s["one_liner"], "themes": db.unj(s["themes_json"]), "team_size": s["team_size"]})
         out.append(r)
     out.sort(key=lambda r: (r["outside_cities"], -r["score"], r["company"], r["name"]))

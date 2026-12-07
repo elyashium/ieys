@@ -153,6 +153,30 @@ def site(url: str, fetcher: PoliteFetcher | None = None, max_pages: int = 3) -> 
 
 
 # --- merge ---------------------------------------------------------------------------------------------------
+def _links(f: dict) -> set[str]:
+    v = f["value"]
+    return {re.sub(r"^https?://(www\.)?|\.git$|/+$", "", str(u).lower()) for u in (v.get("url"), v.get("repo")) if u}
+
+
+def _same_link(f: dict, cands) -> dict | None:
+    """The CV already links this repo: same project, whatever the names say."""
+    mine = _links(f)
+    return next((c for c in cands if mine & _links(c)), None) if mine else None
+
+
+def _same_first_word(f: dict, cands) -> dict | None:
+    """Short names like "SCG" never pass the 4-letter substring rule: match "SCG" to "scg-engine" or "SCG: graph tool"
+    by their first word instead."""
+    words = lambda n: re.findall(r"[a-z0-9]+", (n or "").lower()) or [""]
+    a = words(f["value"]["name"])
+    for c in cands:
+        b = words(c["value"]["name"])
+        # one name must be just that word, so "voice agent" and "voice cloner" stay two projects
+        if len(a[0]) >= 3 and a[0] == b[0] and (len(a) == 1 or len(b) == 1):
+            return c
+    return None
+
+
 def merge(cv_facts: list[dict], new: list[dict]) -> tuple[list[dict], list[str]]:
     """Attach a GitHub/site project to the CV project with the same name instead of duplicating it."""
     out = list(cv_facts)
@@ -162,7 +186,9 @@ def merge(cv_facts: list[dict], new: list[dict]) -> tuple[list[dict], list[str]]
     for f in new:
         if f["kind"] == "project":
             key = _norm(f["value"]["name"])
-            match = by_name.get(key) or next((v for k, v in by_name.items() if key and (key in k or k in key) and min(len(k), len(key)) >= 4), None)
+            match = (by_name.get(key) or _same_link(f, by_name.values())
+                     or next((v for k, v in by_name.items() if key and (key in k or k in key) and min(len(k), len(key)) >= 4), None)
+                     or _same_first_word(f, by_name.values()))
             if match:
                 mv = match["value"]
                 for k in ("repo", "url", "stars"):

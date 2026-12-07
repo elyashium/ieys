@@ -15,7 +15,9 @@ The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and th
 
 ## Run it (about 5 minutes)
 
-Needs Python 3.11+ and Node 20+.
+Needs **Python 3.11 or newer** and Node 20+. Check with `python --version` first. On 3.10 or older, pip stops with "No matching distribution found for fastapi==0.165.2": that FastAPI release needs 3.11. Ubuntu 22.04 and older macOS ship an older Python, so install 3.11+ and make the venv with it (for example `python3.12 -m venv .venv`).
+
+The pins were checked to resolve from PyPI, using prebuilt wheels, on Linux, macOS (Intel and Apple silicon) and Windows, for Python 3.11, 3.12, 3.13 and 3.14.
 
 ```bash
 python -m venv .venv
@@ -107,7 +109,7 @@ Each channel stays off until its secret is set, and every request's signature is
 .venv/Scripts/python -m pytest backend/tests -q
 ```
 
-The 46 tests cover:
+The 73 tests cover:
 - the CV parser, including that team projects are not claimed as solo work
 - the ranker's evidence and unknowns
 - every draft check
@@ -115,6 +117,8 @@ The 46 tests cover:
 - the full web flow
 - the full chat flow
 - the webhooks refusing unsigned requests and unknown numbers
+- CVs in four real layouts (PDF), the ranker's location and pay rules, marketing openings and thin links in drafts
+- the online workspace coming back from the browser's copy when a server instance loses it
 
 ## Rebuild the data (optional)
 

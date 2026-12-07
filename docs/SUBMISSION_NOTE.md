@@ -2,7 +2,7 @@
 
 ## Your database and founder-email approach (short note)
 
-**Startups:** 63 Indian startups with 121 people, 104 of them confirmed founders at 53 startups.
+**Startups:** 76 Indian startups. 63 were researched by hand, with 121 people, 104 of them confirmed founders at 53 startups. 13 more are hiring now, each with one hiring contact. The app ranks 117 people: 104 founders and 13 hiring contacts.
 - **YC startups (45):** found through the public yc-oss dataset, because YC's robots.txt disallows its search pages but allows company pages. Filtered to India, active, 50 people or fewer, batch 2021 or later; I kept the 30 I would want to join (agents, voice, evals, vision, robotics, devtools). A second pass (100 people or fewer, batch 2019 or later) added 12, and 3 more have India teams but are listed under San Francisco.
 - **Manual leads (18):** from my own reading. A founder counts as confirmed only if their own site names them.
 - **How it was fetched:** respecting robots.txt, 2 s between requests to a host, cached, and never touching LinkedIn, Wellfound, Crunchbase or Tracxn.

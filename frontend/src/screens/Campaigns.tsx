@@ -53,7 +53,7 @@ function SendingNote({ s }: { s: Sending }) {
     <p className={cx('mx-auto mb-6 max-w-[680px] rounded-2xl px-4 py-3 text-center text-[13px] leading-relaxed', s.live ? 'bg-good-soft text-good' : 'bg-sunken text-muted')}>
       {s.live
         ? <>Sending to founders is <b>on</b>. Approved emails go out by SMTP to verified or published addresses only, up to {s.daily_limit} a day{s.sent_last_24h !== undefined && <> ({s.sent_last_24h} in the last 24 h)</>}.</>
-        : <>Sending to founders is off ({s.why_not}). Due emails are saved as .eml files: send each from your inbox, then mark it sent so the follow-up clock starts.</>}
+        : <>Sending to founders is off{s.why_not && !/is off/i.test(s.why_not) ? ` (${s.why_not})` : ''}. Until you turn it on in Settings, due emails are saved as .eml files: send each from your inbox, then mark it sent so the follow-up clock starts.</>}
     </p>
   )
 }
@@ -63,7 +63,14 @@ function List({ go }: { go: (r: string) => void }) {
   const [data, setData] = useState<{ campaigns: Omit<Campaign, 'members' | 'sending'>[]; sending: Sending } | null>(null)
   const [building, setBuilding] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => { api('/campaigns').then(setData).catch((e) => setError(e.message)) }, [])
+  useEffect(() => {
+    // fetch again whenever you come back to this list (another tab, the tracker, a campaign you just built)
+    const load = () => api('/campaigns').then((d) => { setData(d); setError('') }).catch((e) => setError(e.message))
+    load()
+    const again = () => { if (document.visibilityState === 'visible') load() }
+    window.addEventListener('focus', load); window.addEventListener('hashchange', load); document.addEventListener('visibilitychange', again)
+    return () => { window.removeEventListener('focus', load); window.removeEventListener('hashchange', load); document.removeEventListener('visibilitychange', again) }
+  }, [])
   return (
     <>
       <Hero title={<>Write to many, <em>one by one.</em></>}
@@ -95,7 +102,9 @@ function List({ go }: { go: (r: string) => void }) {
 }
 
 function Numbers({ s }: { s: Stats }) {
-  const items: [string, number][] = [['to review', s.to_review], ['approved', s.approved], ['sent', s.sent + s.exported], ['replied', s.replied]]
+  // an exported .eml is not a sent email: only what you sent (or marked sent) counts as sent
+  const items: [string, number][] = [['to review', s.to_review], ['approved', s.approved],
+    ...(s.exported ? [['.eml ready', s.exported] as [string, number]] : []), ['sent by you', s.sent], ['replied', s.replied]]
   return (
     <span className="flex gap-5 text-[12.5px] text-muted">
       {items.map(([l, n]) => <span key={l} className="text-center"><span className="block text-[18px] font-medium tabular-nums text-ink">{n}</span>{l}</span>)}

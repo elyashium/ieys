@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api } from '../api'
 import { Eyes, Wordmark } from '../brand'
 import { cx } from '../ui'
@@ -45,6 +45,8 @@ export type { Parsed }
 
 export default function Onboard({ initial, onExit, onDone }: { initial?: Parsed | null; onExit: () => void; onDone: () => void }) {
   const [step, setStep] = useState(initial ? 1 : 0)
+  // each step starts at the top: after a long project list the next step opened half-scrolled, logo cut off
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [step])
   const [work, setWork] = useState<string[]>(['any'])
   const [places, setPlaces] = useState<string[]>(['blr'])
   const [parsed, setParsed] = useState<Parsed | null>(initial ?? null)
@@ -314,11 +316,18 @@ function Review({ facts, off, notes, onToggle, onRole }: { facts: Fact[]; off: S
 }
 
 function Working({ text }: { text: string }) {
+  // a clock and what happens in this step, so a 30 s wait does not look like a hang. No invented percentages.
+  const [secs, setSecs] = useState(0)
+  useEffect(() => { setSecs(0); const t = setInterval(() => setSecs((n) => n + 1), 1000); return () => clearInterval(t) }, [text])
+  const what = /github|site/i.test(text)
+    ? 'Reading your public repos and up to three pages of your site, then matching them to your CV projects.'
+    : 'Finding your projects, roles and skills, then keeping only lines that appear in your CV word for word.'
   return (
     <div className="flex flex-col items-center py-10 text-center text-ink" aria-live="polite">
       <Eyes size={96} />
-      <p className="mt-4 text-[16px]">{text}…</p>
-      <p className="mt-1 text-[13px] text-muted">This takes a few seconds.</p>
+      <p className="mt-4 text-[16px]">{text}… <span className="tabular-nums text-muted">{secs}s</span></p>
+      <p className="mt-1 max-w-[420px] text-[13px] text-muted">{what} Usually 10 to 30 seconds.</p>
+      {secs >= 40 && <p className="mt-2 text-[13px] text-warn">Slower than usual. The model may be busy; it will still finish or tell you what failed.</p>}
     </div>
   )
 }

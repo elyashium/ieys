@@ -19,15 +19,43 @@ export type Mail = { email: string; provider: string }
 export const readMe = (): Mail | null => { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null') } catch { return null } }
 export const PROVIDER_NAME: Record<string, string> = { google: 'Gmail', outlook: 'Outlook', office: 'Outlook', yahoo: 'Yahoo Mail' }
 
-/** A compose window in the user's own webmail, already filled in. Nothing is sent until they press Send there. */
+const mobileOs = (): 'android' | 'ios' | null => {
+  const ua = navigator.userAgent
+  if (/Android/i.test(ua)) return 'android'
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios'
+  return null
+}
+
+/** A compose window in the user's own mail, already filled in. Nothing is sent until they press Send there.
+    On a phone the webmail compose links open the mobile site, which drops the draft, so they go to the app instead. */
 export function composeUrl(m: Mail, to: string, subject: string, body: string) {
   const q = `to=${enc(to)}&subject=${enc(subject)}&body=${enc(body)}`
+  const mailto = `mailto:${to}?subject=${enc(subject)}&body=${enc(body)}`
+  const os = mobileOs()
+  if (os && m.provider === 'google') {
+    const web = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to)}&su=${enc(subject)}&body=${enc(body)}`
+    // Android: hand the mailto to the Gmail app; without Gmail installed, Chrome falls back to the web compose page
+    if (os === 'android') return `intent:${to}?subject=${enc(subject)}&body=${enc(body)}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${enc(web)};end`
+    return `googlegmail:///co?${q}`                       // iOS: the Gmail app's own compose link
+  }
+  if (os) return mailto                                    // other providers: the phone's mail app
   switch (m.provider) {
     case 'google': return `https://mail.google.com/mail/?view=cm&fs=1&authuser=${enc(m.email)}&to=${enc(to)}&su=${enc(subject)}&body=${enc(body)}`
     case 'outlook': return `https://outlook.live.com/mail/0/deeplink/compose?${q}`
     case 'office': return `https://outlook.office.com/mail/deeplink/compose?${q}`
     case 'yahoo': return `https://compose.mail.yahoo.com/?${q}`
-    default: return `mailto:${to}?subject=${enc(subject)}&body=${enc(body)}`
+    default: return mailto
+  }
+}
+
+/** Web compose pages open in a new tab; app links (mailto, intent, googlegmail) must load in this one. */
+export function openCompose(url: string) {
+  if (/^https?:/.test(url)) { window.open(url, '_blank', 'noopener'); return }
+  window.location.href = url
+  if (url.startsWith('googlegmail:')) {
+    // iOS without the Gmail app: nothing happens, so fall back to the default mail app after a moment
+    const t = setTimeout(() => { if (document.visibilityState === 'visible') window.location.href = url.replace(/^googlegmail:\/\/\/co\?to=([^&]*)&/, 'mailto:$1?') }, 1500)
+    document.addEventListener('visibilitychange', () => clearTimeout(t), { once: true })
   }
 }
 
@@ -63,6 +91,8 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
   const [more, setMore] = useState(false)
   const [tab, setTab] = useState<string>('angle')
   const [phase, setPhase] = useState('loading')
+  const [secs, setSecs] = useState(0)          // a visible clock per phase, so a long wait does not look like a hang
+  useEffect(() => { setSecs(0); if (phase === 'ready') return; const t = setInterval(() => setSecs((n) => n + 1), 1000); return () => clearInterval(t) }, [phase])
   const [msg, setMsg] = useState<{ ok: boolean; text: string; href?: string } | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
@@ -151,15 +181,13 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
   async function openInbox(m: Mail | null = me) {
     if (!m) { setAsking(true); return }
     if (dirty) save().catch(() => {})
-    const url = composeUrl(m, to, subject, body)
-    if (url.startsWith('mailto:')) window.location.href = url
-    else window.open(url, '_blank', 'noopener')
+    openCompose(composeUrl(m, to, subject, body))
     setSentStep('opened')
   }
   async function saveMe() {
     const email = meInput.trim()
     if (!email) return
-    const tab = window.open('', '_blank')          // opened inside the click so popup blockers allow it
+    const tab = mobileOs() ? null : window.open('', '_blank')   // opened inside the click so popup blockers allow it
     try {
       const r = await api<{ provider: string }>(`/mailhost?email=${enc(email)}`)
       const m = { email, provider: r.provider }
@@ -167,8 +195,8 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
       setMe(m); setAsking(false)
       if (dirty) save().catch(() => {})
       const url = composeUrl(m, to, subject, body)
-      if (tab && !url.startsWith('mailto:')) tab.location.href = url
-      else { tab?.close(); window.location.href = url }
+      if (tab && /^https?:/.test(url)) tab.location.href = url
+      else { tab?.close(); openCompose(url) }
       setSentStep('opened')
     } catch (e: any) { tab?.close(); setMsg({ ok: false, text: e.message }) }
   }
@@ -217,6 +245,9 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
             <Eyes size={110} className="mx-auto text-ink" />
             <p className="mt-5 text-[24px] font-medium tracking-[-0.015em]">{phase === 'researching' ? `Reading ${s?.name ?? 'their'} pages…` : phase === 'writing' ? 'Writing your pitch…' : 'Loading…'}</p>
             <p className="mt-1.5 text-[14px] text-muted">{phase === 'researching' ? 'Their site, product pages, YC listing and GitHub, politely.' : 'Checking every sentence against the research.'}</p>
+            {phase !== 'loading' && <p className="mt-3 text-[13px] text-faint">
+              <span className="tabular-nums">{secs}s</span> · step {phase === 'researching' ? 1 : 2} of 2 · {phase === 'researching' ? 'usually 10 to 25 seconds' : 'usually under 15 seconds'}
+            </p>}
           </div>
         </div>
       )}
@@ -303,7 +334,7 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
                     className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-faint" aria-label={`${first}'s email address`} />
                   {c?.label && c.label !== 'none' && (
                     <span className={cx('shrink-0 rounded-full px-2 py-0.5 text-[11.5px]', STATUS_TONE[c.status] ?? 'bg-sunken text-muted')}>
-                      {({ verified: 'verified', published_named: 'published', catch_all: 'likely', pattern_supported: 'likely', pattern_guess: 'a guess', unknown: 'unchecked', invalid: 'rejected' } as Record<string, string>)[c.label] ?? c.label}
+                      {({ verified: 'verified', published_named: 'published', catch_all: 'catch-all, unproven', pattern_supported: 'company pattern, unchecked', pattern_guess: 'a guess', unknown: 'unchecked', invalid: 'rejected' } as Record<string, string>)[c.label] ?? c.label}
                     </span>
                   )}
                 </div>

@@ -1,5 +1,5 @@
 # Installed by Vercel for api/index.py. Same pins as backend/requirements.txt, minus the dev server and tests.
-# For local use, install backend/requirements.txt instead.
+# For local use, install backend/requirements.txt instead. Python 3.11+.
 fastapi==0.165.2
 pypdf==7.2.0
 python-multipart==0.0.34

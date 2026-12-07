@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, CONTACT_LABEL, THEMES, type Ranked } from '../api'
+import { api, CONTACT_LABEL, headcount, THEMES, type Ranked } from '../api'
 import { PageHeader } from '../App'
 import { Badge, Button, Card, ContactBadge, cx, Empty, ExtLink, ReasonChip, ScoreBreakdown, ScorePill, Spinner, useAsync } from '../ui'
 
@@ -45,7 +45,7 @@ export default function People({ go, open }: { go: (r: string) => void; open?: n
           <input type="range" min={0} max={80} step={5} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} />
           <span className="w-6 tabular-nums">{minScore}</span>
         </label>
-        <span className="ml-auto text-[12.5px] text-muted">{loading ? <Spinner /> : `${people.length} founders at ${companies} startups`}</span>
+        <span className="ml-auto text-[12.5px] text-muted">{loading ? <Spinner /> : `${headcount(people)} at ${companies} startups`}</span>
       </div>
 
       {!loading && !people.length && <Empty title="Nobody matches these filters">Clear a filter or lower the minimum score.</Empty>}

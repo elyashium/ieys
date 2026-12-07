@@ -85,7 +85,7 @@ function isBehind(detail: unknown): boolean {
 export type Evidence = { side: 'me' | 'them'; fact_id: number; text: string; url?: string; excerpt?: string; source?: string }
 export type Component = { key: string; points: number; max: number; reason: string; evidence: Evidence[] }
 export type Ranked = {
-  person_id: number; rank: number; score: number; name: string; role: string; company: string; startup_id: number
+  person_id: number; rank: number; score: number; name: string; role: string; is_founder?: boolean; company: string; startup_id: number
   city: string | null; one_liner: string; themes: string[]; team_size: number | null; components: Component[]
   reasons: Component[]; unknowns: string[]; plan: { depth: string; why: string }; draft_id?: number
   contact: { label: string; status: string | null; method: string | null; address?: string; reason?: string; provider?: string }
@@ -102,10 +102,17 @@ export const THEMES = ['agents', 'voice', 'evals', 'rag', 'knowledge-graph', 'vi
   'infra', 'observability', 'automation', 'video', 'enterprise', 'research']
 
 export const CONTACT_LABEL: Record<string, string> = {
-  verified: 'Verified', published_named: 'Published', published_for_applicants: 'Asked to be emailed', catch_all: 'Catch-all', pattern_supported: 'Pattern',
+  verified: 'Verified', published_named: 'Published', published_for_applicants: 'Asked to be emailed', catch_all: 'Catch-all, unproven', pattern_supported: 'Company pattern',
   pattern_guess: 'Guess', unknown: 'Unchecked', invalid: 'Rejected', none: 'No route',
 }
 export const STATUS_LABEL: Record<string, string> = {
   drafted: 'Drafted', previewed: 'Preview (.eml)', test_sent: 'Self-test sent', marked_sent: 'Sent by me', sent: 'Sent by ieys',
   follow_up_due: 'Follow-up due', replied: 'Replied', bounced: 'Bounced', closed: 'Closed',
+}
+
+/** "104 founders and 13 hiring contacts": the same words the landing page and the docs use. */
+export function headcount(people: { is_founder?: boolean }[]): string {
+  const f = people.filter((p) => p.is_founder !== false).length
+  const h = people.length - f
+  return `${f} founder${f === 1 ? '' : 's'}${h ? ` and ${h} hiring contact${h === 1 ? '' : 's'}` : ''}`
 }
