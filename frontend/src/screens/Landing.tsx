@@ -68,8 +68,8 @@ function useScrollFx(root: React.RefObject<HTMLDivElement | null>) {
   }, [])
 }
 
-export default function Landing({ start, online, hasProfile, onSettings }: { start: ReactNode; online: boolean; hasProfile: boolean; onSettings: () => void }) {
-  const toStart = () => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+export default function Landing({ start, online, hasProfile, onSettings, onStart }: { start: ReactNode; online: boolean; hasProfile: boolean; onSettings: () => void; onStart: () => void }) {
+  const toStart = onStart
   const root = useRef<HTMLDivElement>(null)
   useScrollFx(root)
   return (
