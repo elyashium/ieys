@@ -1,13 +1,13 @@
 # ieys 👀
 
-ieys is a cold-email tool for one person looking for work at Indian startups.
+ieys is a cold-email tool for one person looking for work at startups.
 1. You give it your CV and confirm what it read.
 2. It ranks founders from a small, hand-sourced database by what you really have in common, and shows the evidence on both sides.
 3. It drafts a short email that only states sourced facts.
 
 Before drafting, a local model reads each startup's own pages and writes a short cited brief. The email then pitches one small, concrete thing you could ship for them, backed by your own project. Use it as a web app or as a chat bot that runs over WhatsApp or SMS. It can never send to anyone except your own test address.
 
-Built for the Proofr assignment. The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and the choices behind it, with real numbers, are in [DECISIONS.md](DECISIONS.md).
+The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and the choices behind it, with real numbers, are in [DECISIONS.md](DECISIONS.md).
 
 ![People screen](docs/screenshots/people.png)
 
