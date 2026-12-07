@@ -144,6 +144,7 @@ The email follows one shape: something true about them, one small thing I could 
 - **httpx:** the polite fetcher, and the chat channels.
 - **LangGraph:** only for the write, check and rewrite loop, which really is a small graph.
 - **Ollama with qwen2.5:3b-instruct (optional):** a local, open model that returns JSON in a fixed shape, at about 44 tokens per second on a 4 GB GTX 1650. No key, no cost, and nothing leaves the laptop. It writes the research briefs and the pitch emails, and pulls projects from a portfolio site; each project must quote the page. Use the 7B model with 8 GB of VRAM. When no model is running, a deterministic template writes the draft and passes the same checks. The tests use the template.
+- **Groq with openai/gpt-oss-120b (online version):** the same JSON-schema calls through Groq's OpenAI-compatible API, using plain HTTP and no SDK. The key lives in the host's settings. Online there is a private workspace per browser, no SMTP, and a cap on model calls.
 - **Public GitHub API and the HN Search API:** your own repos for profile facts, each startup's public repos, and the hiring threads.
 - **React, TypeScript, Tailwind, Vite:** the UI.
 - **Twilio or Meta (optional):** chat over WhatsApp or SMS, using plain HTTP with no SDK.

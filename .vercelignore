@@ -1,0 +1,16 @@
+# Never upload private or bulky local files when deploying with the Vercel CLI.
+.env
+.env.local
+.data/
+.venv/
+.claude/
+.git/
+**/__pycache__/
+**/node_modules/
+frontend/dist/
+data/cache/
+data/raw/
+docs/screenshots/
+outbox/
+*.eml
+.pytest_cache/

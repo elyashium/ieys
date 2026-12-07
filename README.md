@@ -33,6 +33,22 @@ Open http://127.0.0.1:8000. Or run `./run.sh` or `./run.ps1`, which do the same 
 - **Frontend dev server:** `cd frontend && npm run dev` serves on :5173 and proxies `/api`.
 - **Docker:** `docker compose up --build`. The Dockerfile is written but was not run on the build machine.
 
+## Run it online (Vercel + Groq)
+
+The repo deploys to Vercel as it is. `vercel.json` builds the frontend, and `api/index.py` serves the API.
+
+1. Get a Groq API key at https://console.groq.com/keys.
+2. In Vercel, import this repo. Under Settings → Environment Variables, add `GROQ_API_KEY`. You can also add `GITHUB_TOKEN` (a token with no scopes), so visitors don't share GitHub's limit of 60 calls an hour.
+3. Deploy. Research and drafts are written by `openai/gpt-oss-120b` on Groq. Without a key, the template writes them.
+
+`api/index.py` turns on online mode (`PUBLIC_MODE`):
+- **Private workspaces.** Each browser gets its own workspace, keyed by a random HttpOnly cookie. Nobody sees anyone else's CV or drafts. A workspace is deleted after 2 days with no activity.
+- **Profile restore.** Vercel keeps files only in `/tmp`, and the server instance can change between two clicks. Your confirmed profile is also stored in your browser and restored automatically. If a draft is lost, it is written again.
+- **No sending.** Online, ieys never sends email and never uses the operator's mail settings. You download the .eml or copy the draft, then send it yourself.
+- **Model limits.** Each browser gets 60 model calls an hour, and the whole site gets 2,000 a day, so no single visitor can use up the key.
+- **Safe fetching.** ieys won't fetch portfolio URLs that point at localhost or private addresses.
+- **Where your data goes.** With Groq, your confirmed facts and the startup pages are sent to Groq. Locally with Ollama, nothing leaves your machine.
+
 ## Screens
 
 | Screen | What it does |
