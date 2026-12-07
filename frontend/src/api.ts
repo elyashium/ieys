@@ -4,6 +4,15 @@ const PROFILE_KEY = 'ieys.profile.v1'
 function storedProfile(): unknown | null {
   try { const s = localStorage.getItem(PROFILE_KEY); return s ? JSON.parse(s) : null } catch { return null }
 }
+/** A short fingerprint of the confirmed profile, so things cached for one CV are not reused for another. */
+export function profileSig(): string {
+  let s = ''
+  try { s = localStorage.getItem(PROFILE_KEY) ?? '' } catch { /* private window */ }
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
+  return `${s.length}.${h >>> 0}`
+}
+
 export async function restoreProfile(): Promise<boolean> {
   const p = storedProfile()
   if (!p) return false

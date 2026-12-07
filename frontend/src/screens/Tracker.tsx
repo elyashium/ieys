@@ -42,7 +42,7 @@ export default function Tracker({ go }: { go: (r: string) => void }) {
             <tbody>
               {rows.map((r: any) => (
                 <tr key={r.id} className="border-b border-line last:border-0 align-top">
-                  <td className="px-4 py-2.5"><button className="text-left font-medium hover:underline" onClick={() => go(`people/${r.id}`)}>{r.name}</button><div className="text-[12px] text-muted">{r.company}</div></td>
+                  <td className="px-4 py-2.5"><button className="text-left font-medium hover:underline" onClick={() => go(`write/${r.id}`)}>{r.name}</button><div className="text-[12px] text-muted">{r.company}</div></td>
                   <td className="px-2 py-2.5"><Badge tone={TONE[r.status]}>{STATUS_LABEL[r.status] ?? r.status}</Badge>{r.test_sends > 0 && <div className="mt-1 text-[11.5px] text-faint">{r.test_sends} self-test{r.test_sends > 1 && 's'}</div>}</td>
                   <td className="px-2 py-2.5 text-muted">{r.last_event_at?.replace('T', ' ').slice(0, 16) ?? '–'}</td>
                   <td className="px-2 py-2.5">{r.follow_up_due ? <span className={r.status === 'follow_up_due' ? 'font-semibold text-warn' : 'text-muted'}>{r.follow_up_due.slice(0, 10)}</span> : <span className="text-faint">–</span>}</td>
@@ -74,7 +74,7 @@ export default function Tracker({ go }: { go: (r: string) => void }) {
                 <div className="mb-2 flex items-center justify-between px-1 text-[12px] font-semibold"><span>{STATUS_LABEL[c]}</span><span className="text-faint">{items.length}</span></div>
                 <div className="space-y-2">
                   {items.map((r: any) => (
-                    <button key={r.id} onClick={() => go(`people/${r.id}`)} className="block w-full rounded-md border border-line bg-surface p-2 text-left hover:border-accent">
+                    <button key={r.id} onClick={() => go(`write/${r.id}`)} className="block w-full rounded-md border border-line bg-surface p-2 text-left hover:border-accent">
                       <div className="font-medium">{r.name}</div><div className="text-[12px] text-muted">{r.company}</div>
                       {r.follow_up_due && <div className="mt-1 text-[11.5px] text-warn">follow up {r.follow_up_due.slice(0, 10)}</div>}
                     </button>

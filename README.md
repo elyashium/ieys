@@ -43,7 +43,8 @@ The repo deploys to Vercel as it is. `vercel.json` builds the frontend, and `api
 
 `api/index.py` turns on online mode (`PUBLIC_MODE`):
 - **Private workspaces.** Each browser gets its own workspace, keyed by a random HttpOnly cookie. Nobody sees anyone else's CV or drafts. A workspace is deleted after 2 days with no activity.
-- **Profile restore.** Vercel keeps files only in `/tmp`, and the server instance can change between two clicks. Your confirmed profile is also stored in your browser and restored automatically. If a draft is lost, it is written again.
+- **Profile and draft restore.** Vercel keeps files only in `/tmp`, and the server instance can change between two clicks. Your confirmed profile, each founder's brief and each draft are also stored in your browser and put back automatically, so going back to a founder never researches or rewrites the draft. Only "Research again" does.
+- **Only your own pages.** Visitors see their founders, the founder page, the tracker and chat. The workbench (startup database, email study, run logs, voice tools) is for the operator; online the server returns 404 for it.
 - **No sending.** Online, ieys never sends email and never uses the operator's mail settings. You download the .eml or copy the draft, then send it yourself.
 - **Model limits.** Each browser gets 60 model calls an hour, and the whole site gets 2,000 a day, so no single visitor can use up the key.
 - **Safe fetching.** ieys won't fetch portfolio URLs that point at localhost or private addresses.
@@ -94,7 +95,7 @@ Each channel stays off until its secret is set, and every request's signature is
 .venv/Scripts/python -m pytest backend/tests -q
 ```
 
-The 36 tests cover:
+The 44 tests cover:
 - the CV parser, including that team projects are not claimed as solo work
 - the ranker's evidence and unknowns
 - every draft check

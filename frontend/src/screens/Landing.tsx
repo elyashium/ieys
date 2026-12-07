@@ -78,7 +78,7 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
 
         <PillNav className="rise relative z-10 mt-5">
           <NavLink href="#chat">Chat</NavLink>
-          <NavLink href="#data">Data</NavLink>
+          <NavLink href="#tracker">Tracker</NavLink>
           {hasProfile
             ? <a href="#founders" className={OLIVE_SM}>Your founders</a>
             : <button onClick={toStart} className={OLIVE_SM}>Start with your CV</button>}
@@ -309,8 +309,9 @@ function Promises({ online, small = false }: { online: boolean; small?: boolean 
 
 /** A dark card: big eyes that follow the cursor on the left, the ways in on the right, a lime glow underneath. */
 /** `ground`: sits right under the valley, so the gutter takes the meadow's colour and the two read as one. */
-export function Footer({ onSettings, ground = false }: { onSettings: () => void; ground?: boolean }) {
-  const links: [string, string][] = [['#home', 'Home'], ['#founders', 'Your founders'], ['#chat', 'Chat'], ['#people', 'Workbench'], ['#data', 'Data and email study']]
+export function Footer({ onSettings, ground = false, workbench = false }: { onSettings: () => void; ground?: boolean; workbench?: boolean }) {
+  const links: [string, string][] = [['#home', 'Home'], ['#founders', 'Your founders'], ['#chat', 'Chat'], ['#tracker', 'Tracker'],
+    ...(workbench ? [['#people', 'Workbench'], ['#data', 'Data and email study']] as [string, string][] : [])]
   return (
     <footer className={`p-3 font-display sm:p-4 ${ground ? 'bg-[var(--meadow-dark)]' : ''}`}>
       <div className="relative overflow-hidden rounded-[32px] bg-foot px-6 py-10 text-foot-ink sm:px-10 md:py-14">

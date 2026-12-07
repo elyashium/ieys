@@ -111,6 +111,28 @@ def generate(con: sqlite3.Connection, person_id: int, pitch: bool = True, live: 
     return draft_detail(con, draft_id) | {"generated_revision": rev, "plan": ranked["plan"]}
 
 
+def restore(con: sqlite3.Connection, person_id: int, subject: str, body: str, claims: list, brief: dict | None) -> dict:
+    """Put back a draft the browser already has, without researching or writing again.
+    Online, the server instance can change between clicks and its /tmp workspace starts empty."""
+    pv = active_profile(con)
+    if not pv:
+        raise ValueError("confirm your background first")
+    person = db.one(con, "SELECT * FROM people WHERE id=?", person_id)
+    if not person:
+        raise ValueError("no such founder")
+    if brief and isinstance(brief.get("brief"), dict):
+        con.execute("""INSERT OR IGNORE INTO research(startup_id, profile_version_id, brief_json) VALUES(?,?,?)""",
+                    (person["startup_id"], pv["id"], db.j({k: v for k, v in brief.items() if k != "cached"})))
+    d = db.one(con, "SELECT * FROM drafts WHERE person_id=?", person_id)
+    if d:
+        return draft_detail(con, d["id"])
+    draft_id = con.execute("INSERT INTO drafts(person_id) VALUES(?)", (person_id,)).lastrowid
+    _add_revision(con, draft_id, "restored", subject, body, pv["id"], claims, {}, None)
+    report = check(con, draft_id, subject, body)
+    con.execute("UPDATE draft_revisions SET report_json=? WHERE draft_id=?", (db.j(report), draft_id))
+    return draft_detail(con, draft_id)
+
+
 def _add_revision(con, draft_id, origin, subject, body, pv_id, claims, report, run_id) -> int:
     n = con.execute("SELECT COALESCE(MAX(rev),0) FROM draft_revisions WHERE draft_id=?", (draft_id,)).fetchone()[0] + 1
     rid = con.execute("""INSERT INTO draft_revisions(draft_id,rev,origin,subject,body,profile_version_id,claims_json,

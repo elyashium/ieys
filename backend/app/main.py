@@ -5,6 +5,7 @@ The built frontend (frontend/dist) is served from / when it exists, so productio
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import secrets
@@ -17,7 +18,7 @@ from pathlib import Path
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import channels, chat, config, db, delivery, ledger, llm, matching, outreach, profile, research, services, social
 
@@ -41,6 +42,14 @@ def _prune_workspaces(root: Path) -> None:
                 shutil.rmtree(d, ignore_errors=True)
         except OSError:
             pass
+
+
+
+def operator_only():
+    """The database, run logs and voice tools are the operator's workbench. Online, visitors get only their founders,
+    the founder page, the tracker and chat, so the raw founder data is never served."""
+    if config.PUBLIC_MODE:
+        raise HTTPException(404)
 
 
 class Workspaces:
@@ -270,6 +279,27 @@ def create_draft(body: DraftIn):
             raise HTTPException(409, str(e))
 
 
+class RestoreIn(BaseModel):
+    person_id: int
+    subject: str = Field(max_length=400)
+    body: str = Field(max_length=8000)
+    claims: list = Field(default_factory=list, max_length=200)
+    brief: dict | None = None
+
+
+@app.post("/api/drafts/restore")
+def restore_draft(body: RestoreIn):
+    """The browser keeps the brief and draft it was shown; this puts them back on a fresh server instance
+    so a revisit never researches or rewrites."""
+    if body.brief and len(json.dumps(body.brief)) > 300_000:
+        raise HTTPException(413, "brief too large")
+    with con() as c:
+        try:
+            return services.restore(c, body.person_id, body.subject, body.body, body.claims, body.brief)
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+
+
 @app.get("/api/drafts")
 def drafts():
     with con() as c:
@@ -320,6 +350,7 @@ def mark_sent(did: int, body: EventIn | None = None):
 
 @app.get("/api/drafts/{did}/trace")
 def draft_trace(did: int):
+    operator_only()
     with con() as c:
         return services.trace(c, did)
 
@@ -360,6 +391,7 @@ def tracker_csv():
 # --- inspector, voice, data ------------------------------------------------------------------------------------
 @app.get("/api/runs")
 def runs(limit: int = 100):
+    operator_only()
     with con() as c:
         rows = db.rows(c, """SELECT r.id, r.step, r.person_id, p.name, r.model, r.depth, r.tokens_in, r.tokens_out,
                              r.seconds, r.ok, r.note, r.created_at FROM runs r LEFT JOIN people p ON p.id=r.person_id
@@ -371,6 +403,7 @@ def runs(limit: int = 100):
 
 @app.get("/api/runs/{rid}")
 def run_detail(rid: int):
+    operator_only()
     with con() as c:
         r = db.one(c, "SELECT * FROM runs WHERE id=?", rid)
         if not r:
@@ -381,12 +414,14 @@ def run_detail(rid: int):
 
 @app.get("/api/voice")
 def voice():
+    operator_only()
     with con() as c:
         return {"voice": config.voice(), "suggestions": db.rows(c, "SELECT * FROM voice_suggestions ORDER BY id DESC")}
 
 
 @app.post("/api/voice/suggestions/{sid}")
 def decide(sid: int, body: dict):
+    operator_only()
     with con() as c:
         try:
             return services.decide_suggestion(c, sid, body.get("decision") == "keep")
@@ -397,6 +432,7 @@ def decide(sid: int, body: dict):
 @app.get("/api/hiring")
 def hiring():
     """Companies hiring in India now, from HN 'Who is hiring?' posts (built by scripts/hn_hiring.py)."""
+    operator_only()
     import json
     f = config.DATA / "hn_leads.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"leads": [], "counts": {}, "threads": []}
@@ -404,6 +440,7 @@ def hiring():
 
 @app.get("/api/data")
 def data_summary():
+    operator_only()
     import json
     with con() as c:
         study_path = config.DATA / "email_study.json"

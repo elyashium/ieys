@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { api, type Report } from '../api'
+import { api, profileSig, type Report } from '../api'
 import { Initials, STATUS_TONE } from '../avatar'
 import { Eyes } from '../brand'
 import { cx } from '../ui'
@@ -31,6 +31,20 @@ function composeUrl(m: Mail, to: string, subject: string, body: string) {
   }
 }
 
+/* The brief and draft are kept in this browser too. Online, the server instance can change between two clicks and
+   start with an empty workspace, so a revisit puts the saved draft back instead of researching and writing again. */
+type Saved = { sig: string; brief: Brief | null; subject: string; body: string; claims: unknown[] }
+const draftKey = (pid: number) => `ieys.draft.v1.${pid}`
+function readSaved(pid: number): Saved | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(draftKey(pid)) || 'null') as Saved | null
+    return v && v.sig === profileSig() && v.subject ? v : null
+  } catch { return null }
+}
+function writeSaved(pid: number, v: Omit<Saved, 'sig'>) {
+  try { localStorage.setItem(draftKey(pid), JSON.stringify({ ...v, sig: profileSig() })) } catch { /* full or private: fine */ }
+}
+
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 
 export default function Write({ pid, go }: { pid: number; go: (r: string) => void }) {
@@ -56,12 +70,26 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
 
   async function start(regenerate = false) {
     setMsg(null)
+    const saved = regenerate ? null : readSaved(pid)
+    if (saved) {           // show what they already have at once; the server catches up below
+      setBrief(saved.brief); setSubject(saved.subject); setBody(saved.body)
+    }
     const p = await api<any>(`/people/${pid}`)
     setPerson(p)
     setTo(p.contact?.compose_to ?? '')
-    if (p.draft_id && !regenerate) {
-      loadDraft(await api(`/drafts/${p.draft_id}`))
-      setBrief(await api(`/research/${p.startup.id}`))
+    if (!regenerate && p.draft_id) {
+      try {
+        const d = await api(`/drafts/${p.draft_id}`)
+        loadDraft(d)
+        if (saved) { setSubject(saved.subject); setBody(saved.body) }     // keep unsaved edits from last time
+        setBrief(saved?.brief ?? await api(`/research/${p.startup.id}`))
+        setPhase('ready')
+        return
+      } catch { /* another instance answered; fall through to the saved copy */ }
+    }
+    if (saved) {
+      const d = await api<any>('/drafts/restore', { method: 'POST', json: { person_id: pid, subject: saved.subject, body: saved.body, claims: saved.claims, brief: saved.brief } })
+      setDraft(d); setReport(d.current.report)
       setPhase('ready')
       return
     }
@@ -73,6 +101,20 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
     setPhase('ready')
   }
 
+  /** Run a call against the draft; if this server instance has never seen it, put it back and try once more. */
+  async function onDraft<T>(call: (id: number) => Promise<T>): Promise<T> {
+    try { return await call(draft.id) } catch (e: any) {
+      if (e.status !== 404) throw e
+      const d = await api<any>('/drafts/restore', { method: 'POST', json: { person_id: pid, subject, body, claims: draft.current.claims ?? [], brief } })
+      setDraft(d)
+      return call(d.id)
+    }
+  }
+
+  useEffect(() => {        // keep the browser copy current
+    if (phase === 'ready' && draft && subject) writeSaved(pid, { brief, subject, body, claims: draft.current.claims ?? [] })
+  }, [phase, draft, brief, subject, body])
+
   useEffect(() => {
     start().catch((e) => { setMsg({ ok: false, text: e.message }); setPhase('ready') })
     api<Settings>('/settings').then(setSettings)
@@ -83,25 +125,25 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
     if (!draft) return
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
-      api<Report>(`/drafts/${draft.id}/validate`, { method: 'POST', json: { subject, body } }).then(setReport)
+      onDraft((id) => api<Report>(`/drafts/${id}/validate`, { method: 'POST', json: { subject, body } })).then(setReport).catch(() => {})
     }, 350)
   }, [subject, body])
 
   const dirty = draft && (subject !== draft.current.subject || body !== draft.current.body)
-  async function save() { loadDraft(await api(`/drafts/${draft.id}`, { method: 'PUT', json: { subject, body } })) }
+  async function save() { loadDraft(await onDraft((id) => api(`/drafts/${id}`, { method: 'PUT', json: { subject, body } }))) }
   async function send() {
     setMsg(null)
     try {
       if (dirty) await save()
       const self = me?.email || settings?.my_addresses[0] || ''
-      const r = await api<any>(`/drafts/${draft.id}/send`, { method: 'POST', json: { to: self } })
+      const r = await onDraft((id) => api<any>(`/drafts/${id}/send`, { method: 'POST', json: { to: self } }))
       const href = `/api/outbox/${String(r.eml_path).split(/[\\/]/).pop()}`
       setMsg(r.kind === 'test_sent' ? { ok: true, text: `Sent to ${r.to}. Check your inbox.` }
         : { ok: true, text: `Saved a .eml addressed to ${r.to}.${settings?.public ? '' : ' Turn on sending in Settings to email it to yourself.'}`, href })
     } catch (e: any) { setMsg({ ok: false, text: e.data?.report ? 'Fix the red checks first.' : e.message }) }
   }
   async function markSent() {
-    await api(`/drafts/${draft.id}/mark-sent`, { method: 'POST', json: { kind: 'marked_sent', detail: `sent from my own mail${me ? ` (${PROVIDER_NAME[me.provider] ?? 'mail app'})` : ''}${to ? ` to ${to}` : ''}` } })
+    await onDraft((id) => api(`/drafts/${id}/mark-sent`, { method: 'POST', json: { kind: 'marked_sent', detail: `sent from my own mail${me ? ` (${PROVIDER_NAME[me.provider] ?? 'mail app'})` : ''}${to ? ` to ${to}` : ''}` } }))
     setSentStep('logged')
   }
 

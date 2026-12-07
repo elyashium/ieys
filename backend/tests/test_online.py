@@ -92,3 +92,38 @@ def test_mailhost_knows_webmail_and_rejects_junk():
     assert t.get("/api/mailhost", params={"email": "me@gmail.com"}).json()["provider"] == "google"
     assert t.get("/api/mailhost", params={"email": "me@hotmail.com"}).json()["provider"] == "outlook"
     assert t.get("/api/mailhost", params={"email": "not an email"}).status_code == 400
+
+
+def test_online_hides_the_operator_workbench(online):
+    c = TestClient(app)
+    for path in ("/api/data", "/api/hiring", "/api/runs", "/api/runs/1", "/api/drafts/1/trace", "/api/voice"):
+        assert c.get(path).status_code == 404, path
+    assert c.post("/api/voice/suggestions/1", json={}).status_code == 404
+    assert c.get("/api/health").json()["public"] is True
+
+
+def _confirm(c):
+    from tests.conftest import ANSWERS, DEMO_CV, PREFS
+    facts = c.post("/api/profile/parse", data={"text": DEMO_CV}).json()["facts"]
+    assert c.post("/api/profile/confirm", json={"facts": facts, "answers": ANSWERS, "prefs": PREFS,
+                                                "source_name": "demo_cv.txt"}).status_code == 200
+
+
+def test_a_new_instance_restores_the_draft_instead_of_writing_again(online):
+    a, b = TestClient(app), TestClient(app)          # b stands in for a fresh server instance with an empty /tmp
+    _confirm(a)
+    pid = a.get("/api/people").json()["people"][0]["person_id"]
+    sid = a.get(f"/api/people/{pid}").json()["startup"]["id"]
+    brief = a.get(f"/api/research/{sid}").json()
+    d = a.post("/api/drafts", json={"person_id": pid, "pitch": True}).json()["current"]
+
+    _confirm(b)
+    assert b.get(f"/api/people/{pid}").json()["draft_id"] is None
+    r = b.post("/api/drafts/restore", json={"person_id": pid, "subject": d["subject"], "body": d["body"] + " edited",
+                                           "claims": d["claims"], "brief": brief}).json()
+    assert r["current"]["origin"] == "restored" and r["current"]["body"] == d["body"] + " edited"
+    assert "errors" in r["current"]["report"]
+    assert b.get(f"/api/people/{pid}").json()["draft_id"] == r["id"]
+    assert b.get(f"/api/research/{sid}").json()["cached"] is True        # no second research
+    again = b.post("/api/drafts/restore", json={"person_id": pid, "subject": "x", "body": "y"}).json()
+    assert again["id"] == r["id"] and again["current"]["subject"] == d["subject"]   # never overwrites a live draft

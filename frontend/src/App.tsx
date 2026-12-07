@@ -53,7 +53,14 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(() => route[1] === 'settings')   // #home/settings opens it
   const [landing, setLanding] = useState(false)   // the landing page brings its own nav
 
-  if (page === 'home' || page === 'founders' || page === 'write' || page === 'chat') {
+  // Online, visitors get their founders, the founder page, the tracker and chat. The database, run logs and
+  // the rest of the workbench are the operator's (the server refuses them too).
+  const CLIENT = ['home', 'founders', 'write', 'chat', 'tracker']
+  const pub = !!health?.public
+  useEffect(() => { if (pub && !CLIENT.includes(page)) go('home') }, [pub, page])
+  if (pub && !CLIENT.includes(page)) return null
+
+  if (CLIENT.includes(page) && (pub || page !== 'tracker')) {
     return (
       <div className={cx(page === 'chat' ? 'md:h-[100dvh] md:overflow-hidden' : page === 'write' ? 'min-h-screen lg:h-[100dvh] lg:overflow-hidden' : 'min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
         {!landing && (
@@ -61,8 +68,8 @@ export default function App() {
             <PillNav>
               <NavLink href="#founders" current={page === 'founders'} always>Founders</NavLink>
               <NavLink href="#chat" current={page === 'chat'}>Chat</NavLink>
-              <NavLink href="#tracker">Tracker</NavLink>
-              <NavLink href="#people">Workbench</NavLink>
+              <NavLink href="#tracker" current={page === 'tracker'}>Tracker</NavLink>
+              {!pub && <NavLink href="#people">Workbench</NavLink>}
               <button onClick={() => setShowSettings(true)} className="ml-1 rounded-full border border-line px-3.5 py-1.5 text-[13.5px] text-muted transition hover:border-olive hover:text-ink">Settings</button>
             </PillNav>
           </div>
@@ -76,7 +83,8 @@ export default function App() {
         {(page === 'home' || page === 'founders') && <Home view={page} go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {page === 'chat' && <Chat onProfile={refreshHealth} />}
-        {page === 'founders' && <Footer onSettings={() => setShowSettings(true)} />}
+        {page === 'tracker' && <main className="mx-auto max-w-6xl px-4 pt-6 md:px-8"><Tracker go={go} /></main>}
+        {(page === 'founders' || page === 'tracker') && <Footer onSettings={() => setShowSettings(true)} workbench={!pub} />}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>
     )
@@ -130,7 +138,7 @@ export default function App() {
         {page === 'tracker' && <Tracker go={go} />}
         {page === 'inspector' && <Inspector draftId={route[1] === 'draft' ? Number(route[2]) : undefined} />}
         {page === 'data' && <Data />}
-        <div className="-mx-4 mt-10 md:-mx-8"><Footer onSettings={() => setShowSettings(true)} /></div>
+        <div className="-mx-4 mt-10 md:-mx-8"><Footer onSettings={() => setShowSettings(true)} workbench /></div>
       </main>
     </div>
   )
