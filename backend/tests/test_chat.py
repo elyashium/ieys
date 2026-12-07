@@ -122,3 +122,10 @@ def test_chat_finds_by_name_filters_and_returns_cards(client):
 def test_chat_never_guesses_a_name(client):
     assert "couldn't find" in say(client, "draft zzqx nobody")
     assert "didn't get that" in say(client, "blorp")                     # no model in tests: honest fallback
+
+
+def test_a_drones_query_returns_drone_companies_not_all_robotics(client, confirmed):
+    r = client.post("/api/chat", json={"text": "matches drones"}).json()
+    card = next(c for c in r["cards"] if c and c["type"] == "matches")
+    assert card["items"] and all("drone" in (it.get("why", "") + it["company"]).lower() or it["company"] in
+                                 ("Kalam Labs", "FlytBase", "Garuda Aerospace") for it in card["items"])

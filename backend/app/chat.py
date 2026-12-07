@@ -290,7 +290,10 @@ def _matches(con, pv, st, low: str) -> str:
     if want_cities:
         ranked = [r for r in ranked if r["city"] and any(c.lower() in r["city"].lower() for c in want_cities)]
     if want_themes:
-        ranked = [r for r in ranked if set(want_themes) & set(r["themes"])]
+        # "drones" also implies robotics; a robotics-only company is not what was asked for. Match every theme the
+        # words name, and only fall back to any of them when nothing has them all.
+        every = [r for r in ranked if set(want_themes) <= set(r["themes"])]
+        ranked = every or [r for r in ranked if set(want_themes) & set(r["themes"])]
     elif words and not want_cities:
         try:
             hits = db.rows(con, "SELECT kind, ref_id FROM search_fts WHERE search_fts MATCH ?",

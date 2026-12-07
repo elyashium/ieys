@@ -476,6 +476,6 @@ def compile_kernel(facts: list[dict], answers: dict, prefs: dict) -> dict:
             "cities": prefs.get("cities") or [],
             "remote_ok": bool(prefs.get("remote_ok", True)),
             "max_team_size": int(prefs.get("max_team_size") or 50),
-            "pay_floor_month": int(prefs.get("pay_floor_month") or 25000),
+            "pay_floor_month": int(prefs.get("pay_floor_month") or 0),     # 0: you set no floor, so pay is not scored
         },
     }

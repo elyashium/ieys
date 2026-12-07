@@ -1,7 +1,7 @@
 def test_ranking_is_explained_and_sourced(client, confirmed):
     people = client.get("/api/people").json()["people"]
     assert len(people) >= 30
-    assert people == sorted(people, key=lambda p: -p["score"])
+    assert people == sorted(people, key=lambda p: (p["outside_cities"], -p["score"]))   # your cities first
     top = people[0]
     assert 1 <= len(top["reasons"]) <= 3
     assert sum(c["points"] for c in top["components"]) == top["score"] <= 100
@@ -64,3 +64,21 @@ def test_stack_words_need_the_tool_spelling_on_company_pages():
     assert "ros" in tech_in("experience with ROS (Robot Operating System)")
     assert "react" not in tech_in("we react to incidents fast")
     assert tech_of_skill("react") == ["react"] and tech_of_skill("go") == ["go"]   # my CV, lowercased, still counts
+
+
+def test_no_pay_floor_means_pay_is_never_a_reason():
+    """A reviewer saw 'stated pay above my floor' without having set one: the profile used to default it to 25,000."""
+    from app import matching, profile
+    kernel = profile.compile_kernel([], {}, {"themes": [], "cities": []})
+    assert kernel["preferences"]["pay_floor_month"] == 0
+    assert matching.pay_monthly_inr("Backend Engineer: 20-40 lakh/yr (full-time)") == 166_666
+    assert matching.pay_monthly_inr("Account Manager: $30k-$50k/yr") == 212_500
+    assert matching.pay_monthly_inr("intern pay not stated") is None
+
+
+def test_founders_outside_your_cities_rank_after_the_ones_inside(client, confirmed):
+    people = client.get("/api/people").json()["people"]
+    outside = [i for i, p in enumerate(people) if p["outside_cities"]]
+    inside = [i for i, p in enumerate(people) if not p["outside_cities"]]
+    assert outside and inside and max(inside) < min(outside)
+    assert all(p["city"] not in ("Bengaluru", "New Delhi") for p in people if p["outside_cities"])

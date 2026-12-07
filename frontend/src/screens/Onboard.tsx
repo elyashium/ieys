@@ -71,7 +71,7 @@ export default function Onboard({ initial, onExit, onDone }: { initial?: Parsed 
       const cities = places.includes('any') ? [] : [...new Set(PLACES.filter((p) => places.includes(p.id)).flatMap((p) => p.cities))]
       await api('/profile/confirm', { method: 'POST', json: {
         facts: facts.filter((f) => !off.has(f.id)), answers, source_name: 'home',
-        prefs: { themes: chosenThemes.length ? chosenThemes : fromWork, cities, remote_ok: true, max_team_size: 50, pay_floor_month: 0 } } })
+        prefs: { themes: chosenThemes.length ? chosenThemes : fromWork, cities, remote_ok: places.includes('any'), max_team_size: 50, pay_floor_month: 0 } } })
       onDone()
     } catch (e: any) { setError(e.message); setBusy('') }
   }

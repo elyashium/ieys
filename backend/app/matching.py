@@ -7,6 +7,7 @@ nothing; it is never guessed. Weights live in config/weights.yaml.
 from __future__ import annotations
 
 import math
+import re
 import sqlite3
 from collections import Counter
 
@@ -211,22 +212,29 @@ def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[
         if ts:
             fit_ev.append(_them(ts))
     cities = prefs.get("cities") or []
-    if startup["city"] and any(same_city(startup["city"], c) for c in cities):
+    in_city = bool(startup["city"] and any(same_city(startup["city"], c) for c in cities))
+    remote = bool(startup["remote_signal"] and prefs.get("remote_ok", True))
+    if in_city:
         fit += F["location"]
         fit_notes.append(f"in {startup['city']}")
-    elif startup["remote_signal"] and prefs.get("remote_ok", True):
+    elif remote:
         fit += F["location"]
         fit_notes.append("remote roles listed")
     elif not startup["city"]:
         unknowns.append("location")
-    if startup["pay_floor_ok"] is None:
-        unknowns.append("pay")
-    elif startup["pay_floor_ok"]:
-        fit += F["pay"]
-        fit_notes.append("stated pay above my floor (full-time post)")
-        pf = next((f for f in them_s if f["kind"] == "pay"), None)
-        if pf:
-            fit_ev.append(_them(pf))
+    # you picked cities and this one is elsewhere: it ranks after every founder where you want to be
+    outside = bool(cities and startup["city"] and not in_city and not remote)
+    floor = int(prefs.get("pay_floor_month") or 0)
+    if floor:                                   # no floor set means pay is not part of your match at all
+        monthly = pay_monthly_inr(startup.get("pay_signal") or "")
+        if monthly is None:
+            unknowns.append("pay")
+        elif monthly >= floor:
+            fit += F["pay"]
+            fit_notes.append(f"stated pay above your ₹{floor:,}/month floor (full-time post)")
+            pf = next((f for f in them_s if f["kind"] == "pay"), None)
+            if pf:
+                fit_ev.append(_them(pf))
     comps.append({"key": "startup_fit", "points": fit, "max": W["startup_fit"],
                   "reason": "; ".join(fit_notes), "evidence": fit_ev})
 
@@ -250,11 +258,19 @@ def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[
 
     # 5. interests: what I said I care about meets what they build
     # only what I said I care about (answers); project evidence is already counted in skills_stack
+    # what you said (answers) and what you picked ("what do you want to work on?") both count; rare themes weigh more,
+    # so a company in the one niche you asked for beats one that only shares generic infra
     ints = [f for f in me if f["kind"] == "interest" and (f.get("source_ref") or "").startswith("answer")]
     ihits = [f for f in ints if (f["phrasing"] or "") in s_themes and f["phrasing"] not in GENERIC | {"llm"}]
-    if ihits:
-        comps.append({"key": "interests", "points": round(W["interests"] * min(1.0, len(ihits) / 2)), "max": W["interests"],
-                      "reason": f"you care about {' and '.join(THEME_LABEL.get(f['phrasing'], f['phrasing']) for f in ihits[:2])}",
+    picked = sorted((set(prefs.get("themes") or []) & s_themes) - {"llm"} - {f["phrasing"] for f in ihits},
+                    key=lambda t: -theme_weight(t, cp))
+    said = [f["phrasing"] for f in ihits] + picked
+    if said:
+        wanted = (set(prefs.get("themes") or []) | {f["phrasing"] for f in ints}) - {"llm"}
+        top = max(theme_weight(t, cp) for t in wanted | set(said))         # your rarest wish scores in full
+        strength = sum(theme_weight(t, cp) * (1.0 if t in {f["phrasing"] for f in ihits} else 0.7) for t in said[:2]) / (1.4 * top)
+        comps.append({"key": "interests", "points": max(1, round(W["interests"] * min(1.0, strength))), "max": W["interests"],
+                      "reason": f"you asked for {' and '.join(THEME_LABEL.get(t, t) for t in said[:2])}",
                       "evidence": [_me(f) for f in ihits[:2]] + ([_them(product)] if product else [])})
     else:
         comps.append({"key": "interests", "points": 0, "max": W["interests"], "reason": "", "evidence": []})
@@ -285,7 +301,20 @@ def score_person(con: sqlite3.Connection, person: dict, startup: dict, me: list[
         depth, why = "light", f"score {total}: template draft, no model time spent"
     return {"person_id": person["id"], "score": total, "components": comps, "reasons": reasons,
             "unknowns": unknowns, "contact": {k: v for k, v in contact.items() if k != "candidates"},
-            "plan": {"depth": depth, "why": why}}
+            "plan": {"depth": depth, "why": why}, "outside_cities": outside}
+
+
+def pay_monthly_inr(signal: str) -> int | None:
+    """The low end of a stated full-time salary, per month in rupees: '20-40 lakh/yr' -> 166,666; '$30k-$50k/yr' -> ~2.1 lakh.
+    None when no figure is stated. Dollars use a fixed, rounded rate; this only decides 'at or above your floor'."""
+    s = signal.lower().replace(",", "")
+    if m := re.search(r"(\d+(?:\.\d+)?)\s*(?:-\s*\d+(?:\.\d+)?\s*)?(lakh|lpa|l\b)", s):
+        return int(float(m.group(1)) * 100_000 / 12)
+    if m := re.search(r"\$\s*(\d+(?:\.\d+)?)\s*k", s):
+        return int(float(m.group(1)) * 1000 * 85 / 12)
+    if m := re.search(r"₹\s*(\d+)\s*(?:/\s*mo|per month|/month)", s):
+        return int(m.group(1))
+    return None
 
 
 def rank(con: sqlite3.Connection, pv_id: int, kernel: dict) -> list[dict]:
@@ -302,7 +331,7 @@ def rank(con: sqlite3.Connection, pv_id: int, kernel: dict) -> list[dict]:
         r.update({"name": p["name"], "role": p["role"], "company": s["name"], "startup_id": s["id"], "city": s["city"],
                   "one_liner": s["one_liner"], "themes": db.unj(s["themes_json"]), "team_size": s["team_size"]})
         out.append(r)
-    out.sort(key=lambda r: (-r["score"], r["company"], r["name"]))
+    out.sort(key=lambda r: (r["outside_cities"], -r["score"], r["company"], r["name"]))
     for i, r in enumerate(out, 1):
         r["rank"] = i
     return out
