@@ -23,7 +23,7 @@ export const WORK: { id: string; label: string; themes: string[]; icon: ReactNod
   { id: 'drones', label: 'Drones', themes: ['drones', 'robotics'], icon: ic(<><circle cx="5.5" cy="5.5" r="2.5" /><circle cx="18.5" cy="5.5" r="2.5" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /><path d="m7.5 7.5 3 3M16.5 7.5l-3 3M7.5 16.5l3-3M16.5 16.5l-3-3" /><rect x="10" y="10" width="4" height="4" rx="1" /></>) },
   { id: 'infra', label: 'Dev tools and infra', themes: ['devtools', 'infra', 'observability'], icon: ic(<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" /></>) },
   { id: 'automation', label: 'Automation', themes: ['automation'], icon: ic(<><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5" /></>) },
-  { id: 'any', label: 'Open to anything', themes: [], icon: ic(<><circle cx="6" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18" cy="12" r="1" /></>) },
+  { id: 'any', label: 'Whatever my projects show', themes: [], icon: ic(<><circle cx="6" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18" cy="12" r="1" /></>) },
 ]
 const PLACES: { id: string; label: string; cities: string[]; icon: ReactNode }[] = [
   { id: 'blr', label: 'Bengaluru', cities: ['Bengaluru'], icon: ic(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></>) },
@@ -34,30 +34,26 @@ const PLACES: { id: string; label: string; cities: string[]; icon: ReactNode }[]
   { id: 'any', label: 'Anywhere, or remote', cities: [], icon: ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9Z" /></>) },
 ]
 const STEPS = [
-  { kicker: 'Let’s find founders building what you love.', title: <>What do you want to <em>work on?</em></> },
-  { kicker: 'Startups in India, ranked by what you share.', title: <>Where would you <em>like to work?</em></> },
   { kicker: 'Only facts you confirm are ever used.', title: <>Drop in <em>your CV.</em></> },
   { kicker: 'Fix your part in each project.', title: <>Is this <em>you?</em></> },
+  { kicker: 'Let’s find founders building what you love.', title: <>What do you want to <em>work on?</em></> },
+  { kicker: 'Startups in India, ranked by what you share.', title: <>Where would you <em>like to work?</em></> },
   { kicker: 'Optional, but your emails will sound like you.', title: <>Three quick <em>questions.</em></> },
 ]
 
-export default function Onboard({ initial = [], onExit, onDone }: { initial?: string[]; onExit: () => void; onDone: () => void }) {
-  const [step, setStep] = useState(0)
-  const [work, setWork] = useState<string[]>(initial)
+export type { Parsed }
+
+export default function Onboard({ initial, onExit, onDone }: { initial?: Parsed | null; onExit: () => void; onDone: () => void }) {
+  const [step, setStep] = useState(initial ? 1 : 0)
+  const [work, setWork] = useState<string[]>(['any'])
   const [places, setPlaces] = useState<string[]>(['blr'])
-  const [file, setFile] = useState<File | null>(null)
-  const [text, setText] = useState('')
-  const [paste, setPaste] = useState(false)
-  const [github, setGithub] = useState('')
-  const [site, setSite] = useState('')
-  const [linkedin, setLinkedin] = useState('')
-  const [parsed, setParsed] = useState<Parsed | null>(null)
-  const [facts, setFacts] = useState<Fact[]>([])
-  const [off, setOff] = useState<Set<string>>(new Set())
+  const [parsed, setParsed] = useState<Parsed | null>(initial ?? null)
+  const [facts, setFacts] = useState<Fact[]>(initial?.facts ?? [])
+  const [off, setOff] = useState<Set<string>>(() => firstOff(initial?.facts ?? []))
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const pick = useRef<HTMLInputElement>(null)
+  const read = (p: Parsed) => { setParsed(p); setFacts(p.facts); setOff(firstOff(p.facts)); setStep(1) }
 
   const projects = facts.filter((f) => f.kind === 'project')
   const fromWork = useMemo(() => [...new Set(projects.filter((p) => !off.has(p.id)).flatMap((p) => p.value.themes ?? []))].filter((t) => t !== 'llm'), [projects, off])
@@ -66,29 +62,6 @@ export default function Onboard({ initial = [], onExit, onDone }: { initial?: st
   const toggleIn = (list: string[], set: (v: string[]) => void, id: string) => {
     if (id === 'any') return set(list.includes('any') ? [] : ['any'])
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list.filter((x) => x !== 'any'), id])
-  }
-
-  async function readCv() {
-    setError('')
-    try {
-      setBusy('Reading your CV')
-      const fd = new FormData()
-      if (file) fd.append('file', file)
-      else fd.append('text', text)
-      const p = await api<Parsed>('/profile/parse', { method: 'POST', body: fd })
-      const links = [github && (github.includes('github.com') ? github : `github.com/${github.replace(/^@/, '')}`), site].filter(Boolean) as string[]
-      for (const f of p.facts) if (f.kind === 'link' && f.value?.url) links.push(f.value.url)
-      if (links.length || linkedin.trim()) {
-        setBusy('Reading your GitHub and site')
-        const e = await api<{ facts: Fact[]; notes: string[] }>('/profile/enrich', { method: 'POST', json: { facts: p.facts, links, linkedin_text: linkedin } })
-        p.facts = e.facts
-        p.notes = e.notes
-      }
-      setParsed(p)
-      setFacts(p.facts)
-      setOff(new Set(p.facts.filter((f) => f.origin?.type === 'github' && f.kind === 'project' && !f.value?.summary).map((f) => f.id)))
-      setStep(3)
-    } catch (e: any) { setError(e.message) } finally { setBusy('') }
   }
 
   async function finish() {
@@ -104,8 +77,8 @@ export default function Onboard({ initial = [], onExit, onDone }: { initial?: st
   }
 
   const back = () => (step === 0 ? onExit() : setStep(step - 1))
-  const canGo = [work.length > 0, places.length > 0, !!file || !!text.trim(), true, true][step]
-  const next = () => (step === 2 ? readCv() : step === 4 ? finish() : setStep(step + 1))
+  const canGo = [false, true, work.length > 0, places.length > 0, true][step]
+  const next = () => (step === 4 ? finish() : setStep(step + 1))
   const s = STEPS[step]
 
   return (
@@ -116,7 +89,7 @@ export default function Onboard({ initial = [], onExit, onDone }: { initial?: st
         <button onClick={onExit} aria-label="Back to ieys"><Wordmark size={22} /></button>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-[640px] px-4 pb-20 pt-4 md:pt-10">
+      <main className="relative z-10 mx-auto max-w-[760px] px-4 pb-20 pt-4 md:pt-10">
         <div className="flex items-center gap-3">
           <button onClick={back} aria-label={step === 0 ? 'Back to the home page' : 'Previous question'}
             className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink shadow-[0_6px_20px_-14px_rgba(40,40,90,.5)] transition hover:border-olive">
@@ -135,43 +108,10 @@ export default function Onboard({ initial = [], onExit, onDone }: { initial?: st
           <div className="mt-7">
             {busy ? <Working text={busy} /> : (
               <>
-                {step === 0 && <Options items={WORK} chosen={work} onPick={(id) => toggleIn(work, setWork, id)} />}
-                {step === 1 && <Options items={PLACES} chosen={places} onPick={(id) => toggleIn(places, setPlaces, id)} />}
-                {step === 2 && (
-                  <div className="space-y-3">
-                    <button type="button" onClick={() => pick.current?.click()}
-                      onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setFile(f) }}
-                      className={cx('group flex w-full items-center gap-4 rounded-[22px] border bg-surface px-5 py-6 text-left shadow-[0_14px_40px_-30px_rgba(40,40,90,.55)] transition',
-                        file ? 'border-olive ring-4 ring-lime-soft' : 'border-line hover:border-olive')}>
-                      <span className={cx('grid size-12 shrink-0 place-items-center rounded-2xl transition', file ? 'bg-olive text-hero' : 'bg-sunken text-ink group-hover:bg-lime-soft group-hover:text-olive-deep')}>
-                        {file ? ic(<path d="M5 12.5l4.5 4.5L19 7.5" />) : ic(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5" /></>)}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[16.5px] font-medium">{file ? file.name : 'Drop your CV here'}</span>
-                        <span className="mt-0.5 block text-[13.5px] text-muted">{file ? 'Ready. Click to pick a different file.' : 'PDF up to 8 MB, or click to choose one.'}</span>
-                      </span>
-                    </button>
-                    <input ref={pick} type="file" accept="application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-                    {!file && (paste
-                      ? <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder="Paste your CV text" className={cx(input, 'resize-y')} />
-                      : <button type="button" onClick={() => setPaste(true)} className="px-1 text-[13.5px] text-muted underline decoration-line underline-offset-4 hover:text-ink">No PDF? Paste the text instead</button>)}
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className={cx(input, 'flex items-center gap-1 focus-within:border-olive')}>
-                        <span className="text-faint">github.com/</span>
-                        <input className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint focus-visible:outline-none" placeholder="username" value={github} onChange={(e) => setGithub(e.target.value)} aria-label="GitHub username" />
-                      </label>
-                      <input className={input} placeholder="Your site or portfolio" value={site} onChange={(e) => setSite(e.target.value)} aria-label="Portfolio or personal site" />
-                    </div>
-                    <details className="group px-1">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 text-[13.5px] text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-                        <span aria-hidden className="grid size-5 place-items-center rounded-full border border-line text-[12px] transition group-open:rotate-45">+</span>Add your LinkedIn text
-                      </summary>
-                      <textarea value={linkedin} onChange={(e) => setLinkedin(e.target.value)} rows={4} className={cx(input, 'mt-2')}
-                        placeholder="Paste your About and Experience. ieys never opens LinkedIn, since their terms forbid it." />
-                    </details>
-                  </div>
-                )}
-                {step === 3 && parsed && <Review facts={facts} off={off} notes={parsed.notes ?? []}
+                {step === 0 && <CvForm onRead={read} />}
+                {step === 2 && <Options items={WORK} chosen={work} onPick={(id) => toggleIn(work, setWork, id)} />}
+                {step === 3 && <Options items={PLACES} chosen={places} onPick={(id) => toggleIn(places, setPlaces, id)} />}
+                {step === 1 && parsed && <Review facts={facts} off={off} notes={parsed.notes ?? []}
                   onToggle={(id) => setOff((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n })}
                   onRole={(id, role) => setFacts((fs) => fs.map((f) => f.id === id ? { ...f, value: { ...f.value, role } } : f))} />}
                 {step === 4 && parsed && (
@@ -190,19 +130,119 @@ export default function Onboard({ initial = [], onExit, onDone }: { initial?: st
           </div>
 
           {error && <p className="mt-4 rounded-2xl bg-bad-soft px-4 py-2.5 text-[13.5px] text-bad">{error}</p>}
-          {!busy && (
+          {!busy && step > 0 && (
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
               <Badges />
               <button onClick={next} disabled={!canGo}
                 className={cx('ml-auto inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[15.5px] font-medium transition',
                   canGo ? 'bg-olive text-hero shadow-[0_12px_30px_-14px_var(--olive)] hover:bg-olive-deep' : 'cursor-not-allowed bg-lime-soft text-olive-deep/60')}>
-                {step === 2 ? 'Read my CV' : step === 3 ? 'Looks right' : step === 4 ? 'Find my founders' : 'Continue'} <span aria-hidden>→</span>
+                {step === 1 ? 'Looks right' : step === 4 ? 'Find my founders' : 'Continue'} <span aria-hidden>→</span>
               </button>
             </div>
           )}
         </div>
       </main>
     </div>
+  )
+}
+
+const firstOff = (fs: Fact[]) => new Set(fs.filter((f) => f.origin?.type === 'github' && f.kind === 'project' && !f.value?.summary).map((f) => f.id))
+
+/** Your CV, plus anything that shows your work: GitHub, a site, your LinkedIn text. Used on the landing page and as step one. */
+export function CvForm({ onRead }: { onRead: (p: Parsed) => void }) {
+  const [file, setFile] = useState<File | null>(null)
+  const [text, setText] = useState('')
+  const [paste, setPaste] = useState(false)
+  const [github, setGithub] = useState('')
+  const [site, setSite] = useState('')
+  const [linkedin, setLinkedin] = useState('')
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const pick = useRef<HTMLInputElement>(null)
+  const ready = !!file || !!text.trim()
+
+  async function read() {
+    setError('')
+    try {
+      setBusy('Reading your CV')
+      const fd = new FormData()
+      if (file) fd.append('file', file)
+      else fd.append('text', text)
+      const p = await api<Parsed>('/profile/parse', { method: 'POST', body: fd })
+      const links = [github && (github.includes('github.com') ? github : `github.com/${github.replace(/^@/, '')}`), site].filter(Boolean) as string[]
+      for (const f of p.facts) if (f.kind === 'link' && f.value?.url) links.push(f.value.url)     // links printed on the CV count too
+      if (links.length || linkedin.trim()) {
+        setBusy('Reading your GitHub and site')
+        const e = await api<{ facts: Fact[]; notes: string[] }>('/profile/enrich', { method: 'POST', json: { facts: p.facts, links, linkedin_text: linkedin } })
+        p.facts = e.facts
+        p.notes = e.notes
+      }
+      onRead(p)
+    } catch (e: any) { setError(e.message) } finally { setBusy('') }
+  }
+
+  if (busy) return <Working text={busy} />
+  return (
+    <div>
+      <button type="button" onClick={() => pick.current?.click()}
+        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setFile(f) }}
+        className={cx('group flex w-full items-center gap-4 rounded-[22px] border-2 border-dashed bg-surface px-5 py-7 text-left transition sm:px-6',
+          file ? 'border-olive bg-lime-soft/60' : 'border-line hover:border-olive')}>
+        <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl transition', file ? 'bg-olive text-hero' : 'bg-sunken text-ink group-hover:bg-lime-soft group-hover:text-olive-deep')}>
+          {file ? ic(<path d="M5 12.5l4.5 4.5L19 7.5" />) : ic(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5" /></>)}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[17px] font-medium">{file ? file.name : 'Drop your CV here'}</span>
+          <span className="mt-0.5 block text-[13.5px] text-muted">{file ? 'Ready. Click to pick a different file.' : 'PDF up to 8 MB, or click to choose one.'}</span>
+        </span>
+      </button>
+      <input ref={pick} type="file" accept="application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      {!file && (paste
+        ? <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder="Paste your CV text" className={cx(input, 'mt-3 resize-y')} />
+        : <button type="button" onClick={() => setPaste(true)} className="mt-2.5 px-1 text-[13.5px] text-muted underline decoration-line underline-offset-4 hover:text-ink">No PDF? Paste the text instead</button>)}
+
+      <p className="mb-2 mt-6 px-1 text-[12px] font-medium uppercase tracking-[0.08em] text-faint">Show your work <span className="font-normal normal-case tracking-normal">· optional, makes the emails sharper</span></p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field icon={ic(<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />)}
+          label="GitHub" value={github} onChange={setGithub} placeholder="username" prefix="github.com/" />
+        <Field icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9Z" /></>)}
+          label="Portfolio or site" value={site} onChange={setSite} placeholder="yoursite.dev" />
+      </div>
+      <details className="group mt-3 rounded-[20px] border border-line bg-surface open:pb-3">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sunken text-ink">{ic(<><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2.5 2.5 0 0 1 5 0v4M12 10v7" /></>)}</span>
+          <span className="flex-1"><span className="block text-[15px] font-medium">LinkedIn</span><span className="block text-[12.5px] text-muted">Paste your About and Experience. ieys never opens LinkedIn.</span></span>
+          <span aria-hidden className="grid size-6 place-items-center rounded-full border border-line text-[13px] text-muted transition group-open:rotate-45">+</span>
+        </summary>
+        <textarea value={linkedin} onChange={(e) => setLinkedin(e.target.value)} rows={4} aria-label="LinkedIn text" className={cx(input, 'mx-3 w-[calc(100%-1.5rem)] bg-hero')}
+          placeholder="About, Experience, anything you want ieys to know" />
+      </details>
+
+      {error && <p className="mt-4 rounded-2xl bg-bad-soft px-4 py-2.5 text-[13.5px] text-bad">{error}</p>}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <Badges />
+        <button onClick={read} disabled={!ready}
+          className={cx('ml-auto inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[15.5px] font-medium transition',
+            ready ? 'bg-olive text-hero shadow-[0_12px_30px_-14px_var(--olive)] hover:bg-olive-deep' : 'cursor-not-allowed bg-lime-soft text-olive-deep/60')}>
+          Read my CV <span aria-hidden>→</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function Field({ icon, label, value, onChange, placeholder, prefix }: { icon: ReactNode; label: string; value: string; onChange: (v: string) => void; placeholder: string; prefix?: string }) {
+  return (
+    <label className="flex min-w-0 items-center gap-3 rounded-[20px] border border-line bg-surface px-4 py-3 transition focus-within:border-olive focus-within:ring-4 focus-within:ring-lime-soft">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sunken text-ink">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12.5px] text-muted">{label}</span>
+        <span className="flex items-center text-[15px]">
+          {prefix && <span className="text-faint">{prefix}</span>}
+          <input className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint focus-visible:outline-none" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} />
+        </span>
+      </span>
+    </label>
   )
 }
 

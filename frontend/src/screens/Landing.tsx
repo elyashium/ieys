@@ -142,7 +142,7 @@ export default function Landing({ start, online, hasProfile, onSettings, onStart
       <section id="start" className="relative scroll-mt-4 overflow-hidden bg-[linear-gradient(var(--hero),var(--sky))] pt-20 md:pt-28">
         <Cloud className="absolute -left-20 top-24 w-[280px] md:w-[400px]" />
         <Cloud flip className="absolute -right-16 top-8 w-[260px] md:w-[360px]" />
-        <div className="relative z-10 mx-auto max-w-[640px] px-4">
+        <div className="relative z-10 mx-auto max-w-[800px] px-4">
           <div className="reveal mb-8 text-center">
             <h2 className="text-[38px] font-medium leading-[1.05] tracking-[-0.03em] md:text-[54px]">
               Start with <span className="font-serif font-normal italic tracking-[-0.01em] text-olive">your CV.</span>

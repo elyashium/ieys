@@ -3,19 +3,19 @@ import { api, type Ranked } from '../api'
 import { Initials } from '../avatar'
 import { cx } from '../ui'
 import Landing from './Landing'
-import Onboard, { Badges, WORK } from './Onboard'
+import Onboard, { CvForm, type Parsed } from './Onboard'
 
 const ONLINE = !['localhost', '127.0.0.1'].includes(window.location.hostname)
 
 /** #home is always the landing page (with the CV form at the end). #founders is the ranked list once a profile exists. */
 export default function Home({ view, go, hasProfile, onProfile, onLanding, onSettings }: { view: 'home' | 'founders'; go: (r: string) => void; hasProfile: boolean; onProfile: () => void; onLanding: (on: boolean) => void; onSettings: () => void }) {
-  const [wizard, setWizard] = useState<string[] | null>(null)
+  const [wizard, setWizard] = useState<{ parsed: Parsed | null } | null>(null)
   const bare = view === 'home'
   useEffect(() => { onLanding(bare); window.scrollTo(0, 0) }, [bare, wizard === null])
   useEffect(() => () => onLanding(false), [])
 
-  if (bare && wizard) return <Onboard initial={wizard} onExit={() => setWizard(null)} onDone={() => { onProfile(); setWizard(null); go('founders') }} />
-  if (bare) return <Landing online={ONLINE} hasProfile={hasProfile} onSettings={onSettings} onStart={() => setWizard([])} start={<StartCard onPick={setWizard} />} />
+  if (bare && wizard) return <Onboard initial={wizard.parsed} onExit={() => setWizard(null)} onDone={() => { onProfile(); setWizard(null); go('founders') }} />
+  if (bare) return <Landing online={ONLINE} hasProfile={hasProfile} onSettings={onSettings} onStart={() => setWizard({ parsed: null })} start={<StartCard onRead={(parsed) => setWizard({ parsed })} />} />
   return (
     <div className="mx-auto w-full max-w-[1040px] px-4 pb-24">
       <People go={go} onRedo={() => go('home')} />
@@ -23,25 +23,17 @@ export default function Home({ view, go, hasProfile, onProfile, onLanding, onSet
   )
 }
 
-/** The first question of the wizard, asked right on the landing page. Picking an answer opens the rest. */
-function StartCard({ onPick }: { onPick: (work: string[]) => void }) {
-  const quick = WORK.filter((w) => ['agents', 'voice', 'vision', 'infra'].includes(w.id))
+/** Step one of getting started, right on the landing page. Once the CV is read, the rest opens full screen. */
+function StartCard({ onRead }: { onRead: (p: Parsed) => void }) {
   return (
-    <div className="rounded-[30px] border border-white/60 bg-surface/70 p-5 font-display shadow-[0_30px_80px_-40px_rgba(40,40,90,.45)] backdrop-blur-xl dark:border-line sm:p-7">
-      <p className="text-[13.5px] text-muted">Question 1 of 5</p>
-      <h3 className="mt-1 font-serif text-[30px] leading-[1.1] md:text-[36px]">What do you want to <em className="text-olive">work on?</em></h3>
-      <div className="mt-5 grid grid-cols-2 gap-2.5">
-        {quick.map((w) => (
-          <button key={w.id} onClick={() => onPick([w.id])}
-            className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 text-left text-[14.5px] font-medium transition hover:-translate-y-0.5 hover:border-olive">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sunken">{w.icon}</span>{w.label}
-          </button>
-        ))}
+    <div className="rounded-[32px] border border-white/60 bg-surface/75 p-4 font-display shadow-[0_30px_80px_-40px_rgba(40,40,90,.45)] backdrop-blur-xl dark:border-line sm:p-8">
+      <div className="mb-5 flex items-center gap-3">
+        <div className="flex flex-1 gap-1.5">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={cx('h-1 flex-1 rounded-full', i === 0 ? 'bg-ink' : 'bg-line')} />)}</div>
+        <span className="text-[13px] tabular-nums text-muted">1 / 5</span>
       </div>
-      <button onClick={() => onPick([])} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-olive py-3.5 text-[15.5px] font-medium text-hero shadow-[0_12px_30px_-14px_var(--olive)] transition hover:bg-olive-deep">
-        See all and start <span aria-hidden>→</span>
-      </button>
-      <div className="mt-5 flex justify-center"><Badges /></div>
+      <h3 className="font-serif text-[32px] leading-[1.1] md:text-[40px]">Drop in <em className="text-olive">your CV.</em></h3>
+      <p className="mb-5 mt-1.5 text-[14.5px] text-muted">Then check what was read, pick what you want to work on and where, and meet your founders.</p>
+      <CvForm onRead={onRead} />
     </div>
   )
 }
