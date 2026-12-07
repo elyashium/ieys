@@ -53,21 +53,21 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(() => route[1] === 'settings')   // #home/settings opens it
   const [landing, setLanding] = useState(false)   // the landing page brings its own nav
 
-  if (page === 'home' || page === 'founders' || page === 'write') {
+  if (page === 'home' || page === 'founders' || page === 'write' || page === 'chat') {
     return (
-      <div className={cx('min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
+      <div className={cx(page === 'chat' ? 'md:h-[100dvh] md:overflow-hidden' : 'min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
         {!landing && (
           <div className="sticky top-0 z-30 flex justify-center px-3 pt-3">
             <PillNav>
               <NavLink href="#founders" current={page === 'founders'} always>Founders</NavLink>
-              <NavLink href="#chat">Chat</NavLink>
+              <NavLink href="#chat" current={page === 'chat'}>Chat</NavLink>
               <NavLink href="#tracker">Tracker</NavLink>
               <NavLink href="#people">Workbench</NavLink>
               <button onClick={() => setShowSettings(true)} className="ml-1 rounded-full border border-line px-3.5 py-1.5 text-[13.5px] text-muted transition hover:border-olive hover:text-ink">Settings</button>
             </PillNav>
           </div>
         )}
-        {health?.public && !landing && (
+        {health?.public && !landing && page !== 'chat' && (
           <p className="mx-auto mt-3 max-w-[760px] px-4 text-center font-display text-[12.5px] text-faint">
             Online version: your CV stays in a private workspace for this browser and is deleted after 2 days idle.
             {health.provider === 'groq' ? ' Research and drafts are written with Groq.' : ''} ieys never sends email; you send from your own inbox.
@@ -75,6 +75,7 @@ export default function App() {
         )}
         {(page === 'home' || page === 'founders') && <Home view={page} go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
+        {page === 'chat' && <Chat onProfile={refreshHealth} />}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>
     )
@@ -128,7 +129,6 @@ export default function App() {
         {page === 'tracker' && <Tracker go={go} />}
         {page === 'inspector' && <Inspector draftId={route[1] === 'draft' ? Number(route[2]) : undefined} />}
         {page === 'data' && <Data />}
-        {page === 'chat' && <Chat onProfile={refreshHealth} />}
       </main>
     </div>
   )
