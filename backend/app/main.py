@@ -299,6 +299,14 @@ def decide(sid: int, body: dict):
             raise HTTPException(409, str(e))
 
 
+@app.get("/api/hiring")
+def hiring():
+    """Companies hiring in India now, from HN 'Who is hiring?' posts (built by scripts/hn_hiring.py)."""
+    import json
+    f = config.DATA / "hn_leads.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"leads": [], "counts": {}, "threads": []}
+
+
 @app.get("/api/data")
 def data_summary():
     import json

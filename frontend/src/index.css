@@ -20,6 +20,10 @@
   --bad-soft: #fbe4df;
   --good: #23703f;
   --good-soft: #e3f2e5;
+  --them: #2d5b88;
+  --them-soft: #e8eff7;
+  --plum: #7a3e8e;
+  --plum-soft: #f4eaf7;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -42,6 +46,10 @@
     --bad-soft: #3b201c;
     --good: #84cc9b;
     --good-soft: #1d2f23;
+    --them: #93b8e0;
+    --them-soft: #1b2632;
+    --plum: #d4a5e3;
+    --plum-soft: #2c1f31;
     color-scheme: dark;
   }
 }
@@ -64,6 +72,10 @@
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-marker: var(--marker);
+  --color-them: var(--them);
+  --color-them-soft: var(--them-soft);
+  --color-plum: var(--plum);
+  --color-plum-soft: var(--plum-soft);
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

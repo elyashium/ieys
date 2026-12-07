@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, STATUS_LABEL, type Claim, type Report } from '../api'
 import { PageHeader } from '../App'
+import { Initials } from '../avatar'
 import { Badge, Button, Card, cx, Empty, ExtLink, Spinner, useAsync } from '../ui'
 
 export default function Emails({ go, draftId, health }: { go: (r: string) => void; draftId?: number; health: any }) {
@@ -17,15 +18,19 @@ export default function Emails({ go, draftId, health }: { go: (r: string) => voi
         <Empty title="No drafts yet">Open <a className="text-accent underline" href="#people">People</a> and press “Draft email” on someone.</Empty>
       ) : (
         <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)_360px] lg:grid-cols-[220px_minmax(0,1fr)]">
-          <nav aria-label="drafts" className="space-y-1 lg:max-h-[calc(100vh-150px)] lg:overflow-y-auto">
+          <nav aria-label="drafts" className="space-y-0.5 lg:max-h-[calc(100vh-150px)] lg:overflow-y-auto">
+            <div className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{drafts.length} drafts</div>
             {drafts.map((d: any) => (
-              <a key={d.id} href={`#emails/${d.id}`} className={cx('block rounded-md border px-3 py-2', d.id === draftId ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-faint')}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium">{d.name}</span>
-                  {d.ok ? <span className="text-good" title="passes all checks">✓</span> : <span className="text-bad" title={`${d.errors} errors`}>{d.errors}!</span>}
+              <a key={d.id} href={`#emails/${d.id}`} className={cx('flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition', d.id === draftId ? 'bg-surface shadow-sm ring-1 ring-line' : 'hover:bg-sunken')}>
+                <Initials name={d.name} size={30} className="mt-0.5" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[13.5px] font-medium">{d.name}</span>
+                    <span className={cx('size-2 shrink-0 rounded-full', d.ok ? 'bg-good' : 'bg-bad')} title={d.ok ? 'passes all checks' : `${d.errors} errors`} />
+                  </div>
+                  <div className="truncate text-[12px] text-muted">{d.company}</div>
+                  <div className="mt-0.5 truncate text-[11px] text-faint">{STATUS_LABEL[d.status] ?? d.status} · {d.origin.replace('_', ' ')}</div>
                 </div>
-                <div className="truncate text-[12px] text-muted">{d.company}</div>
-                <div className="mt-1 flex gap-1"><Badge>{STATUS_LABEL[d.status] ?? d.status}</Badge><Badge>{d.origin.replace('_', ' ')}</Badge></div>
               </a>
             ))}
           </nav>
@@ -99,10 +104,13 @@ function Editor({ id, health, onChange, go }: { id: number; health: any; onChang
           </div>
         ))}
         <Card>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="font-semibold">{p.name} <span className="font-normal text-muted">· {p.role}, {p.company}</span></div>
-              <div className="text-[12px] text-faint">Revision {d.current.rev} · written by {d.current.origin.replace('_', ' ')} · profile v{d.current.profile_version_id}</div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-3">
+              <Initials name={p.name} size={40} />
+              <div className="min-w-0">
+                <div className="truncate text-[15px] font-semibold">{p.name} <span className="font-normal text-muted">· {p.role}, {p.company}</span></div>
+                <div className="text-[12px] text-faint">Revision {d.current.rev} · written by {d.current.origin.replace('_', ' ')} · profile v{d.current.profile_version_id}</div>
+              </div>
             </div>
             <div className="flex gap-1.5">
               <Button variant="ghost" onClick={() => go(`people/${p.id}`)}>Profile</Button>
@@ -110,13 +118,13 @@ function Editor({ id, health, onChange, go }: { id: number; health: any; onChang
             </div>
           </div>
           <label className="mb-1 block text-[12px] font-medium text-muted" htmlFor="subj">Subject</label>
-          <input id="subj" className="mb-3 w-full rounded-md border border-line bg-surface px-3 py-2 focus:border-accent focus:outline-none" value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <input id="subj" className="mb-3 w-full rounded-lg border border-line bg-surface px-3 py-2 font-serif text-[19px] outline-none transition focus:border-ink/30 focus:ring-4 focus:ring-[var(--accent-soft)]" value={subject} onChange={(e) => setSubject(e.target.value)} />
           <label className="mb-1 block text-[12px] font-medium text-muted" htmlFor="body">Body</label>
-          <textarea id="body" className="min-h-[300px] w-full rounded-md border border-line bg-surface px-3 py-2.5 leading-relaxed focus:border-accent focus:outline-none" value={body} onChange={(e) => setBody(e.target.value)} />
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
-            <Badge tone={report && report.words > 90 ? 'bad' : 'neutral'}>{report?.words ?? 0} / 90 words</Badge>
-            <Badge tone={report?.ok ? 'good' : 'bad'}>{report?.ok ? 'passes all checks' : `${report?.errors.length ?? 0} errors`}</Badge>
-            {dirty && <Badge tone="warn">unsaved</Badge>}
+          <textarea id="body" className="min-h-[300px] w-full rounded-lg border border-line bg-surface px-3.5 py-3 text-[14.5px] leading-[1.7] outline-none transition focus:border-ink/30 focus:ring-4 focus:ring-[var(--accent-soft)]" value={body} onChange={(e) => setBody(e.target.value)} />
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium">
+            <span className={cx('rounded-full px-2.5 py-0.5', report && report.words > 90 ? 'bg-bad-soft text-bad' : 'bg-sunken text-muted')}>{report?.words ?? 0} / 90 words</span>
+            <span className={cx('rounded-full px-2.5 py-0.5', report?.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>{report?.ok ? '✓ passes all checks' : `${report?.errors.length ?? 0} to fix`}</span>
+            {dirty && <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-warn">unsaved</span>}
           </div>
           {report && (report.errors.length > 0 || report.warnings.length > 0) && (
             <ul className="mt-3 space-y-1 text-[12.5px]">
@@ -146,10 +154,13 @@ function Editor({ id, health, onChange, go }: { id: number; health: any; onChang
         <Card title="Evidence used">
           <ul className="space-y-3">
             {claims.map((c) => (
-              <li key={c.id} className="text-[12.5px]">
-                <div className="mb-0.5 flex items-center gap-1.5"><Badge tone={c.side === 'me' ? 'accent' : 'neutral'}>{c.side === 'me' ? 'you' : 'them'}</Badge><span className="text-faint">{c.kind.replace('_', ' ')} · {c.id}</span></div>
+              <li key={c.id} className={cx('border-l-2 pl-3 text-[12.5px]', c.side === 'me' ? 'border-plum/50' : 'border-them/50')}>
+                <div className="mb-0.5 flex items-center gap-1.5">
+                  <span className={cx('rounded px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide', c.side === 'me' ? 'bg-plum-soft text-plum' : 'bg-them-soft text-them')}>{c.side === 'me' ? 'you' : 'them'}</span>
+                  <span className="text-faint">{c.kind.replace('_', ' ')}</span>
+                </div>
                 <div className="font-medium">{c.phrasing}</div>
-                <div className="text-muted">{c.text}</div>
+                <div className="line-clamp-3 text-muted" title={c.text}>{c.text}</div>
                 {c.excerpt && <blockquote className="mt-1 border-l-2 border-line pl-2 text-faint">“{c.excerpt.slice(0, 200)}{c.excerpt.length > 200 && '…'}”</blockquote>}
                 <div className="mt-0.5 text-faint">{c.url ? <ExtLink href={c.url}>source</ExtLink> : c.source}{c.note && ` · ${c.note}`}</div>
               </li>

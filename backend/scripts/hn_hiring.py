@@ -112,7 +112,7 @@ def parse(post: dict, thread: dict) -> dict | None:
         "company": company,
         "big_company": bool(BIG.search(company)),
         "header": header,
-        "roles": [p for p in parts[1:] if ROLE.search(p) and not INDIA.search(p)][:4],
+        "roles": [p for p in parts[1:] if ROLE.search(p) and not INDIA.search(p) and "http" not in p and "www." not in p][:4],
         "location": [p for p in parts[1:] if INDIA.search(p) or WORK.search(p)][:3],
         "india_line": (INDIA.search(header) and header) or next((p for p in paras[:3] if INDIA.search(p)), ""),
         "site": site,

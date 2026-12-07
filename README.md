@@ -44,7 +44,7 @@ Open http://127.0.0.1:8000. Or run `./run.sh` or `./run.ps1`, which do the same 
 | Tracker | One row per founder, built from an event log. Only "marked sent" counts as contact. A follow-up is due after 5 days. Exports to CSV. |
 | Chat | The same flow as a conversation, and the same bot you can connect to WhatsApp or SMS. |
 | Inspector | Every model or template run, with its prompt, output, time and checks. |
-| Data | The startup database, where each row came from, and the email study. |
+| Data | "Hiring in India now" (14 companies from 1,376 Hacker News job posts, 6 with a published email), the startup database, where each row came from, and the email study. |
 
 ## The chat bot (web, SMS, WhatsApp)
 
@@ -78,7 +78,7 @@ Each channel stays off until its secret is set, and every request's signature is
 .venv/Scripts/python -m pytest backend/tests -q
 ```
 
-The 32 tests cover:
+The 36 tests cover:
 - the CV parser, including that team projects are not claimed as solo work
 - the ranker's evidence and unknowns
 - every draft check
@@ -96,6 +96,7 @@ python backend/scripts/discover_yc.py      # yc-oss dataset -> India candidates 
 python backend/scripts/fetch_sources.py    # polite fetch: robots.txt, 2 s per host, disk cache
 python backend/scripts/seed_startups.py    # offline -> data/seed.db
 python backend/scripts/email_study.py      # DNS + SMTP RCPT checks, no mail sent (needs outbound port 25)
+python backend/scripts/hn_hiring.py --check   # HN "Who is hiring?" India posts -> data/hn_leads.json
 ```
 
 ## What stays private

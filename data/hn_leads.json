@@ -383,8 +383,7 @@
    "big_company": false,
    "header": "Supero | Cloud / Platform Engineer | REMOTE (SF Bay Area, CA, US · Bengaluru, KA, India) | Full-time | https://www.supero.dev/careers/cloud-platform-engineer/",
    "roles": [
-    "Cloud / Platform Engineer",
-    "https://www.supero.dev/careers/cloud-platform-engineer/"
+    "Cloud / Platform Engineer"
    ],
    "location": [
     "REMOTE (SF Bay Area, CA, US",
@@ -489,9 +488,7 @@
    "company": "Adalat AI",
    "big_company": false,
    "header": "Adalat AI | https://www.adalat.ai | Remote (India) | Go, React, Next.js, k8s",
-   "roles": [
-    "https://www.adalat.ai"
-   ],
+   "roles": [],
    "location": [
     "Remote (India)"
    ],

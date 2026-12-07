@@ -1,6 +1,7 @@
 import { api } from '../api'
 import { PageHeader } from '../App'
 import { Badge, Card, ExtLink, Stat, useAsync } from '../ui'
+import { HiringNow } from './Hiring'
 
 export default function Data() {
   const { data } = useAsync(() => api('/data'), [])
@@ -8,6 +9,7 @@ export default function Data() {
   return (
     <div className="max-w-6xl">
       <PageHeader title="Database and email study" sub="The startups this tool recommends from, where each row came from, and what happened when we tried to find and check every confirmed founder's address on a real sample. No message was sent to anyone." />
+      <HiringNow />
       {s && (
         <>
           <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -47,7 +47,7 @@ export default function App() {
   useEffect(() => { refreshHealth() }, [route[0]])
   const page = route[0]
   const hasProfile = !!health?.profile_version
-  const [showSettings, setShowSettings] = useState(false)
+  const [showSettings, setShowSettings] = useState(() => route[1] === 'settings')   // #home/settings opens it
 
   if (page === 'home' || page === 'write') {
     return (
