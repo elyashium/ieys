@@ -24,6 +24,31 @@
   --them-soft: #e8eff7;
   --plum: #7a3e8e;
   --plum-soft: #f4eaf7;
+  /* landing: olive and lime, plus the painted landscape */
+  --olive-deep: #45521a;
+  --olive: #5f7420;
+  --lime: #b3c357;
+  --lime-soft: #eef2d4;
+  --hero: #ffffff;
+  --sky: #f4f3fb;
+  --far: #cfc9ee;
+  --far-lit: #f6cdb8;
+  --snow: #fff4ec;
+  --mid: #8f98cf;
+  --mid-deep: #6d77b4;
+  --lake-top: #f7d8cf;
+  --lake: #9db5ea;
+  --shore: #3f5f52;
+  --pine: #2f4a3a;
+  --pine-2: #456a4c;
+  --meadow: #a8b94f;
+  --meadow-deep: #6f8526;
+  --meadow-dark: #4e601b;
+  --rock: #c3bdd4;
+  --cloud-top: #ffe6c9;
+  --cloud-bottom: #c9c5f2;
+  --glass: rgba(255, 255, 255, .22);
+  --glass-line: rgba(255, 255, 255, .6);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -50,6 +75,30 @@
     --them-soft: #1b2632;
     --plum: #d4a5e3;
     --plum-soft: #2c1f31;
+    --olive-deep: #c9d77a;
+    --olive: #b3c357;
+    --lime: #8e9d3c;
+    --lime-soft: #262b14;
+    --hero: #15141c;
+    --sky: #1d1b2b;
+    --far: #3b3760;
+    --far-lit: #7a5568;
+    --snow: #c9b6c4;
+    --mid: #2d3158;
+    --mid-deep: #232646;
+    --lake-top: #5d4560;
+    --lake: #263a66;
+    --shore: #17261f;
+    --pine: #0f1a14;
+    --pine-2: #18291f;
+    --meadow: #3b4a1c;
+    --meadow-deep: #2b3614;
+    --meadow-dark: #1d250d;
+    --rock: #4a4660;
+    --cloud-top: #7d5b6b;
+    --cloud-bottom: #3c3966;
+    --glass: rgba(255, 255, 255, .06);
+    --glass-line: rgba(255, 255, 255, .16);
     color-scheme: dark;
   }
 }
@@ -76,6 +125,12 @@
   --color-them-soft: var(--them-soft);
   --color-plum: var(--plum);
   --color-plum-soft: var(--plum-soft);
+  --color-olive-deep: var(--olive-deep);
+  --color-olive: var(--olive);
+  --color-lime: var(--lime);
+  --color-lime-soft: var(--lime-soft);
+  --color-hero: var(--hero);
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -91,3 +146,19 @@ body { font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; 
 .hl { background: linear-gradient(transparent 58%, var(--accent-soft) 58%, var(--accent-soft) 92%, transparent 92%); padding: 0 .12em; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
+
+/* landing */
+.ticket {
+  --notch: 13px;
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.glass { background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); box-shadow: 0 8px 24px -12px rgba(40, 40, 90, .35), inset 0 1px 0 var(--glass-line); }
+@keyframes drift { from { transform: translateX(0) } to { transform: translateX(18px) } }
+@keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.drift { animation: drift 14s ease-in-out infinite alternate; }
+.bob { animation: bob 7s ease-in-out infinite; }
+.rise { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }

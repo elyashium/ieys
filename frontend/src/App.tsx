@@ -50,11 +50,12 @@ export default function App() {
   const page = route[0]
   const hasProfile = !!health?.profile_version
   const [showSettings, setShowSettings] = useState(() => route[1] === 'settings')   // #home/settings opens it
+  const [landing, setLanding] = useState(false)   // the landing page brings its own nav
 
   if (page === 'home' || page === 'write') {
     return (
-      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_55%)]">
-        <header className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-4">
+      <div className={cx('min-h-screen', !landing && 'bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_55%)]')}>
+        {!landing && <header className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-4">
           <a href="#home" aria-label="ieys home"><Wordmark size={26} /></a>
           <nav className="flex items-center gap-4 text-[13.5px] text-muted">
             <a href="#chat" className="hover:text-ink">Chat</a>
@@ -62,14 +63,14 @@ export default function App() {
             <a href="#people" className="hidden hover:text-ink sm:inline">Workbench</a>
             <button onClick={() => setShowSettings(true)} className="rounded-full border border-line bg-surface px-3 py-1 hover:text-ink">Settings</button>
           </nav>
-        </header>
-        {health?.public && (
+        </header>}
+        {health?.public && !landing && (
           <p className="mx-auto -mt-1 mb-2 max-w-[1120px] px-4 text-center text-[12px] text-faint">
             Online version: your CV stays in a private workspace for this browser and is deleted after 2 days idle.
             {health.provider === 'groq' ? ' Research and drafts are written with Groq.' : ''} ieys never sends email; you send from your own inbox.
           </p>
         )}
-        {page === 'home' && <Home go={go} hasProfile={hasProfile} onProfile={refreshHealth} />}
+        {page === 'home' && <Home go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>

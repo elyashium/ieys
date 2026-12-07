@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Ranked } from '../api'
 import { Eyes } from '../brand'
 import { cx } from '../ui'
+import Landing from './Landing'
 
 type Fact = { id: string; kind: string; value: any; inferred?: boolean; origin?: { type?: string; section?: string; excerpt?: string } }
 type Parsed = { facts: Fact[]; questions: { id: string; text: string }[]; missing: string[] }
@@ -12,11 +13,15 @@ export const field = 'w-full rounded-xl border border-line bg-surface px-3.5 py-
 
 const ONLINE = !['localhost', '127.0.0.1'].includes(window.location.hostname)
 
-export default function Home({ go, hasProfile, onProfile }: { go: (r: string) => void; hasProfile: boolean; onProfile: () => void }) {
+export default function Home({ go, hasProfile, onProfile, onLanding, onSettings }: { go: (r: string) => void; hasProfile: boolean; onProfile: () => void; onLanding: (on: boolean) => void; onSettings: () => void }) {
   const [stage, setStage] = useState<'intro' | 'confirm' | 'people'>(hasProfile ? 'people' : 'intro')
   const [parsed, setParsed] = useState<Parsed | null>(null)
   useEffect(() => { if (hasProfile && stage === 'intro') setStage('people') }, [hasProfile])
+  const landing = stage === 'intro' && !hasProfile
+  useEffect(() => { onLanding(landing); window.scrollTo(0, 0) }, [landing])
+  useEffect(() => () => onLanding(false), [])
 
+  if (landing) return <Landing online={ONLINE} onSettings={onSettings} start={<Intro bare onParsed={(p) => { setParsed(p); setStage('confirm') }} />} />
   return (
     <div className="mx-auto w-full max-w-[720px] px-4 pb-24">
       {stage === 'intro' && <Intro onParsed={(p) => { setParsed(p); setStage('confirm') }} />}
@@ -37,7 +42,7 @@ function Hero({ title, sub }: { title: React.ReactNode; sub?: React.ReactNode })
 }
 
 // --- 1. you -------------------------------------------------------------------------------------------------
-function Intro({ onParsed }: { onParsed: (p: Parsed) => void }) {
+function Intro({ onParsed, bare = false }: { onParsed: (p: Parsed) => void; bare?: boolean }) {
   const [file, setFile] = useState<File | null>(null)
   const [text, setText] = useState('')
   const [github, setGithub] = useState('')
@@ -70,8 +75,8 @@ function Intro({ onParsed }: { onParsed: (p: Parsed) => void }) {
 
   return (
     <>
-      <Hero title={<>Who would hire you,<br />and what would you say?</>}
-        sub="Give ieys your CV and your public work. It researches Indian startups, finds what you share with each founder, and drafts a pitch you'd actually send." />
+      {!bare && <Hero title={<>Who would hire you,<br />and what would you say?</>}
+        sub="Give ieys your CV and your public work. It researches Indian startups, finds what you share with each founder, and drafts a pitch you'd actually send." />}
       <div className="rounded-3xl border border-line bg-surface p-4 shadow-[0_1px_0_var(--line),0_20px_60px_-30px_rgba(0,0,0,.25)] md:p-6">
         <button onClick={() => pick.current?.click()}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setFile(f) }}
@@ -92,15 +97,15 @@ function Intro({ onParsed }: { onParsed: (p: Parsed) => void }) {
         </details>
         {error && <p className="mt-3 rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">{error}</p>}
         <button disabled={!!busy || (!file && !text.trim())} onClick={read}
-          className="mt-4 w-full rounded-2xl bg-accent py-3.5 text-[15px] font-semibold text-accent-ink transition hover:opacity-90 disabled:opacity-40">
+          className={cx('mt-4 w-full rounded-2xl py-3.5 text-[15px] font-semibold transition disabled:opacity-40', bare ? 'bg-olive text-hero hover:bg-olive-deep' : 'bg-accent text-accent-ink hover:opacity-90')}>
           {busy ? `${busy}…` : 'Read me'}
         </button>
       </div>
-      <div className="mt-5 flex flex-wrap justify-center gap-2 text-[12.5px] text-muted">
+      {!bare && <div className="mt-5 flex flex-wrap justify-center gap-2 text-[12.5px] text-muted">
         {[ONLINE ? 'Free, no sign-up' : 'Free and local', 'Every claim has a source', 'Nothing sends without you'].map((t) => (
           <span key={t} className="rounded-full border border-line bg-surface px-3 py-1">✓ {t}</span>
         ))}
-      </div>
+      </div>}
     </>
   )
 }
