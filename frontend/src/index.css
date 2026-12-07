@@ -150,6 +150,15 @@
 html, body { background: var(--bg); color: var(--ink); }
 body { font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* quiet scrollbars for panes that scroll inside the page: thin, themed, and only visible on hover */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.thin-scroll:hover { scrollbar-color: var(--line) transparent; }
+.thin-scroll::-webkit-scrollbar { width: 8px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+.thin-scroll:hover::-webkit-scrollbar-thumb { background: var(--line); }
+.thin-scroll::-webkit-scrollbar-button { display: none; height: 0; }
 ::selection { background: var(--accent-soft); }
 
 /* highlighter behind a word: used on page titles */

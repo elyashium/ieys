@@ -109,10 +109,10 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
     ? 'reading their pages and writing…' : 'thinking…'
 
   return (
-    <div className="mx-auto grid w-full max-w-[1240px] gap-4 px-0 font-display md:h-[calc(100dvh-68px)] md:px-4 md:pb-4 md:pt-3 lg:grid-cols-[minmax(0,1fr)_300px]">
-      {/* phones: a full-screen messenger; from md up: one screen tall, only the messages scroll */}
-      <section className="fixed inset-0 z-40 flex h-[100dvh] flex-col overflow-hidden bg-surface md:static md:z-auto md:h-full md:min-h-0 md:rounded-[28px] md:border md:border-line md:shadow-[0_30px_80px_-50px_rgba(40,40,90,.5)]">
-        <header className="flex items-center gap-3 border-b border-line px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] md:px-5 md:py-3">
+    <div className="grid w-full font-display md:h-[calc(100dvh-68px)] lg:grid-cols-[minmax(0,1fr)_320px]">
+      {/* the whole window is the chat: phones get a full-screen messenger, larger screens a full-height pane */}
+      <section className="fixed inset-0 z-40 flex h-[100dvh] flex-col overflow-hidden bg-hero md:static md:z-auto md:h-full md:min-h-0 md:bg-transparent">
+        <header className="mx-auto flex w-full max-w-[820px] items-center gap-3 px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] md:px-6 md:pb-2 md:pt-1">
           <a href="#home" aria-label="Back to ieys" className="-ml-1 grid size-10 place-items-center rounded-full text-[20px] text-muted hover:bg-sunken hover:text-ink md:hidden">‹</a>
           <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-lime-soft text-olive-deep">
             <Eyes size={30} />
@@ -125,7 +125,7 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
           <button onClick={reset} title="Clear this conversation" className="rounded-full border border-line px-3.5 py-1.5 text-[13px] text-muted transition hover:border-olive hover:text-ink">Start over</button>
         </header>
 
-        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[linear-gradient(var(--hero),var(--sky))] px-3 py-5 md:px-6" aria-live="polite">
+        <div ref={scroller} className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 pt-4 [mask-image:linear-gradient(transparent,black_28px,black_calc(100%-36px),transparent)] md:px-6" aria-live="polite">
           <div className="mx-auto max-w-[760px] space-y-3">
             {shown.map((m, i) => {
               const grouped = i > 0 && shown[i - 1].direction === m.direction
@@ -154,17 +154,17 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
           </div>
         </div>
 
-        <div className="border-t border-line bg-surface pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5">
+        <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 md:pb-5">
           {!!chips.length && (
-            <div className="mx-auto mb-2.5 flex max-w-[808px] gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] md:px-5 [&::-webkit-scrollbar]:hidden">
+            <div className="mx-auto mb-2.5 flex max-w-[820px] gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] md:px-5 [&::-webkit-scrollbar]:hidden">
               {chips.map((q) => (
                 <button key={q} onClick={() => send(q)} disabled={busy} className="shrink-0 rounded-full border border-lime/60 bg-lime-soft px-3.5 py-1.5 text-[13px] text-olive-deep transition hover:bg-lime hover:text-hero disabled:opacity-50">{q}</button>
               ))}
             </div>
           )}
-          <form className="mx-auto flex max-w-[808px] items-end gap-2 px-3 md:px-5" onSubmit={(e) => { e.preventDefault(); send(text) }}>
+          <form className="mx-auto flex max-w-[820px] items-end gap-2 px-3 md:px-6" onSubmit={(e) => { e.preventDefault(); send(text) }}>
             <input ref={file} type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) sendPdf(f); e.target.value = '' }} />
-            <div className="flex min-h-12 flex-1 items-end rounded-[24px] border border-line bg-hero pl-1.5 transition focus-within:border-olive focus-within:shadow-[0_0_0_4px_var(--lime-soft)]">
+            <div className="flex min-h-14 flex-1 items-end rounded-[28px] border border-line bg-surface pl-2 shadow-[0_18px_50px_-30px_rgba(40,40,90,.45)] transition focus-within:border-olive focus-within:shadow-[0_0_0_4px_var(--lime-soft),0_18px_50px_-30px_rgba(40,40,90,.45)]">
               <button type="button" aria-label="Attach your CV (PDF)" title="Attach your CV (PDF)" onClick={() => file.current?.click()}
                 className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-olive">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5" /></svg>
@@ -172,18 +172,18 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
               <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} rows={1} aria-label="Message"
                 placeholder="Ask anything, like “founders in Delhi building agents”, or paste your CV"
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(min-width: 768px)').matches) { e.preventDefault(); send(text) } }}
-                className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-3 pr-4 text-[16px] leading-snug outline-none placeholder:text-faint md:text-[14.5px]" />
+                className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-3.5 pr-4 text-[16px] leading-snug outline-none placeholder:text-faint focus-visible:outline-none md:text-[15px]" />
             </div>
             <button type="submit" disabled={busy || !text.trim()} aria-label="Send"
-              className="grid size-12 shrink-0 place-items-center rounded-full bg-olive text-hero transition hover:bg-olive-deep disabled:opacity-40">
+              className="grid size-14 shrink-0 place-items-center rounded-full bg-olive text-hero shadow-[0_12px_30px_-14px_var(--olive)] transition hover:bg-olive-deep disabled:opacity-40 disabled:shadow-none">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
           </form>
         </div>
       </section>
 
-      <aside className="hidden min-h-0 flex-col gap-4 overflow-y-auto lg:flex">
-        <div className="rounded-[24px] border border-line bg-surface p-5">
+      <aside className="thin-scroll hidden min-h-0 flex-col gap-4 overflow-y-auto border-l border-line bg-surface/50 px-5 pb-5 pt-2 lg:flex">
+        <div>
           <h2 className="text-[17px] font-medium tracking-[-0.01em]">Try asking</h2>
           <p className="mt-1 text-[13px] text-muted">Tap one, or type it your own way.</p>
           {TRY.map((g) => (
@@ -194,9 +194,9 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
               <div className="space-y-0.5">
                 {g.items.map(([cmd, hint]) => (
                   <button key={cmd} onClick={() => send(cmd)} disabled={busy}
-                    className="group block w-full rounded-xl px-2.5 py-1.5 text-left transition hover:bg-lime-soft disabled:opacity-50">
-                    <span className="block text-[13.5px] text-ink group-hover:text-olive-deep">{cmd}</span>
-                    <span className="block text-[11.5px] leading-tight text-faint">{hint}</span>
+                    title={hint} className="group flex w-full items-baseline justify-between gap-3 rounded-xl px-2.5 py-1.5 text-left transition hover:bg-lime-soft disabled:opacity-50">
+                    <span className="min-w-0 truncate text-[13.5px] text-ink group-hover:text-olive-deep">{cmd}</span>
+                    <span className="shrink-0 text-[11.5px] text-faint">{hint.length > 22 ? hint.split(',')[0] : hint}</span>
                   </button>
                 ))}
               </div>
@@ -207,7 +207,7 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
           <h2 className="text-[15px] font-medium">It never emails a founder</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed">Drafts open in your own inbox. You press send, then tell it <em>sent</em> and it tracks the follow-up.</p>
         </div>
-        <details className="group rounded-[24px] border border-line bg-surface p-5 text-[13px] text-muted">
+        <details className="group mt-auto border-t border-line pt-4 text-[13px] text-muted">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
             On your phone
             <span aria-hidden className="grid size-6 place-items-center rounded-full border border-line text-[13px] text-muted transition group-open:rotate-45">+</span>
