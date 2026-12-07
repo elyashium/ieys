@@ -92,7 +92,6 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
           <div className="rise mt-7 flex flex-wrap items-center justify-center gap-3 [animation-delay:.24s]">
             {hasProfile && <a href="#founders" className="rounded-full bg-olive px-6 py-3 text-[15px] font-medium text-hero shadow-[0_10px_30px_-12px_var(--olive)] transition hover:bg-olive-deep">See your founders</a>}
             <button onClick={toStart} className={hasProfile ? 'rounded-full border border-line bg-surface/70 px-6 py-3 text-[15px] text-ink backdrop-blur transition hover:border-ink' : 'rounded-full bg-olive px-6 py-3 text-[15px] font-medium text-hero shadow-[0_10px_30px_-12px_var(--olive)] transition hover:bg-olive-deep'}>{hasProfile ? 'Upload a new CV' : 'Start with your CV'}</button>
-            <a href="#how" className="rounded-full border border-line bg-surface/70 px-6 py-3 text-[15px] text-ink backdrop-blur transition hover:border-ink">How it works</a>
           </div>
         </div>
 

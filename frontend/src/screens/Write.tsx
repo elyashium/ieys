@@ -47,6 +47,7 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
   const [meInput, setMeInput] = useState(me?.email ?? '')
   const [sentStep, setSentStep] = useState<'idle' | 'opened' | 'logged'>('idle')
   const [more, setMore] = useState(false)
+  const [tab, setTab] = useState<string>('angle')
   const [phase, setPhase] = useState('loading')
   const [msg, setMsg] = useState<{ ok: boolean; text: string; href?: string } | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -136,125 +137,150 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
   const first = person?.person.name.split(' ')[0] ?? ''
   const score = person?.ranking?.score
 
+  const tabs = brief ? ([
+    ['angle', 'Your angle', I.spark, brief.brief.offers.length],
+    ['signals', 'Signals', I.pulse, brief.brief.signals.length],
+    ['problems', 'Hard problems', I.peak, brief.brief.challenges.length],
+  ] as const).filter((t) => t[3] > 0) : []
+  const shown = tabs.find((t) => t[0] === tab) ? tab : tabs[0]?.[0]
+
   return (
-    <div className="mx-auto w-full max-w-[1160px] px-4 pb-28 pt-6">
-      <button onClick={() => go('founders')} className="mb-5 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13.5px] text-muted hover:bg-sunken hover:text-ink">← all founders</button>
-      {person && (
-        <header className="mb-7 flex items-start gap-4">
-          <Initials name={person.person.name} size={60} className="mt-1" />
-          <div className="min-w-0">
-            <h1 className="font-serif text-[36px] leading-[1.05] md:text-[46px]">{person.person.name}</h1>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12.5px]">
-              <span className="rounded-full bg-them-soft px-2.5 py-0.5 font-medium text-them">{person.person.role}</span>
-              <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 font-medium">{s.name}</span>
-              {s.city && <span className="rounded-full border border-line px-2.5 py-0.5 text-muted">{s.city}</span>}
-              {score != null && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold">match {Math.round(score)}/100</span>}
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col px-4 pb-28 pt-3 font-display lg:h-[calc(100dvh-64px)] lg:pb-4">
+      {/* who */}
+      <header className="flex shrink-0 items-center gap-3 md:gap-4">
+        <button onClick={() => go('founders')} aria-label="All founders" title="All founders"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-[18px] text-muted transition hover:border-olive hover:text-ink">←</button>
+        {person && (
+          <>
+            <Initials name={person.person.name} size={46} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-[24px] font-medium leading-tight tracking-[-0.02em] md:text-[28px]">{person.person.name}</h1>
+                <span className="text-[14px] text-muted">{person.person.role}{s?.name ? `, ${s.name}` : ''}{s?.city ? ` in ${s.city}` : ''}</span>
+              </div>
+              {s?.one_liner && <p className="truncate text-[13.5px] text-faint">{s.one_liner}</p>}
             </div>
-            {s.one_liner && <p className="mt-2.5 max-w-[68ch] text-[15px] text-muted">{s.one_liner}</p>}
-          </div>
-        </header>
-      )}
+            {score != null && (
+              <span className="ticket hidden shrink-0 items-baseline bg-lime-soft px-4 py-1.5 text-[22px] font-medium tracking-[-0.03em] text-olive-deep [--notch:6px] sm:inline-flex">
+                {Math.round(score)}<span className="ml-0.5 text-[11.5px] font-normal tracking-normal opacity-60">/100 match</span>
+              </span>
+            )}
+          </>
+        )}
+      </header>
 
       {phase !== 'ready' && (
-        <div className="flex flex-col items-center rounded-3xl border border-dashed border-line bg-surface py-16 text-center">
-          <Eyes size={70} />
-          <p className="mt-4 font-serif text-[26px]">{phase === 'researching' ? `Reading ${s?.name ?? 'their'} pages…` : phase === 'writing' ? 'Writing your pitch…' : 'Loading…'}</p>
-          <p className="mt-1 text-[13px] text-faint">{phase === 'researching' ? 'their site, product pages, YC listing and GitHub, politely' : 'checking every sentence against the research'}</p>
+        <div className="grid flex-1 place-items-center py-20 text-center lg:py-0">
+          <div>
+            <Eyes size={110} className="mx-auto text-ink" />
+            <p className="mt-5 text-[24px] font-medium tracking-[-0.015em]">{phase === 'researching' ? `Reading ${s?.name ?? 'their'} pages…` : phase === 'writing' ? 'Writing your pitch…' : 'Loading…'}</p>
+            <p className="mt-1.5 text-[14px] text-muted">{phase === 'researching' ? 'Their site, product pages, YC listing and GitHub, politely.' : 'Checking every sentence against the research.'}</p>
+          </div>
         </div>
       )}
 
       {phase === 'ready' && (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+        <div className="mt-4 grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           {/* research */}
-          <section className="min-w-0 space-y-4">
-            {brief && (
+          <section className="flex min-h-0 flex-col overflow-hidden rounded-[24px] border border-line bg-surface">
+            {brief ? (
               <>
-                <div className="rounded-2xl border border-line bg-surface p-5">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <Label tone="ink">What they're building</Label>
-                    <span className="rounded-full bg-sunken px-2 py-0.5 text-[11px] text-faint">{brief.origin === 'model' ? brief.model : 'no model'} · {brief.pages_read} sources</span>
+                <div className="shrink-0 space-y-3 border-b border-line p-5">
+                  <div className="flex items-start gap-3">
+                    <Icon>{I.box}</Icon>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] text-faint">What they build</span>
+                        <span className="inline-flex items-center gap-1 text-[12px] text-faint" title={brief.origin === 'model' ? `Brief written by ${brief.model}` : 'Brief from the template (no model)'}>
+                          <span className="size-3.5">{I.link}</span>{brief.pages_read} sources
+                        </span>
+                      </div>
+                      <p className="mt-0.5 line-clamp-3 text-[15px] leading-snug">{brief.brief.product}</p>
+                    </div>
                   </div>
-                  <p className="text-[16px] leading-snug">{brief.brief.product}</p>
                   {brief.brief.customers && (
-                    <p className="mt-2.5 text-[13px] text-muted"><span className="mr-1.5 rounded bg-sunken px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-faint">for</span>{brief.brief.customers}</p>
+                    <div className="flex items-start gap-3">
+                      <Icon>{I.users}</Icon>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[12.5px] text-faint">Who buys it</span>
+                        <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-muted">{brief.brief.customers}</p>
+                      </div>
+                    </div>
                   )}
                 </div>
-
-                {(brief.brief.signals.length > 0 || brief.brief.challenges.length > 0) && (
-                  <div className="rounded-2xl border border-line bg-surface p-5">
-                    <Points title="Signals" tone="them" items={brief.brief.signals} snip={snip} />
-                    <Points title="Hard problems" tone="warn" items={brief.brief.challenges} snip={snip} />
+                {tabs.length > 0 && (
+                  <div role="tablist" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-3 py-2">
+                    {tabs.map(([id, label, icon, n]) => (
+                      <button key={id} role="tab" aria-selected={shown === id} onClick={() => setTab(id)}
+                        className={cx('flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition', shown === id ? 'bg-lime-soft text-olive-deep' : 'text-muted hover:text-ink')}>
+                        <span className="size-4 shrink-0">{icon}</span><span>{label}</span>
+                        <span className={cx('rounded-full px-1.5 text-[11px]', shown === id ? 'bg-hero/70' : 'bg-sunken')}>{n}</span>
+                      </button>
+                    ))}
                   </div>
                 )}
-
-                {brief.brief.offers.length > 0 && (
-                  <div className="rounded-2xl border border-[color-mix(in_srgb,var(--marker)_45%,transparent)] bg-accent-soft/60 p-5">
-                    <Label tone="ink">What you could take on</Label>
-                    <ul className="mt-3 space-y-2.5">
+                <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-3">
+                  {shown === 'angle' && (
+                    <ul className="space-y-2">
                       {brief.brief.offers.map((o, i) => {
                         const m = brief.mine.find((x) => x.id === o.my_fact)
                         return (
-                          <li key={i} className="rounded-xl bg-surface/80 px-3.5 py-2.5 shadow-[0_1px_0_var(--line)]">
-                            <div className="text-[14px] font-medium leading-snug">{o.offer}</div>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
-                              <span>because</span>
-                              <span className="rounded-full bg-plum-soft px-2 py-0.5 text-plum">{m?.phrasing ?? o.because.replace(/^because\s+/i, '')}</span>
-                            </div>
+                          <li key={i} className="rounded-2xl bg-lime-soft/60 px-4 py-3">
+                            <p className="text-[14.5px] font-medium leading-snug">{o.offer}</p>
+                            <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
+                              <span className="size-3.5 text-olive">{I.check}</span>because
+                              <span className="rounded-full bg-surface px-2 py-0.5 text-ink">{m?.phrasing ?? o.because.replace(/^because\s+/i, '')}</span>
+                            </p>
                           </li>
                         )
                       })}
                     </ul>
-                  </div>
-                )}
-                {brief.dropped.length > 0 && <p className="px-1 text-[12px] text-faint">Dropped {brief.dropped.length} point(s) that had no valid source.</p>}
+                  )}
+                  {shown === 'signals' && <Points items={brief.brief.signals} snip={snip} tone="them" />}
+                  {shown === 'problems' && <Points items={brief.brief.challenges} snip={snip} tone="warn" />}
+                  {brief.dropped.length > 0 && <p className="px-2 pt-3 text-[12px] text-faint">Left out {brief.dropped.length} point{brief.dropped.length > 1 ? 's' : ''} with no valid source.</p>}
+                </div>
               </>
-            )}
+            ) : <p className="p-5 text-[14px] text-muted">No research yet.</p>}
           </section>
 
           {/* email */}
-          <section className="min-w-0 lg:sticky lg:top-4">
-            <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_18px_40px_-28px_rgb(0_0_0/0.35)]">
-              <div className="flex items-center justify-between gap-2 border-b border-line bg-sunken/60 px-5 py-2.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-faint">Draft{draft ? ` · rev ${draft.current.rev}` : ''}</span>
-                {report && (report.ok
-                  ? <span className="rounded-full bg-good-soft px-2.5 py-0.5 text-[11.5px] font-medium text-good">✓ every claim sourced · {report.words} words</span>
-                  : <span className="rounded-full bg-bad-soft px-2.5 py-0.5 text-[11.5px] font-medium text-bad">{report.errors.length} to fix · {report.words} words</span>)}
-              </div>
-              <div className="px-5">
-                <Row label="To">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={c?.address ? `${first}'s address, e.g. ${c.address}` : `${first}'s address`}
-                      className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-faint" aria-label={`${first}'s email address`} />
-                    {c?.label && c.label !== 'none' && (
-                      <span className={cx('shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_TONE[c.status] ?? 'bg-sunken text-muted')}>
-                        {({ verified: 'verified', published_named: 'published', catch_all: 'likely', pattern_supported: 'likely', pattern_guess: 'a guess', unknown: 'unchecked', invalid: 'rejected' } as Record<string, string>)[c.label] ?? c.label}
-                      </span>
-                    )}
-                  </div>
-                </Row>
-                <Row label="Subject">
-                  <input value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full bg-transparent font-serif text-[20px] leading-tight outline-none" />
-                </Row>
-                <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14}
-                  className="block w-full resize-y bg-transparent py-4 text-[15px] leading-[1.7] outline-none" />
-              </div>
-              {report && (!report.ok || report.warnings.some((w) => w.code === 'unsupported')) && (
-                <ul className="space-y-1 border-t border-line bg-bad-soft/40 px-5 py-3 text-[12.5px]">
-                  {report.errors.map((e, i) => <li key={i} className="text-bad">✕ {e.message}</li>)}
-                  {report.warnings.filter((w) => w.code === 'unsupported').map((w, i) => <li key={i} className="text-warn">! {w.message}</li>)}
-                </ul>
-              )}
+          <section className="flex min-h-[520px] flex-col overflow-hidden rounded-[24px] border border-line bg-surface shadow-[0_30px_60px_-45px_rgba(40,40,90,.55)] lg:min-h-0">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-5 py-2.5">
+              <span className="flex items-center gap-2 text-[13px] text-muted"><span className="size-4">{I.mail}</span>Draft{draft ? `, version ${draft.current.rev}` : ''}</span>
+              {report && (report.ok
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-good-soft px-2.5 py-0.5 text-[12px] text-good"><span className="size-3.5">{I.check}</span>Every claim sourced, {report.words} words</span>
+                : <span className="rounded-full bg-bad-soft px-2.5 py-0.5 text-[12px] text-bad">{report.errors.length} to fix, {report.words} words</span>)}
             </div>
-            {msg && <p className={cx('mt-3 rounded-xl px-3.5 py-2.5 text-[13px]', msg.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>
-              {msg.text}{msg.href && <> <a href={msg.href} download className="font-semibold underline underline-offset-2">Download .eml</a></>}</p>}
-            <p className="mt-3 px-1 text-[12px] leading-relaxed text-faint">ieys never sends for you. “Open in my inbox” puts this draft in your own Gmail, Outlook or mail app, so it goes out from your address when you press Send there.</p>
-          </section>
-        </div>
-      )}
-
-      {phase === 'ready' && draft && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--hero)_88%,transparent)] pb-[env(safe-area-inset-bottom)] font-display backdrop-blur">
-          <div className="mx-auto flex w-full max-w-[1160px] items-center gap-2 px-3 py-2.5 sm:px-4">
+            <div className="shrink-0 px-5">
+              <Row label="To">
+                <div className="flex min-w-0 items-center gap-2">
+                  <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={c?.address ? `${first}'s address, e.g. ${c.address}` : `${first}'s address`}
+                    className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-faint" aria-label={`${first}'s email address`} />
+                  {c?.label && c.label !== 'none' && (
+                    <span className={cx('shrink-0 rounded-full px-2 py-0.5 text-[11.5px]', STATUS_TONE[c.status] ?? 'bg-sunken text-muted')}>
+                      {({ verified: 'verified', published_named: 'published', catch_all: 'likely', pattern_supported: 'likely', pattern_guess: 'a guess', unknown: 'unchecked', invalid: 'rejected' } as Record<string, string>)[c.label] ?? c.label}
+                    </span>
+                  )}
+                </div>
+              </Row>
+              <Row label="Subject">
+                <input value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full bg-transparent text-[16px] font-medium leading-tight outline-none" />
+              </Row>
+            </div>
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} aria-label="Email body"
+              className="min-h-[260px] flex-1 resize-none bg-transparent px-5 py-4 text-[15px] leading-[1.65] outline-none lg:min-h-0" />
+            {report && (!report.ok || report.warnings.some((w) => w.code === 'unsupported')) && (
+              <ul className="max-h-24 shrink-0 space-y-1 overflow-y-auto border-t border-line bg-warn-soft/50 px-5 py-2.5 text-[12.5px]">
+                {report.errors.map((e, i) => <li key={i} className="text-bad">✕ {e.message}</li>)}
+                {report.warnings.filter((w) => w.code === 'unsupported').map((w, i) => <li key={i} className="text-warn">! {w.message}</li>)}
+              </ul>
+            )}
+            {msg && <p className={cx('shrink-0 border-t border-line px-5 py-2 text-[13px]', msg.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>
+              {msg.text}{msg.href && <> <a href={msg.href} download className="font-medium underline underline-offset-2">Download .eml</a></>}</p>}
+            {draft && (
+              <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-line bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:bg-surface lg:pb-0">
+                <div className="mx-auto flex w-full items-center gap-2 px-3 py-2.5 sm:px-4" title="ieys never sends for you. This opens the draft in your own Gmail, Outlook or mail app.">
             {asking ? (
               <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e) => { e.preventDefault(); saveMe() }}>
                 <input autoFocus type="email" required value={meInput} onChange={(e) => setMeInput(e.target.value)} placeholder="Your email, e.g. you@gmail.com"
@@ -297,46 +323,60 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
                 </div>
               </>
             )}
-          </div>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       )}
     </div>
   )
 }
 
-function Label({ children, tone }: { children: ReactNode; tone: 'ink' | 'them' | 'warn' }) {
-  const dot = tone === 'them' ? 'bg-them' : tone === 'warn' ? 'bg-warn' : 'bg-marker'
-  return <h3 className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted"><span className={cx('size-2 rounded-full', dot)} />{children}</h3>
+/** Small line icons on a 24px grid, drawn with currentColor. */
+const svg = (d: ReactNode) => <svg viewBox="0 0 24 24" className="size-full" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
+const I = {
+  box: svg(<><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="m3 8 9 5 9-5M12 13v8" /></>),
+  users: svg(<><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5" /><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 14.8c1.5.6 2.5 2 3 4.2" /></>),
+  pulse: svg(<path d="M3 12h4l2.5-6 5 12 2.5-6h4" />),
+  peak: svg(<><path d="m3 19 6.5-11 4 6.5L16 11l5 8z" /><path d="m8 10.5 1.5 1.5 1.5-1.5" /></>),
+  spark: svg(<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z" />),
+  link: svg(<><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>),
+  check: svg(<path d="m5 12.5 4.5 4.5L19 7.5" />),
+  mail: svg(<><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></>),
+}
+
+function Icon({ children }: { children: ReactNode }) {
+  return <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-lime-soft p-1.5 text-olive-deep">{children}</span>
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex items-center gap-3 border-b border-line py-3">
-      <span className="w-14 shrink-0 text-[12.5px] text-faint">{label}</span>
+    <label className="flex items-center gap-3 border-b border-line py-2.5">
+      <span className="w-14 shrink-0 text-[13px] text-faint">{label}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </label>
   )
 }
 
-function Points({ title, tone, items, snip }: { title: string; tone: 'them' | 'warn'; items: { point: string; source: string }[]; snip: (id: string) => Snip | undefined }) {
-  if (!items.length) return null
-  const rule = tone === 'them' ? 'border-them/50' : 'border-warn/50'
+function Points({ items, snip, tone }: { items: { point: string; source: string }[]; snip: (id: string) => Snip | undefined; tone: 'them' | 'warn' }) {
   const pill = tone === 'them' ? 'bg-them-soft text-them' : 'bg-warn-soft text-warn'
+  const dot = tone === 'them' ? 'bg-them' : 'bg-warn'
   return (
-    <div className="mb-4 last:mb-0">
-      <Label tone={tone}>{title}</Label>
-      <ul className="mt-2.5 space-y-2">
-        {items.map((it, i) => {
-          const s = snip(it.source)
-          return (
-            <li key={i} className={cx('border-l-2 pl-3 text-[13.5px] leading-snug', rule)}>
+    <ul className="divide-y divide-line">
+      {items.map((it, i) => {
+        const s = snip(it.source)
+        return (
+          <li key={i} className="flex gap-3 px-2 py-2.5 text-[14px] leading-snug">
+            <span aria-hidden className={cx('mt-2 size-1.5 shrink-0 rounded-full', dot)} />
+            <span className="min-w-0">
               {it.point}{' '}
-              {s ? <a href={s.url} target="_blank" rel="noreferrer" title={s.text} className={cx('ml-0.5 inline-block whitespace-nowrap rounded px-1.5 py-px align-[1px] text-[10.5px] font-medium hover:underline', pill)}>{host(s.url)}</a>
-                : <span className="text-[11px] text-faint">{it.source}</span>}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+              {s ? <a href={s.url} target="_blank" rel="noreferrer" title={s.text} className={cx('ml-0.5 inline-block whitespace-nowrap rounded-full px-2 py-px align-[1px] text-[11px] hover:underline', pill)}>{host(s.url)}</a>
+                : <span className="text-[11.5px] text-faint">{it.source}</span>}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

@@ -55,7 +55,7 @@ export default function App() {
 
   if (page === 'home' || page === 'founders' || page === 'write' || page === 'chat') {
     return (
-      <div className={cx(page === 'chat' ? 'md:h-[100dvh] md:overflow-hidden' : 'min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
+      <div className={cx(page === 'chat' ? 'md:h-[100dvh] md:overflow-hidden' : page === 'write' ? 'min-h-screen lg:h-[100dvh] lg:overflow-hidden' : 'min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
         {!landing && (
           <div className="sticky top-0 z-30 flex justify-center px-3 pt-3">
             <PillNav>
@@ -67,7 +67,7 @@ export default function App() {
             </PillNav>
           </div>
         )}
-        {health?.public && !landing && page !== 'chat' && (
+        {health?.public && !landing && page !== 'chat' && page !== 'write' && (
           <p className="mx-auto mt-3 max-w-[760px] px-4 text-center font-display text-[12.5px] text-faint">
             Online version: your CV stays in a private workspace for this browser and is deleted after 2 days idle.
             {health.provider === 'groq' ? ' Research and drafts are written with Groq.' : ''} ieys never sends email; you send from your own inbox.
