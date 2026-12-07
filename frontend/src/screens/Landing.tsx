@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Wordmark } from '../brand'
 
 /**
@@ -127,37 +127,8 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
         </div>
       </section>
 
-      {/* steps */}
-      <section id="how" className="relative scroll-mt-6 overflow-hidden px-4 pb-20 pt-20 md:pt-28">
-        <Cloud className="absolute -left-24 top-10 w-[320px] opacity-90 md:w-[480px]" />
-        <Cloud flip className="absolute -right-16 top-[46%] hidden w-[300px] md:block" />
-        <div aria-hidden className="absolute inset-y-0 left-[3%] hidden border-l border-line md:block" />
-        <div aria-hidden className="absolute inset-y-0 right-[3%] hidden border-l border-line md:block" />
-        <div className="relative mx-auto max-w-[1120px]">
-          <div className="reveal text-center">
-            <span className="inline-block rounded-full bg-lime-soft px-3.5 py-1.5 text-[13.5px] font-medium text-olive-deep">You stay in the loop</span>
-            <h2 className="mx-auto mt-5 max-w-[620px] text-[34px] font-medium leading-[1.08] tracking-[-0.025em] md:text-[52px]">
-              ieys drafts. You decide what goes out.
-            </h2>
-          </div>
-          <ol className="mt-14 grid gap-12 md:mt-20 md:grid-cols-3 md:gap-8">
-            {STEPS.map((s, i) => (
-              <li key={s.n} style={{ transitionDelay: `${i * 140}ms` }} className="reveal flex items-end gap-4 md:block">
-                <span aria-hidden className={`block shrink-0 text-[120px] font-semibold leading-[.8] tracking-[-0.06em] md:text-[220px] ${s.tone}`}>{s.n}</span>
-                <div className="md:mt-6">
-                  <h3 className="text-[22px] font-medium tracking-[-0.015em] md:text-[26px]"><span className="sr-only">Step {s.n}: </span>{s.title}</h3>
-                  <p className="mt-2 max-w-[340px] text-[15px] leading-relaxed text-muted">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <ul className="mt-16 flex flex-wrap justify-center gap-2.5 text-[13.5px]">
-            {[online ? 'Online, it never sends email. You send from your own inbox.' : 'It sends only to your own test address.', 'It never opens LinkedIn.', "It never invents a fact about you or them."].map((t) => (
-              <li key={t} className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-muted">{t}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* steps: pinned on desktop, the numbers slide left and fold into columns as you scroll */}
+      <Steps online={online} />
 
       {/* start: the form floats over a second, smaller valley */}
       <section id="start" className="relative scroll-mt-4 overflow-hidden bg-[linear-gradient(var(--hero),var(--sky))] pt-20 md:pt-28">
@@ -195,6 +166,153 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
         </div>
       </footer>
     </div>
+  )
+}
+
+const PROMISES = (online: boolean) => [online ? 'Online, it never sends email. You send from your own inbox.' : 'It sends only to your own test address.', 'It never opens LinkedIn.', 'It never invents a fact about you or them.']
+
+function StepsIntro() {
+  return (
+    <div className="text-center">
+      <span className="inline-block rounded-full bg-lime-soft px-3.5 py-1.5 text-[13.5px] font-medium text-olive-deep">You stay in the loop</span>
+      <h2 className="mx-auto mt-5 max-w-[620px] text-[34px] font-medium leading-[1.08] tracking-[-0.025em] md:text-[52px]">
+        ieys drafts. You decide what goes out.
+      </h2>
+    </div>
+  )
+}
+
+/**
+ * Desktop: the section is three screens tall and its inner frame sticks to the viewport. Scroll position p runs
+ * 0 to 2 (one unit per step). The active numeral sits large with its text beside it, the next one peeks in from
+ * the right edge, and finished numerals slide left into narrow columns that clip them at a thin rule.
+ * Phones and reduced motion get the plain stacked list.
+ */
+function Steps({ online }: { online: boolean }) {
+  const [pinned, setPinned] = useState(false)
+  const sec = useRef<HTMLElement>(null)
+  const nums = useRef<(HTMLDivElement | null)[]>([])
+  const texts = useRef<(HTMLDivElement | null)[]>([])
+  const rules = useRef<(HTMLDivElement | null)[]>([])
+  const puff = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px)')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const pick = () => setPinned(wide.matches && !still.matches)
+    pick()
+    wide.addEventListener('change', pick)
+    return () => wide.removeEventListener('change', pick)
+  }, [])
+
+  useEffect(() => {
+    if (!pinned) return
+    let raf = 0
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+    const tick = () => {
+      raf = 0
+      const el = sec.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      const W = el.clientWidth
+      const t = clamp(-r.top / Math.max(1, r.height - vh), 0, 1)
+      const p = clamp(t * 2.5 - 0.25, 0, 2)                          // a little hold at both ends
+      const widths = nums.current.map((n) => (n?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0)
+      const numW = Math.max(...widths)
+      const L = W * 0.03
+      const C = numW * 0.5                                           // a folded column
+      const G = W * 0.05
+      const active = (i: number) => L + i * C + G
+      nums.current.forEach((n, i) => {
+        if (!n) return
+        const d = p - i
+        const own = widths[i] || numW
+        let x: number, w: number
+        if (d >= 1) { x = L + i * C; w = C }
+        else if (d >= 0) { const e = d * d * (3 - 2 * d); x = lerp(active(i), L + i * C, e); w = lerp(own, C, e) }
+        else { x = active(i) + -d * (W - active(i) - own * 0.38); w = own }
+        n.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`
+        n.style.width = `${w.toFixed(1)}px`
+        const tx = texts.current[i]
+        if (tx) {
+          tx.style.transform = `translate3d(${(x + w + 28).toFixed(1)}px, ${(Math.abs(d) * 30).toFixed(1)}px, 0)`
+          tx.style.opacity = String(clamp(1 - Math.abs(d) * 2.4, 0, 1))
+        }
+        const rule = rules.current[i]
+        if (rule) { rule.style.transform = `translateX(${(L + (i + 1) * C).toFixed(1)}px)`; rule.style.opacity = String(clamp(d * 1.5, 0, 1)) }
+      })
+      if (puff.current) {
+        const i = Math.round(p)
+        puff.current.style.transform = `translate3d(${(active(i) + numW * 1.05 + (p - i) * -120).toFixed(1)}px, ${(-12 + Math.sin(p * 2.4) * 10).toFixed(1)}px, 0)`
+      }
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    tick()
+    document.fonts?.ready.then(tick)
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [pinned])
+
+  if (!pinned) {
+    return (
+      <section id="how" className="relative scroll-mt-6 overflow-x-clip px-4 pb-20 pt-20">
+        <Cloud className="absolute -left-24 top-10 w-[320px] opacity-90" />
+        <div className="relative mx-auto max-w-[1120px]">
+          <div className="reveal"><StepsIntro /></div>
+          <ol className="mt-14 grid gap-12">
+            {STEPS.map((s, i) => (
+              <li key={s.n} style={{ transitionDelay: `${i * 140}ms` }} className="reveal flex items-end gap-4">
+                <span aria-hidden className={`block shrink-0 text-[120px] font-semibold leading-[.8] tracking-[-0.06em] ${s.tone}`}>{s.n}</span>
+                <div>
+                  <h3 className="text-[22px] font-medium tracking-[-0.015em]"><span className="sr-only">Step {s.n}: </span>{s.title}</h3>
+                  <p className="mt-2 max-w-[340px] text-[15px] leading-relaxed text-muted">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Promises online={online} />
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section id="how" ref={sec} className="relative h-[320vh] overflow-x-clip">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <Cloud className="absolute -left-24 top-8 w-[460px] opacity-95" />
+        <div aria-hidden className="absolute inset-y-[8%] left-[3%] border-l border-line" />
+        {STEPS.map((_, i) => (
+          <div key={i} aria-hidden ref={(e) => { rules.current[i] = e }} className="absolute inset-y-[8%] left-0 border-l border-line opacity-0" />
+        ))}
+        <div className="relative z-10 pt-[9vh]"><StepsIntro /></div>
+        <div ref={puff} aria-hidden className="pointer-events-none absolute left-0 top-[44%] w-[260px]"><Cloud className="w-full" /></div>
+        <ol className="absolute inset-x-0 bottom-[10vh] top-[42%]">
+          {STEPS.map((s, i) => (
+            <li key={s.n}>
+              <div ref={(e) => { nums.current[i] = e }} aria-hidden className="absolute bottom-0 left-0 overflow-x-clip overflow-y-visible will-change-transform">
+                <span className={`block w-max pr-[0.04em] font-semibold leading-[.8] tracking-[-0.06em] ${s.tone}`} style={{ fontSize: 'min(30vw, 46vh)' }}>{s.n}</span>
+              </div>
+              <div ref={(e) => { texts.current[i] = e }} className="absolute bottom-0 left-0 w-[min(380px,30vw)] will-change-transform">
+                <h3 className="text-[28px] font-medium tracking-[-0.015em]"><span className="sr-only">Step {s.n}: </span>{s.title}</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="absolute inset-x-0 bottom-[3vh] px-4"><Promises online={online} small /></div>
+      </div>
+    </section>
+  )
+}
+
+function Promises({ online, small = false }: { online: boolean; small?: boolean }) {
+  return (
+    <ul className={`flex flex-wrap justify-center gap-2.5 text-[13.5px] ${small ? '' : 'mt-16'}`}>
+      {PROMISES(online).map((t) => <li key={t} className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-muted">{t}</li>)}
+    </ul>
   )
 }
 
