@@ -185,6 +185,21 @@ CREATE TABLE IF NOT EXISTS voice_suggestions (
   created_at TEXT DEFAULT (datetime('now'))
 );
 
+-- chat channel (web, sms, whatsapp): one row per sender with the conversation state, plus a message log
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  sender TEXT PRIMARY KEY,          -- "web", "twilio:whatsapp:+91...", "wa:91..."
+  state_json TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id INTEGER PRIMARY KEY,
+  sender TEXT NOT NULL,
+  direction TEXT NOT NULL CHECK (direction IN ('in','out')),
+  text TEXT NOT NULL,
+  at TEXT DEFAULT (datetime('now'))
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(kind, ref_id UNINDEXED, name, body);
 """
 

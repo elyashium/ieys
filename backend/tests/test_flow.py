@@ -8,6 +8,7 @@ def _people(client):
 def test_full_journey_without_a_model(client, confirmed):
     assert client.get("/api/health").json()["llm"] is False
     target = next(p for p in _people(client) if p["company"] == "Bolna AI")
+    contacted_before = client.get("/api/outreach").json()["stats"]["founders_contacted"]
     d = client.post("/api/drafts", json={"person_id": target["person_id"]}).json()
     cur = d["current"]
     assert cur["origin"] == "template" and cur["report"]["ok"], cur["report"]
@@ -23,7 +24,7 @@ def test_full_journey_without_a_model(client, confirmed):
     rows = client.get("/api/outreach").json()
     row = next(r for r in rows["rows"] if r["id"] == target["person_id"])
     assert row["status"] == "previewed"
-    assert rows["stats"]["founders_contacted"] == 0          # a preview is not contact
+    assert rows["stats"]["founders_contacted"] == contacted_before          # a preview is not contact
 
     client.post(f"/api/drafts/{d['id']}/mark-sent", json={"kind": "marked_sent", "detail": "sent from gmail"})
     row = next(r for r in client.get("/api/outreach").json()["rows"] if r["id"] == target["person_id"])

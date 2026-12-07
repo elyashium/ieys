@@ -8,18 +8,18 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, db, delivery, ledger, llm, matching, outreach, profile, services
+from . import channels, chat, config, db, ledger, llm, matching, outreach, profile, services
 
 config.ensure_runtime()
 with db.tx() as _c:
     db.init(_c)          # adds runtime tables to the copied seed (idempotent)
 
-app = FastAPI(title="coldreach", version="0.1")
+app = FastAPI(title="ieys", version="0.2")
 
 
 def con():
@@ -203,29 +203,18 @@ def save_draft(did: int, body: EditIn):
 def send_test(did: int):
     """Validates the exact saved revision, then dry-writes a .eml or sends it to TEST_RECIPIENT only."""
     with con() as c:
-        detail = services.draft_detail(c, did)
-        cur = detail["current"]
-        rep = services.check(c, did, cur["subject"], cur["body"])
-        if not rep["ok"]:
-            raise HTTPException(422, {"message": "fix the errors before creating a test email", "report": rep})
-        pv = services.active_profile(c)
-        p = detail["person"]
         try:
-            res = delivery.deliver(cur["subject"], cur["body"], f"{p['name']} ({p['company']})", p["slug"],
-                                   (pv or {}).get("kernel", {}).get("name", ""))
-        except delivery.SendGuardError as e:
+            return services.test_send(c, did)
+        except services.SendBlocked as e:
+            if e.report:
+                raise HTTPException(422, {"message": str(e), "report": e.report})
             raise HTTPException(400, str(e))
-        outreach.add_event(c, p["id"], res["kind"], cur["id"], res["detail"], res["eml_path"])
-        return res | {"draft": services.draft_detail(c, did)}
 
 
 @app.post("/api/drafts/{did}/mark-sent")
 def mark_sent(did: int, body: EventIn | None = None):
     with con() as c:
-        detail = services.draft_detail(c, did)
-        outreach.add_event(c, detail["person"]["id"], "marked_sent", detail["current"]["id"],
-                           (body.detail if body else "") or "sent by me from my own mail client")
-        return services.draft_detail(c, did)
+        return services.mark_sent(c, did, body.detail if body else "")
 
 
 @app.get("/api/drafts/{did}/trace")
@@ -319,6 +308,71 @@ def data_summary():
             s["themes"] = db.unj(s.pop("themes_json"))
         return {"summary": study["summary"] if study else None, "ran_at": study["ran_at"] if study else None,
                 "startups": startups}
+
+
+# --- chat: web, SMS and WhatsApp all reach chat.handle() -------------------------------------------------------
+class ChatIn(BaseModel):
+    text: str
+
+
+@app.get("/api/chat")
+def chat_history():
+    with con() as c:
+        return {"messages": chat.history(c, "web"), "channels": channels.status()}
+
+
+@app.post("/api/chat")
+def chat_message(body: ChatIn):
+    with con() as c:
+        return {"replies": chat.handle(c, "web", body.text)}
+
+
+@app.post("/api/chat/cv")
+async def chat_cv(file: UploadFile = File(...)):
+    data = await file.read()
+    with con() as c:
+        return {"replies": chat.handle_cv_pdf(c, "web", data, file.filename or "cv.pdf")}
+
+
+@app.delete("/api/chat")
+def chat_reset():
+    with con() as c:
+        chat.reset(c, "web")
+        return {"ok": True}
+
+
+@app.post("/webhooks/twilio")
+async def twilio_webhook(request: Request):
+    """Point a Twilio number's (or the WhatsApp sandbox's) "when a message comes in" URL here."""
+    if not config.env("TWILIO_AUTH_TOKEN"):
+        raise HTTPException(503, "twilio channel is off: set TWILIO_AUTH_TOKEN and CHAT_ALLOWED_SENDERS in .env")
+    params = {k: str(v) for k, v in (await request.form()).items()}
+    base = config.env("PUBLIC_BASE_URL").rstrip("/")
+    url = f"{base}/webhooks/twilio" if base else str(request.url)     # behind a tunnel, Twilio signs the public URL
+    if not channels.twilio_signature_ok(url, params, request.headers.get("X-Twilio-Signature", "")):
+        raise HTTPException(403, "bad signature")
+    return Response(channels.twiml(channels.twilio_incoming(params)), media_type="application/xml")
+
+
+@app.get("/webhooks/whatsapp")
+def whatsapp_verify(request: Request):
+    """Meta's one-time check when you register the webhook URL."""
+    q = request.query_params
+    token = config.env("WHATSAPP_VERIFY_TOKEN")
+    if token and q.get("hub.mode") == "subscribe" and q.get("hub.verify_token") == token:
+        return PlainTextResponse(q.get("hub.challenge", ""))
+    raise HTTPException(403)
+
+
+@app.post("/webhooks/whatsapp")
+async def whatsapp_webhook(request: Request, tasks: BackgroundTasks):
+    if not channels.status()["whatsapp_cloud"]:
+        raise HTTPException(503, "whatsapp channel is off: set the WHATSAPP_* values in .env")
+    raw = await request.body()
+    if not channels.meta_signature_ok(raw, request.headers.get("X-Hub-Signature-256", "")):
+        raise HTTPException(403, "bad signature")
+    tasks.add_task(channels.whatsapp_incoming, await request.json())
+    return {"ok": True}
 
 
 # --- frontend -------------------------------------------------------------------------------------------------

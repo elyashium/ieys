@@ -5,7 +5,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-RUNTIME = Path(tempfile.mkdtemp(prefix="coldreach-test-"))
+RUNTIME = Path(tempfile.mkdtemp(prefix="ieys-test-"))
 os.environ["RUNTIME_DIR"] = str(RUNTIME)
 os.environ["LLM_ENABLED"] = "off"          # tests must be deterministic and must not need Ollama
 os.environ["SEND_MODE"] = "dry"

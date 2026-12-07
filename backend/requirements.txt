@@ -7,3 +7,4 @@ httpx==0.29.0
 PyYAML==6.0.4
 langgraph==1.2.25
 pytest==9.2.0
+ormsgpack==1.12.2       # langgraph dependency; 1.13.1's DLL is blocked by Windows Application Control on the build machine

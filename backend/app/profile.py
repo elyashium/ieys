@@ -134,8 +134,10 @@ def parse(pages: list[str], links: list[dict] | None = None) -> dict:
     head_text = " ".join(l for _, l in header)
     if m := PHONE.search(head_text):
         facts.append(_fact("phone", re.sub(r"\s+", " ", m.group(1)).strip(), 1, "header", m.group(1)))
-    if m := re.search(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+)?),\s*(India|[A-Z]{2})\b", head_text):
-        facts.append(_fact("location", m.group(1), 1, "header", m.group(0)))
+    for _, line in header:       # per line, so the end of the name line cannot join the city ("Singh Noida")
+        if m := re.search(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+)?),\s*(India|[A-Z]{2})\b", line):
+            facts.append(_fact("location", m.group(1), 1, "header", m.group(0)))
+            break
     seen_urls = set()
     head_tokens = set(re.findall(r"[a-z0-9]{3,}", head_text.lower()))
     for ln in links:

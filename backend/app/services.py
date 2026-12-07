@@ -6,7 +6,7 @@ import re
 import sqlite3
 from typing import Any
 
-from . import config, db, drafting, ledger, matching
+from . import config, db, delivery, drafting, ledger, matching, outreach
 from .profile import compile_kernel
 from .validation import validate
 
@@ -140,6 +140,38 @@ def save_edit(con: sqlite3.Connection, draft_id: int, subject: str, body: str) -
     isolation = {"checked": len(before), "unchanged": before == after}
     suggestions = suggest_voice_rules(con)
     return draft_detail(con, draft_id) | {"isolation": isolation, "saved": True, "new_suggestions": suggestions}
+
+
+class SendBlocked(Exception):
+    """The current revision failed a check, or the send guard refused. `report` holds the validator output."""
+    def __init__(self, message: str, report: dict | None = None):
+        super().__init__(message)
+        self.report = report
+
+
+def test_send(con: sqlite3.Connection, draft_id: int) -> dict:
+    """Validate the saved revision, then write a .eml (dry) or send it to TEST_RECIPIENT only (test).
+    Used by the web screen and the chat bot, so both go through the same checks and the same guard."""
+    detail = draft_detail(con, draft_id)
+    cur = detail["current"]
+    rep = check(con, draft_id, cur["subject"], cur["body"])
+    if not rep["ok"]:
+        raise SendBlocked("fix the errors before creating a test email", rep)
+    pv = active_profile(con)
+    p = detail["person"]
+    try:
+        res = delivery.deliver(cur["subject"], cur["body"], f"{p['name']} ({p['company']})", p["slug"],
+                               (pv or {}).get("kernel", {}).get("name", ""))
+    except delivery.SendGuardError as e:
+        raise SendBlocked(str(e))
+    outreach.add_event(con, p["id"], res["kind"], cur["id"], res["detail"], res["eml_path"])
+    return res | {"draft": draft_detail(con, draft_id)}
+
+
+def mark_sent(con: sqlite3.Connection, draft_id: int, detail: str = "") -> dict:
+    d = draft_detail(con, draft_id)
+    outreach.add_event(con, d["person"]["id"], "marked_sent", d["current"]["id"], detail or "sent by me from my own mail client")
+    return draft_detail(con, draft_id)
 
 
 def current_revision(con, draft_id) -> dict:
