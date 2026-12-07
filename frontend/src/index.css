@@ -49,6 +49,10 @@
   --cloud-bottom: #c9c5f2;
   --glass: rgba(255, 255, 255, .22);
   --glass-line: rgba(255, 255, 255, .6);
+  --foot: #1c1e15;
+  --foot-ink: #f4f2e6;
+  --foot-glow: rgba(179, 195, 87, .55);
+  --foot-glow-2: rgba(246, 205, 184, .35);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -99,6 +103,10 @@
     --cloud-bottom: #3c3966;
     --glass: rgba(255, 255, 255, .06);
     --glass-line: rgba(255, 255, 255, .16);
+    --foot: #0f0f14;
+    --foot-ink: #f1ece1;
+    --foot-glow: rgba(179, 195, 87, .38);
+    --foot-glow-2: rgba(122, 85, 104, .45);
     color-scheme: dark;
   }
 }
@@ -130,6 +138,8 @@
   --color-lime: var(--lime);
   --color-lime-soft: var(--lime-soft);
   --color-hero: var(--hero);
+  --color-foot: var(--foot);
+  --color-foot-ink: var(--foot-ink);
   --font-display: "Instrument Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
