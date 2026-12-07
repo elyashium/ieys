@@ -12,7 +12,7 @@ import Home from './screens/Home'
 import Write from './screens/Write'
 import Settings from './screens/Settings'
 import { Wordmark } from './brand'
-import { Footer, NavLink, PillNav, ThemeToggle } from './screens/Landing'
+import { NavLink, PillNav, ThemeToggle } from './screens/Landing'
 
 type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null; public?: boolean; provider?: string }
 
@@ -83,8 +83,7 @@ export default function App() {
         {(page === 'home' || page === 'founders') && <Home view={page} go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {page === 'chat' && <Chat onProfile={refreshHealth} />}
-        {page === 'tracker' && <main className="mx-auto max-w-6xl px-4 pt-6 md:px-8"><Tracker go={go} /></main>}
-        {(page === 'founders' || page === 'tracker') && <Footer onSettings={() => setShowSettings(true)} workbench={!pub} />}
+        {page === 'tracker' && <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:px-8"><Tracker go={go} /></main>}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>
     )
@@ -141,7 +140,6 @@ export default function App() {
         {page === 'tracker' && <Tracker go={go} />}
         {page === 'inspector' && <Inspector draftId={route[1] === 'draft' ? Number(route[2]) : undefined} />}
         {page === 'data' && <Data />}
-        <div className="-mx-4 mt-10 md:-mx-8"><Footer onSettings={() => setShowSettings(true)} workbench /></div>
       </main>
     </div>
   )

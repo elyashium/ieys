@@ -7,15 +7,31 @@ Commands are matched with plain rules, not a model, so every reply can be explai
 A conversation is a small state machine stored per sender:
 
     idle --(paste CV / send PDF)--> confirm --yes--> q1 -> q2 -> q3 --> idle (profile saved)
-    idle: matches | more | <n> | draft <n> | send | edit ... | skip | sent | replied | status | help
+    idle: matches [in <city>] [<theme>] | more | <n or name> | draft <n or name> | research | rewrite
+          | send | edit ... | skip | sent | replied | status | me | help
+
+Every reply is plain text, so SMS and WhatsApp work as they are. The web chat also gets a "card" with the same
+facts as structured data, which it draws as a match list, a founder card, a draft or a research brief.
+Rules come first. Only when no rule matches, and a model is configured, the model maps the message to one of
+the same commands; it never writes a reply itself.
 """
 from __future__ import annotations
 
 import re
 import sqlite3
 
-from . import config, db, matching, outreach, profile, services
+from . import config, db, ledger, llm, matching, outreach, profile, research, services
 from .vocab import themes_in
+
+
+class Reply(str):
+    """A chat bubble: its text for every channel, plus an optional card for the web chat."""
+    card: dict | None = None
+
+    def __new__(cls, text: str, card: dict | None = None):
+        r = super().__new__(cls, text)
+        r.card = card
+        return r
 
 PAGE = 5
 CONTACT_WORDS = {
@@ -43,12 +59,37 @@ def _save(con: sqlite3.Connection, sender: str, state: dict) -> None:
 
 
 def _log(con: sqlite3.Connection, sender: str, direction: str, text: str) -> None:
-    con.execute("INSERT INTO chat_messages(sender, direction, text) VALUES(?,?,?)", (sender, direction, text))
+    card = getattr(text, "card", None)
+    con.execute("INSERT INTO chat_messages(sender, direction, text, card_json) VALUES(?,?,?,?)",
+                (sender, direction, str(text), db.j(card) if card else None))
 
 
 def history(con: sqlite3.Connection, sender: str, limit: int = 200) -> list[dict]:
-    return list(reversed(db.rows(con, "SELECT direction, text, at FROM chat_messages WHERE sender=? ORDER BY id DESC LIMIT ?",
-                                 sender, limit)))
+    out = list(reversed(db.rows(con, """SELECT direction, text, card_json, at FROM chat_messages WHERE sender=?
+                                        ORDER BY id DESC LIMIT ?""", sender, limit)))
+    for m in out:
+        raw = m.pop("card_json")
+        m["card"] = db.unj(raw) if raw else None
+    return out
+
+
+def chips(con: sqlite3.Connection, sender: str) -> list[str]:
+    """What to suggest next, from where the conversation is."""
+    st = _load(con, sender)
+    stage = st.get("stage", "idle")
+    if stage == "confirm":
+        return ["yes", "no"]
+    if stage in ("q1", "q2", "q3"):
+        return ["skip"]
+    if not services.active_profile(con):
+        return ["help"]
+    if st.get("view") == "list":
+        return ["draft 1", "research 1", "2"] + (["more"] if st.get("offset", 0) + PAGE < len(st.get("ranked") or []) else []) + ["status"]
+    if st.get("draft_id"):
+        return ["rewrite", "send", "sent", "skip", "status"]
+    if st.get("person_id"):
+        return ["draft", "research", "skip", "matches"]
+    return ["matches", "matches in Bengaluru", "matches voice", "status", "me"]
 
 
 def reset(con: sqlite3.Connection, sender: str) -> None:
@@ -89,8 +130,9 @@ def handle_cv_pdf(con: sqlite3.Connection, sender: str, data: bytes, filename: s
 
 
 # --- router -----------------------------------------------------------------------------------------
-def _route(con: sqlite3.Connection, st: dict, text: str) -> list[str]:
-    low = text.lower().strip(" .!?")
+def _route(con: sqlite3.Connection, st: dict, text: str, understood: bool = False) -> list[str]:
+    low = re.sub(r"\s+", " ", text.lower()).strip(" .!?")
+    st.pop("view", None)              # _page sets it again when the answer is a list
     stage = st.get("stage", "idle")
 
     if low in ("reset", "start over", "cancel") and stage != "idle":
@@ -126,29 +168,44 @@ def _route(con: sqlite3.Connection, st: dict, text: str) -> list[str]:
     if not pv:
         return ["i don't know you yet. paste your CV here as text (or send it as a PDF), and i'll read it first."]
 
-    if low in ("matches", "people", "who", "top", "list", "find", "founders", "who should i write to"):
-        st["ranked"] = [r["person_id"] for r in matching.rank(con, pv["id"], pv["kernel"])]
-        st["offset"] = 0
-        return [_page(con, pv, st)]
+    if low in ("me", "my profile", "about me", "what do you know about me", "whoami"):
+        return [_me(con, pv)]
+    if m := re.fullmatch(r"(?:about|profile|who is|tell me about|open|why)\s+(.+)", low):
+        if not _is_list_ask(m.group(1)):
+            return _open(con, pv, st, m.group(1))
+    if _is_list_ask(low):
+        return [_matches(con, pv, st, low)]
     if low in ("more", "next page"):
         if not st.get("ranked"):
             return ["say *matches* first."]
         st["offset"] = st.get("offset", 0) + PAGE
         return [_page(con, pv, st)]
 
-    if m := re.fullmatch(r"(?:about|profile|who is|tell me about|open)?\s*#?(\d{1,3})", low):
-        pid = _nth(con, pv, st, int(m.group(1)))
-        if not pid:
-            return ["that number is not on the list. say *matches* to see it."]
-        st["person_id"] = pid
-        return [_profile_card(con, pv, pid) + "\n\nsay *draft* to write to them."]
+    if m := re.fullmatch(r"#?(\d{1,3})", low):
+        return _open(con, pv, st, m.group(1))
 
-    if m := re.fullmatch(r"(?:draft|write|email|write to)\s*#?(\d{1,3})?", low):
-        pid = _nth(con, pv, st, int(m.group(1))) if m.group(1) else st.get("person_id")
+    if m := re.fullmatch(r"(?:draft|write|email|write to|draft for)(?:\s+(.+))?", low):
+        pid = _lookup(con, pv, st, m.group(1)) if m.group(1) else st.get("person_id")
         if not pid:
-            return ["who to? say *draft 1* for the top match."]
+            return [f"i couldn't find {m.group(1)!r}. say *matches* to see the list." if m.group(1)
+                    else "who to? say *draft 1* for the top match."]
         st["person_id"] = pid
         return _draft(con, st, pid)
+    if m := re.fullmatch(r"(?:research|brief|what do they build|what does (.+) (?:do|build))(?:\s+(.+))?", low):
+        arg = m.group(1) or m.group(2)
+        pid = _lookup(con, pv, st, arg) if arg else st.get("person_id")
+        if not pid:
+            return ["which startup? say *research 1* or *research* + a name."]
+        st["person_id"] = pid
+        return [_brief(con, pv, pid)]
+    if low in ("rewrite", "redo", "regenerate", "write again", "try again", "another version"):
+        pid = st.get("person_id")
+        if not pid:
+            return ["which draft? say *draft 1* first."]
+        detail = services.generate(con, pid, live=config.env("RESEARCH_LIVE", "on") != "off")
+        st["draft_id"] = detail["id"]
+        cur = detail["current"]
+        return ["here is a fresh version."] + _show(con, detail, services.check(con, detail["id"], cur["subject"], cur["body"]))
 
     if low in ("send", "test", "send test"):
         return _send(con, st)
@@ -160,9 +217,122 @@ def _route(con: sqlite3.Connection, st: dict, text: str) -> list[str]:
         return _mark(con, st, "marked_sent")
     if low in ("replied", "they replied", "bounced", "closed"):
         return _mark(con, st, low.split()[-1])
-    if low in ("status", "tracker", "track", "follow ups", "follow-ups", "followups"):
+    if low in ("status", "tracker", "track", "follow ups", "follow-ups", "followups", "who do i follow up with"):
         return [_status(con)]
-    return ["i didn't get that. say *help* for the list of things i can do."]
+    if not understood and (canon := _understand(con, st, text)):
+        return _route(con, st, canon, understood=True)
+    return ["i didn't get that. try *matches in bengaluru*, *draft 1*, *research optifye* or *status*, "
+            "or say *help* for everything i can do."]
+
+
+# --- understanding free text ---------------------------------------------------------------------------
+COMMANDS = ["matches", "open", "draft", "research", "rewrite", "send", "sent", "replied", "bounced", "skip",
+            "status", "me", "help", "unknown"]
+INTENT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["command", "target", "filters"],
+                 "properties": {"command": {"type": "string", "enum": COMMANDS},
+                                "target": {"type": "string"}, "filters": {"type": "string"}}}
+
+
+def _understand(con, st: dict, text: str) -> str | None:
+    """Map a free-form message to one of the commands above. The model only picks; the rules still answer."""
+    if len(text) > 400 or not llm.available():
+        return None
+    cur = db.one(con, "SELECT p.name, s.name AS company FROM people p JOIN startups s ON s.id=p.startup_id WHERE p.id=?",
+                 st.get("person_id") or 0)
+    prompt = (f"a job seeker typed this into a cold-email assistant: {text!r}\n"
+              f"founder currently open: {cur['name'] + ' at ' + cur['company'] if cur else 'none'}\n\n"
+              "pick the one command it asks for:\n"
+              "matches: list founders to write to. filters = city and/or topic words they mentioned, else ''\n"
+              "open: show one founder or startup. target = their list number, name or company\n"
+              "draft: write an email to someone. target = number, name or company, or '' for the open founder\n"
+              "research: what a startup builds, its signals and what the job seeker could offer. target as above\n"
+              "rewrite: write the open draft again\nsend: send a test copy to themselves\n"
+              "sent / replied / bounced: log what happened with the open founder\nskip: next founder\n"
+              "status: their outreach and follow-ups\nme: what the assistant knows about them\n"
+              "help: what the assistant can do\nunknown: anything else\n"
+              "target and filters are '' when not given. never invent a name.")
+    out, run = llm.generate_json(prompt, INTENT_SCHEMA, step="chat_intent", timeout=20, temperature=0)
+    ledger.record(con, run, person_id=None, retrieved=[], depth="chat")
+    if not out or out.get("command") not in COMMANDS or out["command"] == "unknown":
+        return None
+    c, target, filters = out["command"], (out.get("target") or "").strip(), (out.get("filters") or "").strip()
+    if c == "matches":
+        return f"matches {filters}".strip()
+    if c == "open":
+        return f"about {target}" if target else None
+    if c in ("draft", "research"):
+        return f"{c} {target}".strip()
+    return c
+
+
+# --- finding people -----------------------------------------------------------------------------------
+LIST_WORDS = r"(?:matches|match|founders|people|startups|companies|who|top|list|find|search|show me|show)"
+CITY_ALIASES = {"bangalore": "bengaluru", "blr": "bengaluru", "gurgaon": "gurugram", "ncr": "delhi", "bombay": "mumbai"}
+FILLER = set("a an the in at for of on with who are is me some any founders founder people startups startup companies "
+             "working work works building build builds doing do that which near around based top best list find search "
+             "show match matches and or".split())
+
+
+def _is_list_ask(low: str) -> bool:
+    return bool(re.match(LIST_WORDS + r"\b", low)) or low in ("who should i write to", "who should i email")
+
+
+def _matches(con, pv, st, low: str) -> str:
+    rest = re.sub(r"^" + LIST_WORDS + r"\b", " ", low)
+    rest = " " + re.sub(r"[^a-z0-9 -]+", " ", rest) + " "
+    for k, v in CITY_ALIASES.items():
+        rest = rest.replace(f" {k} ", f" {v} ")
+    cities = sorted({r["city"] for r in db.rows(con, "SELECT DISTINCT city FROM startups WHERE city IS NOT NULL")})
+    want_cities = [c for c in cities if f" {c.lower()} " in rest or (c.lower().endswith("delhi") and " delhi " in rest)]
+    want_themes = themes_in(rest)
+    words = [w for w in rest.split() if w not in FILLER and not any(w in c.lower() for c in want_cities)]
+    ranked = matching.rank(con, pv["id"], pv["kernel"])
+    if want_cities:
+        ranked = [r for r in ranked if r["city"] and any(c.lower() in r["city"].lower() for c in want_cities)]
+    if want_themes:
+        ranked = [r for r in ranked if set(want_themes) & set(r["themes"])]
+    elif words and not want_cities:
+        try:
+            hits = db.rows(con, "SELECT kind, ref_id FROM search_fts WHERE search_fts MATCH ?",
+                           " OR ".join(f'"{w}"*' for w in words))
+        except sqlite3.OperationalError:
+            hits = []
+        sids = {h["ref_id"] for h in hits if h["kind"] == "startup"}
+        pids = {h["ref_id"] for h in hits if h["kind"] == "person"}
+        ranked = [r for r in ranked if r["startup_id"] in sids or r["person_id"] in pids]
+    label = " · ".join(want_cities + want_themes) or (" ".join(words) if words else "")
+    st["ranked"], st["offset"], st["filter"] = [r["person_id"] for r in ranked], 0, label
+    if not ranked:
+        return f"no founders match {label!r}. say *matches* for everyone."
+    return _page(con, pv, st)
+
+
+def _lookup(con, pv, st, arg: str | None) -> int | None:
+    """A list number, a founder's name or a company name -> person id."""
+    arg = (arg or "").strip(" #.?!\"'").lower()
+    if not arg:
+        return None
+    if arg.isdigit():
+        return _nth(con, pv, st, int(arg))
+    arg = re.sub(r"^(?:for|to|about|the founder of|founder of|someone at|the ceo of|ceo of)\s+", "", arg)
+    if arg.isdigit():
+        return _nth(con, pv, st, int(arg))
+    hits = db.rows(con, """SELECT p.id FROM people p JOIN startups s ON s.id=p.startup_id WHERE p.confirmed=1 AND
+                          (lower(p.name)=? OR lower(p.name) LIKE ? OR lower(s.name)=? OR lower(s.name) LIKE ? OR s.slug=?)""",
+                   arg, f"{arg} %", arg, f"%{arg}%", arg.replace(" ", "-"))
+    if not hits:
+        return None
+    order = {pid: i for i, pid in enumerate(st.get("ranked") or [r["person_id"] for r in matching.rank(con, pv["id"], pv["kernel"])])}
+    return min((h["id"] for h in hits), key=lambda pid: order.get(pid, 10_000))
+
+
+def _open(con, pv, st, arg: str) -> list[str]:
+    pid = _lookup(con, pv, st, arg)
+    if not pid:
+        return [f"i couldn't find {arg!r}. say *matches* to see the list." if not arg.strip().isdigit()
+                else "that number is not on the list. say *matches* to see it."]
+    st["person_id"], st["draft_id"] = pid, None
+    return [_profile_card(con, pv, pid, st)]
 
 
 # --- onboarding ---------------------------------------------------------------------------------------
@@ -218,16 +388,23 @@ def _page(con, pv, st) -> str:
     ids, off = st["ranked"], st.get("offset", 0)
     if off >= len(ids):
         return "that's everyone. say *matches* to start from the top."
-    lines = [f"founders ranked by what you share ({off + 1}-{min(off + PAGE, len(ids))} of {len(ids)}):"]
+    st["view"] = "list"
+    flt = st.get("filter") or ""
+    lines = [f"founders ranked by what you share{' · ' + flt if flt else ''} ({off + 1}-{min(off + PAGE, len(ids))} of {len(ids)}):"]
+    items = []
     for i, pid in enumerate(ids[off:off + PAGE], off + 1):
         r = ranked[pid]
         why = r["reasons"][0]["reason"] if r["reasons"] else "little in common"
         lines.append(f"\n*{i}. {r['name']}*, {r['role'].lower()} at {r['company']} ({r['score']}/100)\n   {why}")
+        items.append({"n": i, "person_id": pid, "name": r["name"], "role": r["role"], "company": r["company"],
+                      "city": r["city"], "score": r["score"], "why": why, "contact": r["contact"]["label"],
+                      "drafted": bool(db.one(con, "SELECT 1 FROM drafts WHERE person_id=?", pid))})
     lines.append("\nsend a number to see why, *draft 1* to write, or *more*.")
-    return "\n".join(lines)
+    return Reply("\n".join(lines), {"type": "matches", "filter": flt, "from": off + 1, "total": len(ids),
+                                    "more": off + PAGE < len(ids), "items": items})
 
 
-def _profile_card(con, pv, pid: int) -> str:
+def _profile_card(con, pv, pid: int, st: dict | None = None) -> str:
     p = db.one(con, "SELECT * FROM people WHERE id=?", pid)
     s = db.one(con, "SELECT * FROM startups WHERE id=?", p["startup_id"])
     r = matching.score_person(con, p, s, matching.profile_facts(con, pv["id"]), pv["kernel"], config.weights())
@@ -241,7 +418,17 @@ def _profile_card(con, pv, pid: int) -> str:
         out.append(f"unknown: {', '.join(u if isinstance(u, str) else u.get('item', '') for u in r['unknowns'][:3])}")
     out.append(f"email: {CONTACT_WORDS.get(r['contact']['label'], r['contact']['label'])}")
     out.append(f"source: {p['confirm_url'] or s.get('source_url') or ''}")
-    return "\n".join(x for x in out if x is not None)
+    out.append("\nsay *draft* to write to them, or *research* to see what they build.")
+    ids = (st or {}).get("ranked") or []
+    n = ids.index(pid) + 1 if pid in ids else None
+    card = {"type": "founder", "person_id": pid, "n": n, "name": p["name"], "role": p["role"], "company": s["name"],
+            "city": s["city"], "team_size": s["team_size"], "one_liner": s["one_liner"], "bio": (p["bio"] or "")[:280],
+            "score": r["score"], "reasons": [{"reason": c["reason"], "points": c["points"]} for c in r["reasons"]],
+            "unknowns": [u if isinstance(u, str) else u.get("item", "") for u in r["unknowns"][:3]],
+            "contact": CONTACT_WORDS.get(r["contact"]["label"], r["contact"]["label"]), "contact_label": r["contact"]["label"],
+            "source": p["confirm_url"] or s.get("source_url") or "", "website": s.get("website") or "",
+            "drafted": bool(db.one(con, "SELECT 1 FROM drafts WHERE person_id=?", pid))}
+    return Reply("\n".join(x for x in out if x is not None), card)
 
 
 # --- drafts -------------------------------------------------------------------------------------------
@@ -251,11 +438,17 @@ def _checks_line(rep: dict) -> str:
     return "✗ " + "; ".join(e["message"] for e in rep.get("errors", [])[:3])
 
 
-def _show(detail: dict, rep: dict) -> list[str]:
-    cur = detail["current"]
-    return [f"*subject:* {cur['subject']}\n\n{cur['body']}",
-            f"{_checks_line(rep)}\n\nreply *send* for a test copy to yourself, *edit* + your version to change it, "
-            f"or *skip*. i never email the founder; you send it from your own mail."]
+def _show(con, detail: dict, rep: dict) -> list[str]:
+    cur, person = detail["current"], detail["person"]
+    to = matching.best_contact(con, person["id"]).get("compose_to") or ""
+    card = {"type": "draft", "draft_id": detail["id"], "person_id": person["id"], "name": person["name"],
+            "company": person["company"], "to": to, "subject": cur["subject"], "body": cur["body"],
+            "ok": bool(rep.get("ok")), "words": rep.get("words"), "errors": [e["message"] for e in rep.get("errors", [])[:4]],
+            "warnings": [w["message"] for w in rep.get("warnings", [])[:3]], "revision": len(detail["revisions"])}
+    return [Reply(f"*subject:* {cur['subject']}\n\n{cur['body']}", card),
+            Reply(f"{_checks_line(rep)}\n\nreply *send* for a test copy to yourself, *edit* + your version to change it, "
+                  f"*rewrite* for another version, or *skip*. i never email the founder; you send it from your own mail.",
+                  {"type": "sms_only"})]     # the web draft card already shows the checks and has these as buttons
 
 
 def _draft(con, st, pid: int) -> list[str]:
@@ -264,7 +457,7 @@ def _draft(con, st, pid: int) -> list[str]:
     st["draft_id"] = detail["id"]
     cur = detail["current"]
     rep = services.check(con, detail["id"], cur["subject"], cur["body"])
-    return (["(you already have a draft for them, here it is)"] if d else []) + _show(detail, rep)
+    return (["(you already have a draft for them, here it is)"] if d else []) + _show(con, detail, rep)
 
 
 def _edit(con, st, new: str) -> list[str]:
@@ -279,6 +472,8 @@ def _edit(con, st, new: str) -> list[str]:
         subject, body = m.group(1).strip(), body[m.end():]
     detail = services.save_edit(con, did, subject, body)
     rep = services.check(con, did, subject, body)
+    if rep["ok"]:
+        return [Reply(f"saved as revision {len(detail['revisions'])}. {_checks_line(rep)}", _show(con, detail, rep)[0].card)]
     return [f"saved as revision {len(detail['revisions'])}. {_checks_line(rep)}"
             + ("" if rep["ok"] else "\n\nfix those and send *edit* again, or *send* is blocked.")]
 
@@ -303,7 +498,7 @@ def _skip(con, pv, st) -> list[str]:
     if cur in ranked and ranked.index(cur) + 1 < len(ranked):
         nxt = ranked[ranked.index(cur) + 1]
         st["person_id"], st["draft_id"] = nxt, None
-        return [f"skipped. next up, #{ranked.index(nxt) + 1}:\n\n" + _profile_card(con, pv, nxt) + "\n\nsay *draft* to write to them."]
+        return [f"skipped. next up, #{ranked.index(nxt) + 1}:", _profile_card(con, pv, nxt, st)]
     st["draft_id"] = None
     return ["skipped. say *matches* to pick someone else."]
 
@@ -334,7 +529,47 @@ def _status(con) -> str:
     waiting = [r for r in rows if r["status"] == "marked_sent"]
     if waiting:
         out.append("\nwaiting on:\n" + "\n".join(f"• {r['name']}, follow up {r['follow_up_due'][:10]}" for r in waiting))
-    return "\n".join(out)
+    card = {"type": "status", "stats": {k: s.get(k, 0) for k in ("founders_contacted", "replied", "bounced", "follow_up_due", "drafts")},
+            "rows": [{"person_id": r["id"], "name": r["name"], "company": r["company"], "status": r["status"],
+                      "follow_up_due": (r.get("follow_up_due") or "")[:10]} for r in rows[:8]]}
+    return Reply("\n".join(out), card)
+
+
+def _brief(con, pv, pid: int) -> str:
+    p = db.one(con, "SELECT * FROM people WHERE id=?", pid)
+    s = db.one(con, "SELECT * FROM startups WHERE id=?", p["startup_id"])
+    res = research.research(con, s, pv, live=config.env("RESEARCH_LIVE", "on") != "off")
+    b = res["brief"]
+    url = {x["id"]: x["url"] for x in res.get("snippets", [])}
+    lines = [f"*{s['name']}*: {b.get('product') or s['one_liner'] or ''}"]
+    if b.get("customers"):
+        lines.append(f"who pays: {b['customers']}")
+    if b.get("signals"):
+        lines.append("\nsignals:\n" + "\n".join(f"• {x['point']}" for x in b["signals"][:4]))
+    if b.get("offers"):
+        lines.append("\nwhat you could ship for them:\n" + "\n".join(f"• {x['offer']}" for x in b["offers"][:3]))
+    lines.append(f"\nfrom {res.get('pages_read', len(url))} pages they published. say *draft* to write to {p['name'].split()[0]}.")
+    card = {"type": "brief", "person_id": pid, "name": p["name"], "company": s["name"], "product": b.get("product") or s["one_liner"],
+            "customers": b.get("customers") or "", "origin": res.get("origin"),
+            "signals": [{"point": x["point"], "url": url.get(x.get("source"), "")} for x in b.get("signals", [])[:4]],
+            "challenges": [{"point": x["point"], "url": url.get(x.get("source"), "")} for x in b.get("challenges", [])[:3]],
+            "offers": [{"offer": x["offer"], "because": x.get("because", "")} for x in b.get("offers", [])[:3]],
+            "sources": len({u for u in url.values() if u})}
+    return Reply("\n".join(lines), card)
+
+
+def _me(con, pv) -> str:
+    facts = matching.profile_facts(con, pv["id"])
+    by = lambda k: [f["text"] for f in facts if f["kind"] == k and f.get("text")]  # noqa: E731
+    groups = [("studied", by("education")), ("worked", by("experience")), ("built", by("project")),
+              ("skills", by("skill")), ("based in", by("location"))]
+    lines = [f"what i know about you (profile v{pv['version']}, only facts you confirmed):"]
+    for label, items in groups:
+        if items:
+            lines.append(f"\n*{label}*\n" + "\n".join(f"• {t}" for t in items[:6]) + (f"\n• +{len(items) - 6} more" if len(items) > 6 else ""))
+    lines.append("\npaste a new CV any time to replace this.")
+    card = {"type": "me", "version": pv["version"], "groups": [{"label": l, "items": i[:8], "more": max(0, len(i) - 8)} for l, i in groups if i]}
+    return Reply("\n".join(lines), card)
 
 
 def _help(pv) -> str:
@@ -342,7 +577,10 @@ def _help(pv) -> str:
     if not pv:
         return intro + "\n\nto start, paste your CV here (or send it as a PDF)."
     return (intro + "\n\n"
-            "*matches* · who to write to\n*3* · why founder #3\n*draft 3* · write to them\n"
-            "*edit* + new text · change the draft\n*send* · test copy to yourself\n*sent* · you emailed them yourself\n"
+            "*matches* · who to write to (try *matches in bengaluru* or *matches voice agents*)\n"
+            "*3* or a name · why that founder\n*research 3* · what they build and what you could ship\n"
+            "*draft 3* · write to them\n*rewrite* · another version\n*edit* + new text · change the draft\n"
+            "*send* · test copy to yourself\n*sent* · you emailed them yourself\n"
             "*replied* / *bounced* · log what happened\n*status* · your outreach and follow-ups\n"
-            "paste a new CV any time to update your profile.")
+            "*me* · what i know about you\n"
+            "or just ask in your own words. paste a new CV any time to update your profile.")

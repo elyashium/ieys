@@ -197,6 +197,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   sender TEXT NOT NULL,
   direction TEXT NOT NULL CHECK (direction IN ('in','out')),
   text TEXT NOT NULL,
+  card_json TEXT,
   at TEXT DEFAULT (datetime('now'))
 );
 
@@ -238,6 +239,9 @@ def tx(path: Path | None = None) -> Iterator[sqlite3.Connection]:
 
 def init(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(chat_messages)")}
+    if "card_json" not in cols:          # added later: older runtimes get the column without losing their chat
+        con.execute("ALTER TABLE chat_messages ADD COLUMN card_json TEXT")
 
 
 def rows(con: sqlite3.Connection, sql: str, *args: Any) -> list[dict]:

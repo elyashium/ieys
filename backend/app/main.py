@@ -511,20 +511,23 @@ class ChatIn(BaseModel):
 @app.get("/api/chat")
 def chat_history():
     with con() as c:
-        return {"messages": chat.history(c, "web"), "channels": channels.status()}
+        return {"messages": chat.history(c, "web"), "channels": channels.status(), "chips": chat.chips(c, "web")}
 
 
 @app.post("/api/chat")
 def chat_message(body: ChatIn):
     with con() as c:
-        return {"replies": chat.handle(c, "web", body.text)}
+        replies = chat.handle(c, "web", body.text)
+        return {"replies": [str(r) for r in replies], "cards": [getattr(r, "card", None) for r in replies],
+                "chips": chat.chips(c, "web")}
 
 
 @app.post("/api/chat/cv")
 async def chat_cv(file: UploadFile = File(...)):
     data = await file.read()
     with con() as c:
-        return {"replies": chat.handle_cv_pdf(c, "web", data, file.filename or "cv.pdf")}
+        replies = chat.handle_cv_pdf(c, "web", data, file.filename or "cv.pdf")
+        return {"replies": [str(r) for r in replies], "cards": [None for _ in replies], "chips": chat.chips(c, "web")}
 
 
 @app.delete("/api/chat")

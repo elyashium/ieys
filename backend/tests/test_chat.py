@@ -88,3 +88,37 @@ def test_whatsapp_cloud_verify_and_signature(client, monkeypatch):
     for k in ("WHATSAPP_APP_SECRET", "WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID"):
         monkeypatch.setenv(k, "s")
     assert client.post("/webhooks/whatsapp", json={"entry": []}, headers={"X-Hub-Signature-256": "sha256=0"}).status_code == 403
+
+
+def test_chat_finds_by_name_filters_and_returns_cards(client):
+    r = client.post("/api/chat", json={"text": "matches in bengaluru"}).json()
+    card = r["cards"][0]
+    assert card["type"] == "matches" and card["items"] and "Bengaluru" in card["filter"]
+    assert all("bengaluru" in (i["city"] or "").lower() for i in card["items"])
+    assert "draft 1" in r["chips"]
+
+    first = card["items"][0]
+    by_name = client.post("/api/chat", json={"text": f"about {first['company']}"}).json()["cards"][0]
+    assert by_name["type"] == "founder" and by_name["company"] == first["company"] and by_name["n"] == 1
+
+    brief = client.post("/api/chat", json={"text": "research"}).json()["cards"][0]
+    assert brief["type"] == "brief" and brief["company"] == first["company"] and brief["product"]
+
+    d = client.post("/api/chat", json={"text": f"draft {first['name'].split()[0]}"}).json()
+    draft = next(c for c in d["cards"] if c)
+    assert draft["type"] == "draft" and draft["name"] == first["name"] and draft["subject"] and draft["body"]
+    assert "rewrite" in d["chips"]
+    assert any(c and c["type"] == "sms_only" for c in d["cards"])          # the text-only instructions, hidden on the web
+
+    me = client.post("/api/chat", json={"text": "what do you know about me"}).json()["cards"][0]
+    assert me["type"] == "me" and any(g["label"] == "built" for g in me["groups"])
+    assert client.post("/api/chat", json={"text": "status"}).json()["cards"][0]["type"] == "status"
+
+    hist = client.get("/api/chat").json()["messages"]                   # cards survive a reload
+    assert any(m.get("card") and m["card"]["type"] == "brief" for m in hist)
+    assert all(m["card"] is None or m["card"].get("type") for m in hist)       # plain replies carry no card
+
+
+def test_chat_never_guesses_a_name(client):
+    assert "couldn't find" in say(client, "draft zzqx nobody")
+    assert "didn't get that" in say(client, "blorp")                     # no model in tests: honest fallback

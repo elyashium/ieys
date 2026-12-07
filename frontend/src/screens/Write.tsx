@@ -15,12 +15,12 @@ type Settings = { send_mode: string; my_addresses: string[]; smtp_user: string; 
 
 const ME_KEY = 'ieys.me.v1'
 const enc = encodeURIComponent
-type Mail = { email: string; provider: string }
-const readMe = (): Mail | null => { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null') } catch { return null } }
-const PROVIDER_NAME: Record<string, string> = { google: 'Gmail', outlook: 'Outlook', office: 'Outlook', yahoo: 'Yahoo Mail' }
+export type Mail = { email: string; provider: string }
+export const readMe = (): Mail | null => { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null') } catch { return null } }
+export const PROVIDER_NAME: Record<string, string> = { google: 'Gmail', outlook: 'Outlook', office: 'Outlook', yahoo: 'Yahoo Mail' }
 
 /** A compose window in the user's own webmail, already filled in. Nothing is sent until they press Send there. */
-function composeUrl(m: Mail, to: string, subject: string, body: string) {
+export function composeUrl(m: Mail, to: string, subject: string, body: string) {
   const q = `to=${enc(to)}&subject=${enc(subject)}&body=${enc(body)}`
   switch (m.provider) {
     case 'google': return `https://mail.google.com/mail/?view=cm&fs=1&authuser=${enc(m.email)}&to=${enc(to)}&su=${enc(subject)}&body=${enc(body)}`

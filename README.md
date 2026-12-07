@@ -70,13 +70,21 @@ Paste your CV, or attach it as a PDF, and say `yes` to confirm what it read. It 
 | Command | What it does |
 |---|---|
 | `matches` | founders ranked by what you share |
-| `3` | why founder #3 |
+| `matches in bengaluru`, `matches voice agents` | the same list, filtered by city or by what they build |
+| `3`, `about optifye`, `kushal` | why that founder, by list number, name or company |
+| `research 3` | their cited brief: what they build, signals, and what you could ship for them |
 | `draft 3` | write to them |
+| `rewrite` | another version of the draft |
+| `me` | the facts ieys has confirmed about you |
 | `edit …` | change the draft |
 | `send` | a test copy to yourself |
 | `sent` | log that you emailed them yourself |
 | `replied` / `bounced` | log what happened |
 | `status` | your outreach and follow-ups |
+
+You can also just ask ("who works on drones in Delhi?"). Rules answer first. Only when none matches and a model is configured, the model picks one of the commands above; it never writes the reply itself, and it never invents a name.
+
+In the web chat, replies come as cards (a match list, a founder, a draft with "open in my mail", a research brief, your outreach) with buttons for the next step. SMS and WhatsApp get the same facts as text.
 
 The bot calls the same services as the web app, so a draft written in chat is the same draft on the Emails screen.
 
@@ -95,7 +103,7 @@ Each channel stays off until its secret is set, and every request's signature is
 .venv/Scripts/python -m pytest backend/tests -q
 ```
 
-The 44 tests cover:
+The 46 tests cover:
 - the CV parser, including that team projects are not claimed as solo work
 - the ranker's evidence and unknowns
 - every draft check
