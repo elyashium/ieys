@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Eyes, Wordmark } from '../brand'
-import { Landscape } from './Scenery'
+import { Landscape, MeadowFade } from './Scenery'
 
 export { Landscape }
 
@@ -75,7 +75,7 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
   return (
     <div ref={root} className="overflow-x-clip bg-hero font-display text-ink">
       {/* hero */}
-      <section className="relative flex min-h-[min(100svh,980px)] flex-col items-center overflow-hidden bg-[linear-gradient(var(--hero)_35%,var(--sky))]">
+      <section className="relative flex min-h-[min(100svh,980px)] flex-col items-center overflow-hidden bg-[linear-gradient(var(--hero)_30%,var(--sky)_62%,var(--hero)_94%)]">
         <Cloud className="absolute -left-16 top-2 w-[300px] md:-left-10 md:w-[420px]" />
         <Cloud flip className="absolute -right-20 top-16 w-[280px] md:-right-12 md:top-6 md:w-[400px]" />
 
@@ -102,9 +102,11 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
         </div>
 
         <div className="pointer-events-none relative mt-auto w-full">
-          <Landscape />
-          <Tiles />
-          <div aria-hidden className="h-20 bg-[linear-gradient(var(--meadow-dark),var(--hero))] md:h-28" />
+          <div className="relative">
+            <Landscape />
+            <Tiles />
+          </div>
+          <MeadowFade className="h-[200px] sm:h-[260px] lg:h-[max(300px,15vw)]" />
         </div>
       </section>
 

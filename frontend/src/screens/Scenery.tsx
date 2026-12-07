@@ -393,3 +393,53 @@ export const Landscape = memo(function Landscape() {
     </svg>
   )
 })
+
+/** The meadow carried on below the valley: the same dark grass with its texture and blades, thinning out and
+ *  dissolving into the page on an eased curve, so the picture never ends on a hard line. */
+export const MeadowFade = memo(function MeadowFade({ className = '' }: { className?: string }) {
+  const d = useMemo(() => {
+    const r = rng(77)
+    const rn = (a: number, b: number) => a + r() * (b - a)
+    let dark = '', light = ''
+    for (let i = 0; i < 900; i++) {
+      const y = Math.pow(r(), 1.8) * 300            // dense at the top, sparse further down
+      const x = rn(0, 2400), h = rn(7, 20) * (1 - y / 420), bend = rn(-0.45, 0.45) * h
+      const blade = `M${f1(x)} ${f1(y + h)}Q${f1(x + bend * 0.2)} ${f1(y + h * 0.4)} ${f1(x + bend)} ${f1(y)}`
+      if (r() < 0.62) dark += blade; else light += blade
+    }
+    const flowers = Array.from({ length: 70 }, () => ({ x: rn(0, 2400), y: Math.pow(r(), 1.6) * 200 + 6, rr: rn(0.9, 1.9),
+      c: ['var(--snow)', 'var(--cloud-top)', 'var(--lime)'][Math.floor(r() * 3)] }))
+    return { dark, light, flowers }
+  }, [])
+  return (
+    <svg viewBox="0 0 2400 360" preserveAspectRatio="xMidYMin slice" aria-hidden className={`-mt-px block w-full ${className}`}>
+      <defs>
+        <linearGradient id="mf-fade" x1="0" y1="0" x2="0" y2="1">
+          {[[0, 1], [0.1, 1], [0.24, 0.9], [0.38, 0.72], [0.52, 0.5], [0.66, 0.3], [0.8, 0.13], [0.92, 0.04], [1, 0]].map(([o, a]) =>
+            <stop key={o} offset={o} stopColor="#fff" stopOpacity={a} />)}
+        </linearGradient>
+        <mask id="mf-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="360">
+          <rect width="2400" height="360" fill="url(#mf-fade)" />
+        </mask>
+        <filter id="mf-n" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".016 .08" numOctaves="3" seed="9" />
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer><feFuncR type="linear" slope="2.6" intercept="-.8" /><feFuncG type="linear" slope="2.6" intercept="-.8" /><feFuncB type="linear" slope="2.6" intercept="-.8" /></feComponentTransfer>
+        </filter>
+        <mask id="mf-tex" maskUnits="userSpaceOnUse" x="0" y="0" width="2400" height="360">
+          <rect width="2400" height="360" fill="#fff" filter="url(#mf-n)" />
+        </mask>
+        <linearGradient id="mf-ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--meadow-dark)" /><stop offset=".6" stopColor="var(--meadow-deep)" /><stop offset="1" stopColor="var(--meadow)" />
+        </linearGradient>
+      </defs>
+      <g mask="url(#mf-mask)">
+        <rect width="2400" height="360" fill="url(#mf-ground)" />
+        <rect width="2400" height="360" fill="var(--meadow-dark)" opacity=".35" mask="url(#mf-tex)" />
+        <path d={d.dark} fill="none" stroke="var(--meadow-dark)" strokeWidth="1.5" strokeLinecap="round" />
+        <path d={d.light} fill="none" stroke="var(--meadow-deep)" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
+        {d.flowers.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.rr} fill={f.c} opacity=".75" />)}
+      </g>
+    </svg>
+  )
+})
