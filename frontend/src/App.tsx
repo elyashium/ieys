@@ -12,6 +12,7 @@ import Home from './screens/Home'
 import Write from './screens/Write'
 import Settings from './screens/Settings'
 import { Wordmark } from './brand'
+import { NavLink, PillNav } from './screens/Landing'
 
 type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null; public?: boolean; provider?: string }
 
@@ -54,19 +55,20 @@ export default function App() {
 
   if (page === 'home' || page === 'founders' || page === 'write') {
     return (
-      <div className={cx('min-h-screen', !landing && 'bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_55%)]')}>
-        {!landing && <header className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-4">
-          <a href="#home" aria-label="ieys home"><Wordmark size={26} /></a>
-          <nav className="flex items-center gap-4 text-[13.5px] text-muted">
-            <a href="#founders" className="hover:text-ink">Founders</a>
-            <a href="#chat" className="hover:text-ink">Chat</a>
-            <a href="#tracker" className="hover:text-ink">Tracker</a>
-            <a href="#people" className="hidden hover:text-ink sm:inline">Workbench</a>
-            <button onClick={() => setShowSettings(true)} className="rounded-full border border-line bg-surface px-3 py-1 hover:text-ink">Settings</button>
-          </nav>
-        </header>}
+      <div className={cx('min-h-screen', !landing && 'bg-[linear-gradient(var(--sky),var(--hero)_480px)]')}>
+        {!landing && (
+          <div className="sticky top-0 z-30 flex justify-center px-3 pt-3">
+            <PillNav>
+              <NavLink href="#founders" current={page === 'founders'} always>Founders</NavLink>
+              <NavLink href="#chat">Chat</NavLink>
+              <NavLink href="#tracker">Tracker</NavLink>
+              <NavLink href="#people">Workbench</NavLink>
+              <button onClick={() => setShowSettings(true)} className="ml-1 rounded-full border border-line px-3.5 py-1.5 text-[13.5px] text-muted transition hover:border-olive hover:text-ink">Settings</button>
+            </PillNav>
+          </div>
+        )}
         {health?.public && !landing && (
-          <p className="mx-auto -mt-1 mb-2 max-w-[1120px] px-4 text-center text-[12px] text-faint">
+          <p className="mx-auto mt-3 max-w-[760px] px-4 text-center font-display text-[12.5px] text-faint">
             Online version: your CV stays in a private workspace for this browser and is deleted after 2 days idle.
             {health.provider === 'groq' ? ' Research and drafts are written with Groq.' : ''} ieys never sends email; you send from your own inbox.
           </p>

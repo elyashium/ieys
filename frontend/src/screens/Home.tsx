@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Ranked } from '../api'
-import { Eyes } from '../brand'
+import { Initials } from '../avatar'
 import { cx } from '../ui'
 import Landing from './Landing'
 
@@ -20,9 +20,9 @@ export default function Home({ view, go, hasProfile, onProfile, onLanding, onSet
   useEffect(() => { onLanding(landing); window.scrollTo(0, 0) }, [landing])
   useEffect(() => () => onLanding(false), [])
 
-  if (landing) return <Landing online={ONLINE} hasProfile={hasProfile} onSettings={onSettings} start={<Intro bare onParsed={setConfirming} />} />
+  if (landing) return <Landing online={ONLINE} hasProfile={hasProfile} onSettings={onSettings} start={<Intro onParsed={setConfirming} />} />
   return (
-    <div className="mx-auto w-full max-w-[720px] px-4 pb-24">
+    <div className={cx('mx-auto w-full px-4 pb-24', view === 'founders' ? 'max-w-[1040px]' : 'max-w-[720px]')}>
       {view === 'home' && confirming && <Confirm parsed={confirming} onBack={() => setConfirming(null)} onDone={() => { onProfile(); setConfirming(null); go('founders') }} />}
       {view === 'founders' && <People go={go} onRedo={() => go('home')} />}
     </div>
@@ -31,16 +31,15 @@ export default function Home({ view, go, hasProfile, onProfile, onLanding, onSet
 
 function Hero({ title, sub }: { title: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="pb-8 pt-10 text-center md:pt-16">
-      <div className="mb-6 flex justify-center text-ink"><Eyes size={84} /></div>
-      <h1 className="font-serif text-[40px] leading-[1.05] tracking-tight md:text-[54px]">{title}</h1>
-      {sub && <p className="mx-auto mt-4 max-w-[520px] text-[16px] leading-relaxed text-muted">{sub}</p>}
+    <div className="pb-10 pt-12 text-center font-display md:pt-16">
+      <h1 className="text-[40px] font-medium leading-[1.04] tracking-[-0.03em] md:text-[58px] [&_em]:font-serif [&_em]:font-normal [&_em]:tracking-[-0.01em] [&_em]:text-olive">{title}</h1>
+      {sub && <p className="mx-auto mt-4 max-w-[540px] text-[16px] leading-relaxed text-muted">{sub}</p>}
     </div>
   )
 }
 
 // --- 1. you -------------------------------------------------------------------------------------------------
-function Intro({ onParsed, bare = false }: { onParsed: (p: Parsed) => void; bare?: boolean }) {
+function Intro({ onParsed }: { onParsed: (p: Parsed) => void }) {
   const [file, setFile] = useState<File | null>(null)
   const [text, setText] = useState('')
   const [github, setGithub] = useState('')
@@ -71,42 +70,58 @@ function Intro({ onParsed, bare = false }: { onParsed: (p: Parsed) => void; bare
     } catch (e: any) { setError(e.message) } finally { setBusy('') }
   }
 
+  const [paste, setPaste] = useState(false)
+  const ready = !!file || !!text.trim()
   return (
-    <>
-      {!bare && <Hero title={<>Who would hire you,<br />and what would you say?</>}
-        sub="Give ieys your CV and your public work. It researches Indian startups, finds what you share with each founder, and drafts a pitch you'd actually send." />}
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-[0_1px_0_var(--line),0_20px_60px_-30px_rgba(0,0,0,.25)] md:p-6">
-        <button onClick={() => pick.current?.click()}
-          onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setFile(f) }}
-          className={cx('flex w-full flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-7 transition', file ? 'border-ink bg-accent-soft' : 'border-line hover:border-ink hover:bg-sunken')}>
-          <span className="text-[15px] font-medium">{file ? file.name : 'Drop your CV (PDF)'}</span>
-          <span className="mt-1 text-[12.5px] text-faint">{file ? 'click to change' : (ONLINE ? 'or click to choose · private to this browser' : 'or click to choose · it stays on this machine')}</span>
-        </button>
-        <input ref={pick} type="file" accept="application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        {!file && <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="…or paste your CV text" className={cx(field, 'mt-3 resize-y')} />}
-        <div className="mt-3 grid gap-2.5 md:grid-cols-2">
-          <input className={field} placeholder="GitHub username" value={github} onChange={(e) => setGithub(e.target.value)} />
-          <input className={field} placeholder="Portfolio or personal site" value={site} onChange={(e) => setSite(e.target.value)} />
+    <div className="rounded-[30px] border border-line bg-surface/90 p-3 font-display shadow-[0_30px_80px_-40px_rgba(40,40,90,.45)] backdrop-blur-md sm:p-4">
+      <button type="button" onClick={() => pick.current?.click()}
+        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setFile(f) }}
+        className={cx('group flex w-full items-center gap-4 rounded-[22px] border-2 border-dashed px-5 py-6 text-left transition sm:px-6',
+          file ? 'border-olive bg-lime-soft' : 'border-line hover:border-olive hover:bg-lime-soft/60')}>
+        <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl transition', file ? 'bg-olive text-hero' : 'bg-lime-soft text-olive group-hover:bg-olive group-hover:text-hero')}>
+          {file
+            ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5" /></svg>}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[17px] font-medium tracking-[-0.01em]">{file ? file.name : 'Drop your CV here'}</span>
+          <span className="mt-0.5 block text-[13.5px] text-muted">{file ? 'Ready to read. Click to pick a different file.' : 'PDF up to 8 MB, or click to choose one.'}</span>
+        </span>
+      </button>
+      <input ref={pick} type="file" accept="application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+
+      <div className="space-y-2.5 px-1 pt-3 sm:px-2">
+        {!file && (paste
+          ? <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Paste your CV text" className={cx(soft, 'resize-y')} />
+          : <button type="button" onClick={() => setPaste(true)} className="text-[13.5px] text-muted underline decoration-line underline-offset-4 hover:text-ink">No PDF? Paste the text instead</button>)}
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <label className={cx(soft, 'flex items-center gap-1 focus-within:border-olive')}>
+            <span className="text-faint">github.com/</span>
+            <input className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint" placeholder="username" value={github} onChange={(e) => setGithub(e.target.value)} aria-label="GitHub username" />
+          </label>
+          <input className={soft} placeholder="Your site or portfolio" value={site} onChange={(e) => setSite(e.target.value)} aria-label="Portfolio or personal site" />
         </div>
-        <details className="mt-2.5 group">
-          <summary className="cursor-pointer select-none text-[13px] text-muted hover:text-ink">Add LinkedIn (paste your About and Experience)</summary>
-          <textarea value={linkedin} onChange={(e) => setLinkedin(e.target.value)} rows={4} className={cx(field, 'mt-2')}
-            placeholder="ieys never opens LinkedIn (their terms forbid it). Paste the text, or upload LinkedIn's own 'Save to PDF' as your CV." />
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-[13.5px] text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="grid size-5 place-items-center rounded-full border border-line text-[12px] transition group-open:rotate-45">+</span>
+            Add your LinkedIn text
+          </summary>
+          <textarea value={linkedin} onChange={(e) => setLinkedin(e.target.value)} rows={4} className={cx(soft, 'mt-2')}
+            placeholder="Paste your About and Experience. ieys never opens LinkedIn, since their terms forbid it." />
         </details>
-        {error && <p className="mt-3 rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">{error}</p>}
-        <button disabled={!!busy || (!file && !text.trim())} onClick={read}
-          className={cx('mt-4 w-full rounded-2xl py-3.5 text-[15px] font-semibold transition disabled:opacity-40', bare ? 'bg-olive text-hero hover:bg-olive-deep' : 'bg-accent text-accent-ink hover:opacity-90')}>
-          {busy ? `${busy}…` : 'Read me'}
-        </button>
+        {error && <p className="rounded-2xl bg-bad-soft px-4 py-2.5 text-[13.5px] text-bad">{error}</p>}
       </div>
-      {!bare && <div className="mt-5 flex flex-wrap justify-center gap-2 text-[12.5px] text-muted">
-        {[ONLINE ? 'Free, no sign-up' : 'Free and local', 'Every claim has a source', 'Nothing sends without you'].map((t) => (
-          <span key={t} className="rounded-full border border-line bg-surface px-3 py-1">✓ {t}</span>
-        ))}
-      </div>}
-    </>
+
+      <button disabled={!!busy || !ready} onClick={read}
+        className={cx('mt-4 flex w-full items-center justify-center gap-2 rounded-full py-4 text-[16px] font-medium transition',
+          ready && !busy ? 'bg-olive text-hero shadow-[0_12px_30px_-14px_var(--olive)] hover:bg-olive-deep' : 'cursor-not-allowed bg-lime-soft text-olive-deep/70')}>
+        {busy ? `${busy[0].toUpperCase()}${busy.slice(1)}…` : <>Read my CV <span aria-hidden>→</span></>}
+      </button>
+    </div>
   )
 }
+
+const soft = 'w-full rounded-2xl border border-line bg-hero px-4 py-3 text-[14.5px] outline-none transition focus:border-olive placeholder:text-faint'
 
 // --- 2. confirm -----------------------------------------------------------------------------------------------
 function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => void; onDone: () => void }) {
@@ -137,11 +152,11 @@ function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => voi
 
   return (
     <>
-      <Hero title={<>Here's what I read{name ? <>, <em>{String(name).split(' ')[0]}</em></> : ''}.</>}
+      <Hero title={<>Here's what I read{name ? <>, <em>{String(name).split(' ')[0]}.</em></> : '.'}</>}
         sub="Only what you keep here is ever used in an email. Fix your part in each project: a team project should say “worked on”." />
       <div className="space-y-4">
         <section className="rounded-3xl border border-line bg-surface p-5">
-          <h2 className="mb-3 font-serif text-[24px]">Your work</h2>
+          <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.015em]">Your work</h2>
           <ul className="divide-y divide-line">
             {projects.map((p) => (
               <li key={p.id} className={cx('flex items-start gap-3 py-3', off.has(p.id) && 'opacity-45')}>
@@ -164,24 +179,24 @@ function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => voi
         </section>
         <section className="grid gap-4 md:grid-cols-2">
           <div className="rounded-3xl border border-line bg-surface p-5">
-            <h2 className="mb-2 font-serif text-[22px]">Background</h2>
+            <h2 className="mb-2 font-display text-[20px] font-medium tracking-[-0.015em]">Background</h2>
             {study.map((s: any, i) => <p key={i} className="text-[13.5px]">{s.degree} · {s.institution}</p>)}
             {work.map((w: any, i) => <p key={i} className="text-[13.5px] text-muted">{w.role} at {w.company}</p>)}
             <div className="mt-3 flex flex-wrap gap-1.5">{skills.slice(0, 18).map((s) => <span key={s} className="rounded-full bg-sunken px-2 py-0.5 text-[12px]">{s}</span>)}</div>
           </div>
           <div className="rounded-3xl border border-line bg-surface p-5">
-            <h2 className="mb-2 font-serif text-[22px]">Where</h2>
+            <h2 className="mb-2 font-display text-[20px] font-medium tracking-[-0.015em]">Where</h2>
             <div className="flex flex-wrap gap-1.5">
               {CITIES.map((c) => (
                 <button key={c} onClick={() => setCities((cs) => cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c])}
-                  className={cx('rounded-full border px-3 py-1 text-[13px]', cities.includes(c) ? 'border-ink bg-accent text-accent-ink' : 'border-line')}>{c}</button>
+                  className={cx('rounded-full border px-3 py-1 text-[13px]', cities.includes(c) ? 'border-olive bg-olive text-hero' : 'border-line hover:border-olive')}>{c}</button>
               ))}
             </div>
             <p className="mt-3 text-[12.5px] text-faint">Themes from your work: {themes.join(', ') || 'none yet'}</p>
           </div>
         </section>
         <section className="rounded-3xl border border-line bg-surface p-5">
-          <h2 className="mb-3 font-serif text-[22px]">Three quick questions</h2>
+          <h2 className="mb-3 font-display text-[20px] font-medium tracking-[-0.015em]">Three quick questions</h2>
           <div className="space-y-3">
             {parsed.questions.map((q) => (
               <label key={q.id} className="block">
@@ -193,7 +208,7 @@ function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => voi
         </section>
         <div className="flex items-center justify-between">
           <button onClick={onBack} className="text-[14px] text-muted hover:text-ink">← back</button>
-          <button onClick={confirm} disabled={busy} className="rounded-2xl bg-accent px-6 py-3 text-[15px] font-semibold text-accent-ink hover:opacity-90 disabled:opacity-40">
+          <button onClick={confirm} disabled={busy} className="rounded-full bg-olive px-6 py-3 text-[15px] font-medium text-hero transition hover:bg-olive-deep disabled:opacity-40">
             {busy ? 'saving…' : 'Looks right, find founders'}
           </button>
         </div>
@@ -203,37 +218,97 @@ function Confirm({ parsed, onBack, onDone }: { parsed: Parsed; onBack: () => voi
 }
 
 // --- 3. who -----------------------------------------------------------------------------------------------------
+const CONTACT: Record<string, { text: string; dot: string }> = {
+  verified: { text: 'Email verified', dot: 'bg-good' },
+  published_named: { text: 'Email published', dot: 'bg-good' },
+  catch_all: { text: 'Email likely', dot: 'bg-warn' },
+  pattern_supported: { text: 'Email likely', dot: 'bg-warn' },
+  pattern_guess: { text: 'Email guessed', dot: 'bg-faint' },
+  unknown: { text: 'Email unknown', dot: 'bg-faint' },
+}
+
+function Contact({ label }: { label: string }) {
+  const c = CONTACT[label]
+  if (!c) return null
+  return <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted"><span aria-hidden className={cx('size-1.5 rounded-full', c.dot)} />{c.text}</span>
+}
+
+function Score({ n, big = false }: { n: number; big?: boolean }) {
+  return (
+    <span className={cx('ticket inline-flex shrink-0 items-baseline justify-center bg-lime-soft font-display font-medium tracking-[-0.03em] text-olive-deep', big ? 'px-5 py-2 text-[30px] [--notch:7px]' : 'w-[50px] py-1.5 text-[18px] [--notch:4px]')}>
+      {n}{big ? <span className="ml-0.5 text-[13px] font-normal tracking-normal opacity-60">/100</span> : <span className="sr-only"> out of 100</span>}
+    </span>
+  )
+}
+
 function People({ go, onRedo }: { go: (r: string) => void; onRedo: () => void }) {
   const [people, setPeople] = useState<Ranked[] | null>(null)
   const [missing, setMissing] = useState(false)
-  const [n, setN] = useState(8)
+  const [n, setN] = useState(12)
   useEffect(() => { api<{ people: Ranked[] }>('/people').then((r) => setPeople(r.people)).catch(() => setMissing(true)) }, [])
-  const contact: Record<string, string> = { verified: 'email verified', published_named: 'email published', catch_all: 'email likely', pattern_supported: 'email likely', pattern_guess: 'email guessed', unknown: 'email unknown' }
+  const top = (people ?? []).slice(0, 3)
+  const rest = (people ?? []).slice(3, n)
+  const why = (p: Ranked) => p.reasons[0]?.reason ?? p.one_liner
   return (
-    <>
-      <Hero title={<>Founders who'd <em>get</em> you.</>} sub="Ranked by what you really share. Open one: ieys researches their product and drafts a pitch." />
-      <ol className="space-y-2.5">
-        {(people ?? []).slice(0, n).map((p) => (
-          <li key={p.person_id}>
-            <button onClick={() => go(`write/${p.person_id}`)}
-              className="group flex w-full items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3.5 text-left transition hover:-translate-y-px hover:border-ink hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,.4)]">
-              <span className="w-9 shrink-0 text-center font-serif text-[26px] leading-none text-faint group-hover:text-ink">{p.score}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium">{p.name} <span className="font-normal text-muted">· {p.company}</span></span>
-                <span className="block truncate text-[13px] text-muted">{p.reasons[0]?.reason ?? p.one_liner}</span>
-              </span>
-              <span className="hidden shrink-0 text-[12px] text-faint sm:block">{contact[p.contact.label] ?? ''}</span>
-              <span className="shrink-0 text-[18px] text-faint transition group-hover:translate-x-0.5 group-hover:text-ink">→</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {!people && !missing && <p className="text-center text-muted">ranking…</p>}
-      {missing && <p className="text-center text-muted">No profile yet. <a href="#home" className="text-ink underline underline-offset-2">Start with your CV</a> and your founders show up here.</p>}
-      <div className="mt-5 flex items-center justify-between text-[13.5px]">
-        <button onClick={onRedo} className="text-muted hover:text-ink">← upload a new CV</button>
-        {people && n < people.length && <button onClick={() => setN(n + 8)} className="text-muted hover:text-ink">show more ({people.length - n})</button>}
+    <div className="font-display">
+      <Hero title={<>Founders who’d <em>get you.</em></>}
+        sub={people ? `${people.length} founders, ranked by what you really share. Open one and ieys reads their product, then drafts a pitch.` : 'Ranked by what you really share.'} />
+
+      {!people && !missing && <p className="text-center text-muted">Ranking founders…</p>}
+      {missing && <p className="text-center text-muted">No profile yet. <a href="#home" className="text-ink underline underline-offset-4">Start with your CV</a> and your founders show up here.</p>}
+
+      {top.length > 0 && (
+        <ol className="grid gap-4 md:grid-cols-3">
+          {top.map((p, i) => (
+            <li key={p.person_id}>
+              <button onClick={() => go(`write/${p.person_id}`)}
+                className="group flex h-full w-full flex-col rounded-[26px] border border-line bg-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-olive hover:shadow-[0_24px_50px_-30px_rgba(40,40,90,.5)]">
+                <span className="flex items-start justify-between">
+                  <Initials name={p.name} size={48} />
+                  <Score n={p.score} big />
+                </span>
+                <span className="mt-4 text-[13px] text-faint">Match {i + 1}</span>
+                <span className="mt-0.5 text-[20px] font-medium leading-tight tracking-[-0.015em]">{p.name}</span>
+                <span className="text-[14px] text-muted">{p.role ? `${p.role}, ` : ''}{p.company}{p.city ? ` in ${p.city}` : ''}</span>
+                <span className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-ink/80">{why(p)}</span>
+                <span className="mt-auto flex items-center justify-between pt-5">
+                  <Contact label={p.contact.label} />
+                  <span className="rounded-full bg-olive px-3.5 py-1.5 text-[13px] font-medium text-hero transition group-hover:bg-olive-deep">Write <span aria-hidden>→</span></span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {rest.length > 0 && (
+        <>
+          <h2 className="mb-3 mt-12 text-[22px] font-medium tracking-[-0.015em]">More founders</h2>
+          <ol className="divide-y divide-line overflow-hidden rounded-[26px] border border-line bg-surface">
+            {rest.map((p) => (
+              <li key={p.person_id}>
+                <button onClick={() => go(`write/${p.person_id}`)} className="group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-lime-soft/50 sm:px-5">
+                  <Score n={p.score} />
+                  <Initials name={p.name} size={36} className="hidden sm:inline-grid" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium">{p.name} <span className="font-normal text-muted">at {p.company}</span></span>
+                    <span className="block truncate text-[13px] text-muted">{why(p)}</span>
+                  </span>
+                  <span className="hidden shrink-0 md:block"><Contact label={p.contact.label} /></span>
+                  <span aria-hidden className="shrink-0 text-[18px] text-faint transition group-hover:translate-x-0.5 group-hover:text-olive">→</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[14px]">
+        <button onClick={onRedo} className="text-muted hover:text-ink">← Upload a new CV</button>
+        {people && n < people.length && (
+          <button onClick={() => setN(n + 12)} className="rounded-full border border-line bg-surface px-4 py-2 text-ink transition hover:border-olive">Show {Math.min(12, people.length - n)} more</button>
+        )}
       </div>
-    </>
+    </div>
   )
 }

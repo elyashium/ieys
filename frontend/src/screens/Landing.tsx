@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Wordmark } from '../brand'
 
 /**
@@ -22,23 +22,64 @@ const STEPS = [
   { n: '3', tone: 'text-lime', title: 'It writes one pitch', body: 'A short email offering one small thing you could build for them, backed by a project you did. Every sentence points to its source.' },
 ]
 
+/**
+ * Scroll motion: each cloud slides in from its side as its section comes up the screen, then rises and parts as
+ * the section leaves. Glass tiles float up faster than the page. Blocks marked .reveal fade up once they reach the lower tenth of the screen.
+ * Nothing moves for prefers-reduced-motion, and everything is visible without JS.
+ */
+function useScrollFx(root: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    el.classList.add('fx')
+    const clouds = [...el.querySelectorAll<HTMLElement>('[data-cloud]')]
+    const tiles = [...el.querySelectorAll<HTMLElement>('[data-rise]')]
+    const reveals = [...el.querySelectorAll<HTMLElement>('.reveal')]
+    let raf = 0
+    const tick = () => {
+      raf = 0
+      const vh = window.innerHeight
+      for (const c of clouds) {
+        const top = c.parentElement!.getBoundingClientRect().top
+        const p = (vh - top) / vh                      // 0: section just below the fold, 1: section top at the top
+        const dir = c.dataset.cloud === 'right' ? 1 : -1
+        const enter = Math.max(0, Math.min(1, 1 - p))  // 1 = still off to the side
+        const leave = Math.max(0, p - 1)               // grows as the section scrolls away
+        const x = dir * (enter * 38 + leave * 22)
+        const y = -Math.max(0, p) * 70
+        c.style.transform = `translate3d(${x.toFixed(2)}vw, ${y.toFixed(1)}px, 0) scale(${(1 + leave * 0.12).toFixed(3)})`
+        c.style.opacity = String(Math.max(0, Math.min(1, p * 1.6)))
+      }
+      for (const r of reveals) if (!r.classList.contains('in') && r.getBoundingClientRect().top < vh * 0.9) r.classList.add('in')
+      const sy = window.scrollY
+      for (const t of tiles) t.style.transform = `translate3d(0, ${(-sy * Number(t.dataset.rise)).toFixed(1)}px, 0)`
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    tick()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [])
+}
+
 export default function Landing({ start, online, hasProfile, onSettings }: { start: ReactNode; online: boolean; hasProfile: boolean; onSettings: () => void }) {
   const toStart = () => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const root = useRef<HTMLDivElement>(null)
+  useScrollFx(root)
   return (
-    <div className="overflow-x-clip bg-hero font-display text-ink">
+    <div ref={root} className="overflow-x-clip bg-hero font-display text-ink">
       {/* hero */}
       <section className="relative flex min-h-[min(100svh,980px)] flex-col items-center overflow-hidden bg-[linear-gradient(var(--hero)_35%,var(--sky))]">
-        <Cloud className="drift absolute -left-16 top-2 w-[300px] md:-left-10 md:w-[420px]" />
-        <Cloud flip className="drift absolute -right-20 top-16 w-[280px] [animation-delay:-6s] md:-right-12 md:top-6 md:w-[400px]" />
+        <Cloud className="absolute -left-16 top-2 w-[300px] md:-left-10 md:w-[420px]" />
+        <Cloud flip className="absolute -right-20 top-16 w-[280px] md:-right-12 md:top-6 md:w-[400px]" />
 
-        <nav className="rise relative z-10 mt-5 flex items-center gap-1 rounded-full border border-line bg-surface/85 py-1.5 pl-4 pr-1.5 shadow-[0_6px_24px_-14px_rgba(0,0,0,.35)] backdrop-blur">
-          <a href="#home" aria-label="ieys home" className="mr-2"><Wordmark size={20} /></a>
-          <a href="#chat" className="hidden rounded-full px-3 py-1.5 text-[13.5px] text-muted hover:text-ink sm:block">Chat</a>
-          <a href="#data" className="hidden rounded-full px-3 py-1.5 text-[13.5px] text-muted hover:text-ink sm:block">Data</a>
+        <PillNav className="rise relative z-10 mt-5">
+          <NavLink href="#chat">Chat</NavLink>
+          <NavLink href="#data">Data</NavLink>
           {hasProfile
-            ? <a href="#founders" className="rounded-full bg-olive px-4 py-2 text-[13.5px] font-medium text-hero transition hover:bg-olive-deep">Your founders</a>
-            : <button onClick={toStart} className="rounded-full bg-olive px-4 py-2 text-[13.5px] font-medium text-hero transition hover:bg-olive-deep">Start with your CV</button>}
-        </nav>
+            ? <a href="#founders" className={OLIVE_SM}>Your founders</a>
+            : <button onClick={toStart} className={OLIVE_SM}>Start with your CV</button>}
+        </PillNav>
 
         <div className="relative z-10 mt-20 max-w-[860px] px-4 text-center md:mt-28">
           <h1 className="rise text-[42px] font-medium leading-[1.04] tracking-[-0.03em] [animation-delay:.08s] sm:text-[56px] md:text-[72px]">
@@ -63,12 +104,13 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
 
       {/* numbers */}
       <section className="relative mx-auto max-w-[1120px] px-4 pb-10 pt-16 md:pt-24">
-        <h2 className="mx-auto max-w-[720px] text-center text-[30px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[42px]">
+        <Cloud flip className="absolute -right-40 -top-10 hidden w-[380px] opacity-80 lg:block" />
+        <h2 className="reveal mx-auto max-w-[720px] text-center text-[30px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[42px]">
           A small list, checked by hand, instead of ten thousand scraped rows.
         </h2>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STATS.map((s, i) => (
-            <li key={s.label} className={`ticket relative px-7 py-6 ${i % 2 ? 'bg-lime text-olive-deep dark:text-hero' : 'bg-lime-soft text-olive-deep'}`}>
+            <li key={s.label} style={{ transitionDelay: `${i * 90}ms` }} className={`reveal ticket relative px-7 py-6 ${i % 2 ? 'bg-lime text-olive-deep dark:text-hero' : 'bg-lime-soft text-olive-deep'}`}>
               <span aria-hidden className="absolute inset-y-4 right-[22%] border-r border-dashed border-current opacity-25" />
               <p className="text-[44px] font-medium leading-none tracking-[-0.03em]">{s.n}</p>
               <p className="mt-2 text-[15px] font-medium">{s.label}</p>
@@ -76,7 +118,7 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
             </li>
           ))}
         </ul>
-        <div className="mt-12 text-center">
+        <div className="reveal mt-12 text-center">
           <p className="text-[14px] text-muted">Founders and facts come only from</p>
           <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
             {SOURCES.map((s) => <li key={s} className="text-[18px] font-medium tracking-[-0.01em] text-faint md:text-[20px]">{s}</li>)}
@@ -87,20 +129,20 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
 
       {/* steps */}
       <section id="how" className="relative scroll-mt-6 overflow-hidden px-4 pb-20 pt-20 md:pt-28">
-        <Cloud className="drift absolute -left-24 top-10 w-[320px] opacity-90 md:w-[480px]" />
-        <Cloud flip className="drift absolute -right-16 top-[46%] hidden w-[300px] [animation-delay:-4s] md:block" />
-        <div aria-hidden className="absolute inset-y-0 left-[9%] hidden border-l border-line md:block" />
-        <div aria-hidden className="absolute inset-y-0 left-[18%] hidden border-l border-line md:block" />
+        <Cloud className="absolute -left-24 top-10 w-[320px] opacity-90 md:w-[480px]" />
+        <Cloud flip className="absolute -right-16 top-[46%] hidden w-[300px] md:block" />
+        <div aria-hidden className="absolute inset-y-0 left-[3%] hidden border-l border-line md:block" />
+        <div aria-hidden className="absolute inset-y-0 right-[3%] hidden border-l border-line md:block" />
         <div className="relative mx-auto max-w-[1120px]">
-          <div className="text-center">
+          <div className="reveal text-center">
             <span className="inline-block rounded-full bg-lime-soft px-3.5 py-1.5 text-[13.5px] font-medium text-olive-deep">You stay in the loop</span>
             <h2 className="mx-auto mt-5 max-w-[620px] text-[34px] font-medium leading-[1.08] tracking-[-0.025em] md:text-[52px]">
               ieys drafts. You decide what goes out.
             </h2>
           </div>
           <ol className="mt-14 grid gap-12 md:mt-20 md:grid-cols-3 md:gap-8">
-            {STEPS.map((s) => (
-              <li key={s.n} className="flex items-end gap-4 md:block">
+            {STEPS.map((s, i) => (
+              <li key={s.n} style={{ transitionDelay: `${i * 140}ms` }} className="reveal flex items-end gap-4 md:block">
                 <span aria-hidden className={`block shrink-0 text-[120px] font-semibold leading-[.8] tracking-[-0.06em] md:text-[220px] ${s.tone}`}>{s.n}</span>
                 <div className="md:mt-6">
                   <h3 className="text-[22px] font-medium tracking-[-0.015em] md:text-[26px]"><span className="sr-only">Step {s.n}: </span>{s.title}</h3>
@@ -117,20 +159,25 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
         </div>
       </section>
 
-      {/* start */}
-      <section id="start" className="relative scroll-mt-4 bg-[linear-gradient(var(--hero),var(--lime-soft))] px-4 pb-24 pt-16 md:pt-24">
-        <div className="mx-auto max-w-[680px]">
-          <div className="mb-8 text-center">
-            <h2 className="text-[34px] font-medium leading-[1.08] tracking-[-0.025em] md:text-[48px]">
-              Start with your <span className="font-serif font-normal italic text-olive">CV.</span>
+      {/* start: the form floats over a second, smaller valley */}
+      <section id="start" className="relative scroll-mt-4 overflow-hidden bg-[linear-gradient(var(--hero),var(--sky))] pt-20 md:pt-28">
+        <Cloud className="absolute -left-20 top-24 w-[280px] md:w-[400px]" />
+        <Cloud flip className="absolute -right-16 top-8 w-[260px] md:w-[360px]" />
+        <div className="relative z-10 mx-auto max-w-[640px] px-4">
+          <div className="reveal mb-8 text-center">
+            <h2 className="text-[38px] font-medium leading-[1.05] tracking-[-0.03em] md:text-[54px]">
+              Start with <span className="font-serif font-normal italic tracking-[-0.01em] text-olive">your CV.</span>
             </h2>
-            <p className="mx-auto mt-3 max-w-[500px] text-[15.5px] leading-relaxed text-muted">
+            <p className="mx-auto mt-3 max-w-[460px] text-[15.5px] leading-relaxed text-muted">
               {online
-                ? 'Free, no sign-up. Your CV stays in a private workspace for this browser and is deleted after 2 days idle.'
-                : 'Free and local. Your CV stays on this machine.'}
+                ? 'Free, no sign-up. It lives in a private workspace for this browser and is deleted after 2 days idle.'
+                : 'Free and local. Your CV never leaves this machine.'}
             </p>
           </div>
-          <div className="font-sans">{start}</div>
+          {start}
+        </div>
+        <div aria-hidden className="pointer-events-none relative -mt-24 md:-mt-36">
+          <Landscape />
         </div>
       </section>
 
@@ -151,11 +198,31 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
   )
 }
 
+export const OLIVE_SM = 'rounded-full bg-olive px-4 py-2 text-[13.5px] font-medium text-hero transition hover:bg-olive-deep'
+
+/** The floating pill nav: wordmark on the left, links and one olive action on the right. */
+export function PillNav({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <nav className={`flex items-center gap-0.5 rounded-full border border-line bg-surface/85 py-1.5 pl-4 pr-1.5 font-display shadow-[0_6px_24px_-14px_rgba(0,0,0,.35)] backdrop-blur ${className}`}>
+      <a href="#home" aria-label="ieys home" className="mr-2"><Wordmark size={20} /></a>
+      {children}
+    </nav>
+  )
+}
+
+export function NavLink({ href, children, current = false, always = false }: { href: string; children: ReactNode; current?: boolean; always?: boolean }) {
+  return (
+    <a href={href} aria-current={current ? 'page' : undefined}
+      className={`${always ? 'block' : 'hidden sm:block'} rounded-full px-3 py-1.5 text-[13.5px] transition ${current ? 'bg-lime-soft text-olive-deep' : 'text-muted hover:text-ink'}`}>{children}</a>
+  )
+}
+
 /** A soft cumulus: overlapping puffs lit warm from above, cool underneath. */
-function Cloud({ className = '', flip = false }: { className?: string; flip?: boolean }) {
+export function Cloud({ className = '', flip = false }: { className?: string; flip?: boolean }) {
   const id = flip ? 'cl-b' : 'cl-a'
   return (
-    <svg viewBox="0 0 420 170" aria-hidden className={`pointer-events-none ${className}`} style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+    <div aria-hidden data-cloud={flip ? 'right' : 'left'} className={`pointer-events-none will-change-transform ${className}`}>
+    <svg viewBox="0 0 420 170" className="drift block h-auto w-full">
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="150">
           <stop offset="0" stopColor="var(--cloud-top)" />
@@ -164,7 +231,7 @@ function Cloud({ className = '', flip = false }: { className?: string; flip?: bo
         </linearGradient>
         <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
-      <g fill={`url(#${id})`} filter={`url(#${id}-soft)`}>
+      <g fill={`url(#${id})`} filter={`url(#${id}-soft)`} transform={flip ? 'translate(420 0) scale(-1 1)' : undefined}>
         <circle cx="120" cy="92" r="46" />
         <circle cx="175" cy="70" r="58" />
         <circle cx="240" cy="82" r="50" />
@@ -175,6 +242,7 @@ function Cloud({ className = '', flip = false }: { className?: string; flip?: bo
         <ellipse cx="340" cy="138" rx="78" ry="6" />
       </g>
     </svg>
+    </div>
   )
 }
 
@@ -188,7 +256,9 @@ function Tiles() {
   return (
     <div aria-hidden className="absolute inset-0 hidden sm:block">
       {tiles.map((t, i) => (
-        <span key={i} className="glass bob absolute rounded-[12px]" style={{ left: t.l, bottom: t.b, width: t.s, height: t.s, animationDelay: t.d }} />
+        <span key={i} data-rise={(0.12 + (i % 3) * 0.08).toFixed(2)} className="absolute" style={{ left: t.l, bottom: t.b, width: t.s, height: t.s }}>
+          <span className="glass bob block size-full rounded-[12px]" style={{ animationDelay: t.d }} />
+        </span>
       ))}
     </div>
   )
@@ -208,7 +278,7 @@ function Pine({ x, y, h, fill }: { x: number; y: number; h: number; fill: string
 }
 
 /** Mountains over a lake with pines and a meadow in front. Drawn wide and cropped from the centre. */
-function Landscape() {
+export function Landscape() {
   const r = rng(7)
   const pines: { x: number; y: number; h: number; f: string }[] = []
   for (let i = 0; i < 16; i++) pines.push({ x: 10 + r() * 280, y: 560 + r() * 40, h: 70 + r() * 90, f: r() > 0.5 ? 'var(--pine)' : 'var(--pine-2)' })
