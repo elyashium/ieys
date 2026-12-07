@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import llm, profile
+from . import config, llm, profile
 from .vocab import themes_in
 from .web import UA, PoliteFetcher, links_in, visible_text
 
@@ -50,7 +50,8 @@ def classify_links(urls: list[str]) -> dict[str, list[str]]:
 
 # --- GitHub ---------------------------------------------------------------------------------------------
 def github(user: str, client: httpx.Client | None = None, max_repos: int = 6, prefer: list[str] | None = None) -> tuple[list[dict], list[str]]:
-    c = client or httpx.Client(headers={"User-Agent": UA, "Accept": "application/vnd.github+json"}, timeout=20)
+    auth = {"Authorization": f"Bearer {config.GITHUB_TOKEN}"} if config.GITHUB_TOKEN else {}
+    c = client or httpx.Client(headers={"User-Agent": UA, "Accept": "application/vnd.github+json", **auth}, timeout=20)
     notes: list[str] = []
     u = c.get(f"{GH}/users/{user}")
     if u.status_code != 200:

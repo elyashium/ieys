@@ -1,5 +1,18 @@
+// The confirmed profile is also kept in this browser. Online, a server instance can be replaced between two
+// clicks (serverless), so when the server says "no profile" we quietly confirm it again and retry once.
+const PROFILE_KEY = 'ieys.profile.v1'
+function storedProfile(): unknown | null {
+  try { const s = localStorage.getItem(PROFILE_KEY); return s ? JSON.parse(s) : null } catch { return null }
+}
+export async function restoreProfile(): Promise<boolean> {
+  const p = storedProfile()
+  if (!p) return false
+  const res = await fetch('/api/profile/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
+  return res.ok
+}
+
 // Thin fetch wrapper. Errors come back as Error with the server's "detail" message.
-export async function api<T = any>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+export async function api<T = any>(path: string, init?: RequestInit & { json?: unknown }, retried = false): Promise<T> {
   const headers: Record<string, string> = {}
   let body = init?.body
   if (init?.json !== undefined) {
@@ -7,12 +20,18 @@ export async function api<T = any>(path: string, init?: RequestInit & { json?: u
     body = JSON.stringify(init.json)
   }
   const res = await fetch(`/api${path}`, { ...init, headers: { ...headers, ...(init?.headers as any) }, body })
+  if (res.ok && path === '/profile/confirm' && init?.json !== undefined) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(init.json)) } catch { /* private window: fine */ }
+  }
   if (!res.ok) {
     let detail: any = res.statusText
     try {
       const j = await res.json()
       detail = j.detail ?? j
     } catch { /* not json */ }
+    if (res.status === 409 && !retried && String(detail).includes('confirm your background') && await restoreProfile()) {
+      return api<T>(path, init, true)
+    }
     const err = new Error(typeof detail === 'string' ? detail : detail?.message ?? 'request failed') as Error & { data?: any; status?: number }
     err.data = detail
     err.status = res.status

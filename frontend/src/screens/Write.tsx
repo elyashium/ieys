@@ -11,7 +11,7 @@ type Brief = {
     offers: { offer: string; for_challenge?: string; because: string; my_fact: string }[] }
   snippets: Snip[]; mine: { id: string; phrasing: string; url?: string }[]
 }
-type Settings = { send_mode: string; my_addresses: string[]; smtp_user: string; password_set: boolean; llm: boolean; model: string }
+type Settings = { send_mode: string; my_addresses: string[]; smtp_user: string; password_set: boolean; llm: boolean; model: string; public?: boolean }
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 
@@ -25,7 +25,7 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
   const [settings, setSettings] = useState<Settings | null>(null)
   const [to, setTo] = useState('')
   const [phase, setPhase] = useState('loading')
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; href?: string } | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
   const loadDraft = (d: any) => { setDraft(d); setSubject(d.current.subject); setBody(d.current.body); setReport(d.current.report) }
@@ -68,7 +68,9 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
     try {
       if (dirty) await save()
       const r = await api<any>(`/drafts/${draft.id}/send`, { method: 'POST', json: { to } })
-      setMsg({ ok: true, text: r.kind === 'test_sent' ? `Sent to ${r.to}. Check your inbox.` : `Dry run: saved a .eml for ${r.to}. Turn on sending in Settings.` })
+      const href = `/api/outbox/${String(r.eml_path).split(/[\\/]/).pop()}`
+      setMsg(r.kind === 'test_sent' ? { ok: true, text: `Sent to ${r.to}. Check your inbox.` }
+        : { ok: true, text: `Saved a .eml addressed to ${r.to}.${settings?.public ? '' : ' Turn on sending in Settings to email it to yourself.'}`, href })
     } catch (e: any) { setMsg({ ok: false, text: e.data?.report ? 'Fix the red checks first.' : e.message }) }
   }
   async function markSent() {
@@ -191,7 +193,8 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
                 </ul>
               )}
             </div>
-            {msg && <p className={cx('mt-3 rounded-xl px-3.5 py-2.5 text-[13px]', msg.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>{msg.text}</p>}
+            {msg && <p className={cx('mt-3 rounded-xl px-3.5 py-2.5 text-[13px]', msg.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>
+              {msg.text}{msg.href && <> <a href={msg.href} download className="font-semibold underline underline-offset-2">Download .eml</a></>}</p>}
             <p className="mt-3 px-1 text-[12px] text-faint">ieys only sends to your own addresses. Send it to {first} from your own inbox, then press “I sent it myself”.</p>
           </section>
         </div>

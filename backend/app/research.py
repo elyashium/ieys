@@ -93,7 +93,8 @@ def gather(startup: dict, live: bool = True) -> tuple[list[dict], list[str]]:
             org = gh.rstrip("/").split("/")[-1]
             try:
                 r = httpx.get(f"https://api.github.com/users/{org}/repos", params={"sort": "pushed", "per_page": 5},
-                              headers={"User-Agent": UA}, timeout=15)
+                              headers={"User-Agent": UA, **({"Authorization": f"Bearer {config.GITHUB_TOKEN}"} if config.GITHUB_TOKEN else {})},
+                              timeout=15)
                 repos = [x for x in r.json() if isinstance(x, dict) and x.get("description")] if r.status_code == 200 else []
                 if repos:
                     pages.append({"url": f"https://github.com/{org}", "kind": "their github",

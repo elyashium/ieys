@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { api } from '../api'
 import { cx } from '../ui'
 
-type S = { send_mode: string; smtp_host: string; smtp_port: number; smtp_user: string; password_set: boolean; from_name: string; my_addresses: string[]; llm: boolean; model: string }
+type S = { send_mode: string; smtp_host: string; smtp_port: number; smtp_user: string; password_set: boolean; from_name: string; my_addresses: string[]; llm: boolean; model: string; provider?: string; public?: boolean }
 
 const PRESETS = [
   { id: 'gmail', label: 'Gmail', host: 'smtp.gmail.com', port: 587, hint: 'Gmail needs an app password: Google Account, Security, App passwords.' },
@@ -63,7 +63,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <header className="flex items-start justify-between px-6 pb-4 pt-5">
           <div>
             <h2 className="font-serif text-[28px] leading-none">Settings</h2>
-            <p className="mt-1.5 text-[12px] text-faint">Kept on this machine in .data/. Never in git.</p>
+            <p className="mt-1.5 text-[12px] text-faint">{s.public ? 'Kept in your private workspace for this browser.' : 'Kept on this machine in .data/. Never in git.'}</p>
           </div>
           <button aria-label="Close" onClick={onClose} className="-mr-2 grid size-8 place-items-center rounded-full text-[15px] text-muted hover:bg-sunken hover:text-ink">✕</button>
         </header>
@@ -74,12 +74,22 @@ export default function Settings({ onClose }: { onClose: () => void }) {
               <span className={cx('size-2 shrink-0 rounded-full', s.llm ? 'bg-good shadow-[0_0_0_4px_var(--good-soft)]' : 'bg-faint')} />
               <div className="min-w-0">
                 <div className="text-[13.5px] font-medium">{s.llm ? s.model : 'Template only'}</div>
-                <div className="text-[12px] text-muted">{s.llm ? 'Local model through Ollama. Nothing leaves this laptop.' : 'Start Ollama to let a local model research and write.'}</div>
+                <div className="text-[12px] text-muted">{!s.llm ? 'No model running: a template writes the drafts.'
+                  : s.provider === 'groq' ? 'Through Groq. Your confirmed facts and the startup pages are sent to Groq to write.'
+                  : 'Local model through Ollama. Nothing leaves this laptop.'}</div>
               </div>
             </div>
           </Section>
 
-          <Section title="When you press send">
+          {s.public && (
+            <Section title="Sending">
+              <p className="rounded-xl bg-sunken px-3.5 py-3 text-[12.5px] leading-relaxed text-muted">
+                The online version never sends email. “Save as .eml” downloads the draft addressed to you, or copy it, then send it from your own inbox.
+                Run ieys on your own machine to send through your own SMTP.
+              </p>
+            </Section>
+          )}
+          {!s.public && <Section title="When you press send">
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
               {[['dry', 'Save a .eml file', 'nothing leaves'], ['send', 'Send by SMTP', 'to your addresses']].map(([v, l, sub]) => (
                 <button key={v} onClick={() => set('send_mode', v)} aria-pressed={s.send_mode === v}
@@ -89,9 +99,9 @@ export default function Settings({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
-          </Section>
+          </Section>}
 
-          <Section title="Your addresses" hint="ieys only ever sends to these. Press Enter after each one.">
+          <Section title="Your addresses" hint={s.public ? 'Used as the To of your .eml drafts.' : 'ieys only ever sends to these. Press Enter after each one.'}>
             <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface p-1.5 transition focus-within:border-ink/30 focus-within:ring-4 focus-within:ring-[var(--accent-soft)]">
               {addrs.map((a) => (
                 <span key={a} className="inline-flex items-center gap-1 rounded-md bg-them-soft py-0.5 pl-2 pr-0.5 text-[12.5px] text-them">
@@ -108,7 +118,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
             </div>
           </Section>
 
-          <Section title="Mail server" hint={s.send_mode === 'dry' ? 'Only used when sending by SMTP.' : undefined}>
+          {!s.public && <Section title="Mail server" hint={s.send_mode === 'dry' ? 'Only used when sending by SMTP.' : undefined}>
             <div className="mb-3 flex gap-1.5">
               {PRESETS.map((p) => (
                 <button key={p.id} onClick={() => pick(p.id)} aria-pressed={preset === p.id}
@@ -129,13 +139,13 @@ export default function Settings({ onClose }: { onClose: () => void }) {
               </Field>
               <p className="text-[12px] text-faint">{hint} The password is never shown again.</p>
             </div>
-          </Section>
+          </Section>}
         </div>
 
         <footer className="border-t border-line px-6 py-3.5">
           {note && <p className={cx('mb-2.5 flex items-start gap-1.5 text-[12.5px]', note.ok ? 'text-good' : 'text-bad')}><span>{note.ok ? '✓' : '✕'}</span><span>{note.text}</span></p>}
           <div className="flex items-center justify-end gap-2">
-            <button onClick={() => save(true)} disabled={!!busy} className="rounded-lg px-3.5 py-2 text-[13px] text-muted hover:bg-sunken hover:text-ink disabled:opacity-50">{busy === 'test' ? 'Testing…' : 'Test login'}</button>
+            {!s.public && <button onClick={() => save(true)} disabled={!!busy} className="rounded-lg px-3.5 py-2 text-[13px] text-muted hover:bg-sunken hover:text-ink disabled:opacity-50">{busy === 'test' ? 'Testing…' : 'Test login'}</button>}
             <button onClick={() => save(false)} disabled={!!busy} className="rounded-lg bg-ink px-5 py-2 text-[13px] font-medium text-bg hover:opacity-90 disabled:opacity-50">{busy === 'save' ? 'Saving…' : 'Save'}</button>
           </div>
         </footer>

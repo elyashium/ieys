@@ -19,13 +19,39 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 
+import ipaddress
+import socket
+
 import httpx
 
-from .config import DATA
+from . import config
+from .config import CACHE_DIR
 
 UA = "ieys-research/0.2 (student project; reads robots.txt; 1 req per 2s per host)"
 MIN_GAP = 2.0
-CACHE = DATA / "cache"
+CACHE = CACHE_DIR
+
+
+def public_host(url: str) -> bool:
+    """Online, a visitor can hand us any portfolio URL. Only fetch public internet hosts: no localhost,
+    private ranges or cloud metadata addresses (checked again on every redirect)."""
+    u = urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return False
+    try:
+        infos = socket.getaddrinfo(u.hostname, None)
+    except OSError:
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(str(info[4][0]).split("%")[0])
+        if not ip.is_global or ip.is_multicast:
+            return False
+    return True
+
+
+def _guard_request(request: httpx.Request) -> None:
+    if config.PUBLIC_MODE and not public_host(str(request.url)):
+        raise httpx.RequestError("blocked: not a public internet address", request=request)
 # Sites whose terms forbid automated collection or need a login. Used for manual discovery only.
 NEVER_AUTOMATE = ("linkedin.com", "wellfound.com", "angel.co", "crunchbase.com", "tracxn.com",
                   "careerlift", "foorilla.com", "glassdoor", "naukri.com")
@@ -44,7 +70,8 @@ class Page:
 class PoliteFetcher:
     def __init__(self, offline: bool = False):
         self.offline = offline
-        self.client = httpx.Client(headers={"User-Agent": UA}, timeout=20, follow_redirects=True)
+        self.client = httpx.Client(headers={"User-Agent": UA}, timeout=20, follow_redirects=True,
+                                   event_hooks={"request": [_guard_request]})
         self._robots: dict[str, RobotFileParser | None] = {}
         self._last: dict[str, float] = {}
         self._lock = threading.Lock()
@@ -104,6 +131,8 @@ class PoliteFetcher:
         now = time.strftime("%Y-%m-%dT%H:%M:%S")
         if self.offline:
             return Page(url, 0, "", now, "offline")
+        if config.PUBLIC_MODE and not public_host(url):
+            return Page(url, 0, "", now, "blocked_private_address")
         verdict = self.robots_ok(url)
         if verdict != "allowed":
             page = Page(url, 0, "", now, verdict)

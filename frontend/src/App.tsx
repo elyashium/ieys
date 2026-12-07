@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from './api'
+import { api, restoreProfile } from './api'
 import { Badge, cx } from './ui'
 import Background from './screens/Background'
 import People from './screens/People'
@@ -13,7 +13,7 @@ import Write from './screens/Write'
 import Settings from './screens/Settings'
 import { Wordmark } from './brand'
 
-type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null }
+type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null; public?: boolean; provider?: string }
 
 const STEPS = [
   { id: 'background', n: 1, label: 'Background', hint: 'What we read from you' },
@@ -43,7 +43,9 @@ export default function App() {
   const [route, go] = useRoute()
   const [health, setHealth] = useState<Health | null>(null)
   const [navOpen, setNavOpen] = useState(false)
-  const refreshHealth = () => api<Health>('/health').then(setHealth).catch(() => setHealth(null))
+  const refreshHealth = () => api<Health>('/health')
+    .then(async (h) => (h.public && !h.profile_version && await restoreProfile()) ? api<Health>('/health') : h)   // new server instance
+    .then(setHealth).catch(() => setHealth(null))
   useEffect(() => { refreshHealth() }, [route[0]])
   const page = route[0]
   const hasProfile = !!health?.profile_version
@@ -61,6 +63,12 @@ export default function App() {
             <button onClick={() => setShowSettings(true)} className="rounded-full border border-line bg-surface px-3 py-1 hover:text-ink">Settings</button>
           </nav>
         </header>
+        {health?.public && (
+          <p className="mx-auto -mt-1 mb-2 max-w-[1120px] px-4 text-center text-[12px] text-faint">
+            Online version: your CV stays in a private workspace for this browser and is deleted after 2 days idle.
+            {health.provider === 'groq' ? ' Research and drafts are written with Groq.' : ''} ieys never sends email; you send from your own inbox.
+          </p>
+        )}
         {page === 'home' && <Home go={go} hasProfile={hasProfile} onProfile={refreshHealth} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}

@@ -38,6 +38,9 @@ def effective() -> dict:
     """Settings saved in the UI win over .env, field by field."""
     s = _settings()
     mine = [a.strip().lower() for a in (s.get("my_addresses") or "").split(",") if a.strip()]
+    if config.PUBLIC_MODE:      # online: never SMTP, and never the operator's own .env mail settings
+        return {"send_mode": "dry", "smtp_host": "", "smtp_port": 587, "smtp_user": "", "smtp_pass": "",
+                "from_name": s.get("from_name") or "", "allowed": mine}
     test = (config.TEST_RECIPIENT or "").strip().lower()
     allowed = list(dict.fromkeys(([test] if test else []) + mine))
     return {"send_mode": (s.get("send_mode") or config.SEND_MODE).lower(),
@@ -58,6 +61,10 @@ def save_settings(data: dict) -> dict:
     keys = {"send_mode", "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "from_name", "my_addresses"}
     if data.get("send_mode") and data["send_mode"] not in ("dry", "send"):
         raise ValueError("send_mode must be dry or send")
+    if config.PUBLIC_MODE:
+        if data.get("send_mode") == "send":
+            raise ValueError("the online version never sends email: save the .eml and send it from your own inbox")
+        keys = {"from_name", "my_addresses"}
     with db.tx() as con:
         for k, v in data.items():
             if k in keys and v is not None and not (k == "smtp_pass" and v == ""):   # blank password = keep the old one
@@ -100,6 +107,8 @@ def write_eml(msg: EmailMessage, slug: str) -> Path:
 
 
 def smtp_send(msg: EmailMessage) -> None:
+    if config.PUBLIC_MODE:
+        raise SendGuardError("sending is off in the online version")
     e = effective()
     guard(msg, e["allowed"])                       # last line of defence, right before the network
     if not (e["smtp_host"] and e["smtp_user"] and e["smtp_pass"]):
@@ -112,6 +121,8 @@ def smtp_send(msg: EmailMessage) -> None:
 
 def check_smtp() -> dict:
     """Log in and log out. Sends nothing."""
+    if config.PUBLIC_MODE:
+        return {"ok": False, "message": "sending is off in the online version"}
     e = effective()
     if not (e["smtp_host"] and e["smtp_user"] and e["smtp_pass"]):
         return {"ok": False, "message": "host, user and password are needed"}

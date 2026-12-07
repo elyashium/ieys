@@ -5,7 +5,13 @@ The built frontend (frontend/dist) is served from / when it exists, so productio
 """
 from __future__ import annotations
 
+import os
+import re
+import secrets
+import shutil
+import threading
 import time
+from http.cookies import SimpleCookie
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
@@ -19,7 +25,71 @@ config.ensure_runtime()
 with db.tx() as _c:
     db.init(_c)          # adds runtime tables to the copied seed (idempotent)
 
-app = FastAPI(title="ieys", version="0.2")
+app = FastAPI(title="ieys", version="0.3")
+
+WS_COOKIE = "ieys_ws"
+WS_TOKEN = re.compile(r"^[a-f0-9]{32}$")
+_ws_lock = threading.Lock()
+
+
+def _prune_workspaces(root: Path) -> None:
+    """Delete online workspaces nobody has touched for WORKSPACE_TTL_H hours (CVs included)."""
+    cutoff = time.time() - config.WORKSPACE_TTL_H * 3600
+    for d in root.iterdir() if root.exists() else []:
+        try:
+            if d.is_dir() and d.stat().st_mtime < cutoff:
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            pass
+
+
+class Workspaces:
+    """Online mode: every browser gets a private copy of the database, outbox and uploads, keyed by a random
+    HttpOnly cookie. Nobody sees anyone else's CV or drafts, and idle workspaces are deleted. Locally this is a no-op."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if not config.PUBLIC_MODE or scope["type"] != "http" or not scope["path"].startswith("/api/"):
+            return await self.app(scope, receive, send)
+        headers = dict(scope.get("headers") or [])
+        jar = SimpleCookie()
+        try:
+            jar.load(headers.get(b"cookie", b"").decode("latin-1"))
+        except Exception:
+            pass
+        token = jar[WS_COOKIE].value if WS_COOKIE in jar else ""
+        fresh = not WS_TOKEN.match(token)
+        if fresh:
+            token = secrets.token_hex(16)
+        root = config.BASE_RUNTIME / "ws"
+        path = root / token
+        reset = config._workspace.set(path)
+        try:
+            with _ws_lock:
+                if not (path / "app.db").exists():
+                    _prune_workspaces(root)
+                    config.ensure_runtime()
+                    with db.tx() as c:
+                        db.init(c)
+                else:
+                    os.utime(path)
+            secure = headers.get(b"x-forwarded-proto", b"").decode() == "https" or scope.get("scheme") == "https"
+            cookie = f"{WS_COOKIE}={token}; Path=/; Max-Age={int(config.WORKSPACE_TTL_H * 3600)}; HttpOnly; SameSite=Lax"
+            cookie += "; Secure" if secure else ""
+
+            async def send_with_cookie(message):
+                if fresh and message["type"] == "http.response.start":
+                    message = {**message, "headers": list(message.get("headers") or []) + [(b"set-cookie", cookie.encode())]}
+                await send(message)
+
+            await self.app(scope, receive, send_with_cookie)
+        finally:
+            config._workspace.reset(reset)
+
+
+app.add_middleware(Workspaces)
 
 
 def con():
@@ -31,7 +101,8 @@ def con():
 def health():
     with con() as c:
         pv = services.active_profile(c)
-        return {"ok": True, "llm": llm.available(), "model": llm.model_name(), "send_mode": delivery.effective()["send_mode"],
+        return {"ok": True, "llm": llm.available(), "model": llm.model_name(), "provider": llm.provider(),
+                "public": config.PUBLIC_MODE, "send_mode": delivery.effective()["send_mode"],
                 "test_recipient_set": bool(delivery.effective()["allowed"]),
                 "profile_version": pv["version"] if pv else None}
 
@@ -44,6 +115,8 @@ async def parse_profile(file: UploadFile | None = File(None), text: str = Form("
         data = await file.read()
         if not data:
             raise HTTPException(400, "empty file")
+        if len(data) > 8_000_000:
+            raise HTTPException(413, "that file is over 8 MB; paste your CV text instead")
         config.UPLOADS.mkdir(parents=True, exist_ok=True)
         (config.UPLOADS / Path(file.filename or "cv.pdf").name).write_bytes(data)   # private, git-ignored
         try:
@@ -327,7 +400,8 @@ def data_summary():
 # --- settings, enrichment, research -----------------------------------------------------------------------------
 @app.get("/api/settings")
 def get_settings():
-    return delivery.public_settings() | {"llm": llm.available(), "model": llm.model_name()}
+    return delivery.public_settings() | {"llm": llm.available(), "model": llm.model_name(), "provider": llm.provider(),
+                                         "public": config.PUBLIC_MODE}
 
 
 @app.put("/api/settings")
