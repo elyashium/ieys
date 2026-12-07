@@ -13,6 +13,24 @@ type Brief = {
 }
 type Settings = { send_mode: string; my_addresses: string[]; smtp_user: string; password_set: boolean; llm: boolean; model: string; public?: boolean }
 
+const ME_KEY = 'ieys.me.v1'
+const enc = encodeURIComponent
+type Mail = { email: string; provider: string }
+const readMe = (): Mail | null => { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null') } catch { return null } }
+const PROVIDER_NAME: Record<string, string> = { google: 'Gmail', outlook: 'Outlook', office: 'Outlook', yahoo: 'Yahoo Mail' }
+
+/** A compose window in the user's own webmail, already filled in. Nothing is sent until they press Send there. */
+function composeUrl(m: Mail, to: string, subject: string, body: string) {
+  const q = `to=${enc(to)}&subject=${enc(subject)}&body=${enc(body)}`
+  switch (m.provider) {
+    case 'google': return `https://mail.google.com/mail/?view=cm&fs=1&authuser=${enc(m.email)}&to=${enc(to)}&su=${enc(subject)}&body=${enc(body)}`
+    case 'outlook': return `https://outlook.live.com/mail/0/deeplink/compose?${q}`
+    case 'office': return `https://outlook.office.com/mail/deeplink/compose?${q}`
+    case 'yahoo': return `https://compose.mail.yahoo.com/?${q}`
+    default: return `mailto:${to}?subject=${enc(subject)}&body=${enc(body)}`
+  }
+}
+
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 
 export default function Write({ pid, go }: { pid: number; go: (r: string) => void }) {
@@ -23,7 +41,12 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
   const [body, setBody] = useState('')
   const [report, setReport] = useState<Report | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
-  const [to, setTo] = useState('')
+  const [to, setTo] = useState('')            // the founder, in the user's own draft
+  const [me, setMe] = useState<Mail | null>(readMe)
+  const [asking, setAsking] = useState(false)
+  const [meInput, setMeInput] = useState(me?.email ?? '')
+  const [sentStep, setSentStep] = useState<'idle' | 'opened' | 'logged'>('idle')
+  const [more, setMore] = useState(false)
   const [phase, setPhase] = useState('loading')
   const [msg, setMsg] = useState<{ ok: boolean; text: string; href?: string } | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -34,6 +57,7 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
     setMsg(null)
     const p = await api<any>(`/people/${pid}`)
     setPerson(p)
+    setTo(p.contact?.compose_to ?? '')
     if (p.draft_id && !regenerate) {
       loadDraft(await api(`/drafts/${p.draft_id}`))
       setBrief(await api(`/research/${p.startup.id}`))
@@ -50,7 +74,8 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
 
   useEffect(() => {
     start().catch((e) => { setMsg({ ok: false, text: e.message }); setPhase('ready') })
-    api<Settings>('/settings').then((s) => { setSettings(s); setTo(s.my_addresses[0] ?? '') })
+    api<Settings>('/settings').then(setSettings)
+    setSentStep('idle')
   }, [pid])
 
   useEffect(() => {        // live checks while typing
@@ -67,15 +92,42 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
     setMsg(null)
     try {
       if (dirty) await save()
-      const r = await api<any>(`/drafts/${draft.id}/send`, { method: 'POST', json: { to } })
+      const self = me?.email || settings?.my_addresses[0] || ''
+      const r = await api<any>(`/drafts/${draft.id}/send`, { method: 'POST', json: { to: self } })
       const href = `/api/outbox/${String(r.eml_path).split(/[\\/]/).pop()}`
       setMsg(r.kind === 'test_sent' ? { ok: true, text: `Sent to ${r.to}. Check your inbox.` }
         : { ok: true, text: `Saved a .eml addressed to ${r.to}.${settings?.public ? '' : ' Turn on sending in Settings to email it to yourself.'}`, href })
     } catch (e: any) { setMsg({ ok: false, text: e.data?.report ? 'Fix the red checks first.' : e.message }) }
   }
   async function markSent() {
-    await api(`/drafts/${draft.id}/mark-sent`, { method: 'POST', json: { kind: 'marked_sent', detail: 'sent from my own mail' } })
-    setMsg({ ok: true, text: 'Logged. ieys will remind you to follow up in 5 days.' })
+    await api(`/drafts/${draft.id}/mark-sent`, { method: 'POST', json: { kind: 'marked_sent', detail: `sent from my own mail${me ? ` (${PROVIDER_NAME[me.provider] ?? 'mail app'})` : ''}${to ? ` to ${to}` : ''}` } })
+    setSentStep('logged')
+  }
+
+  /** Open the draft in the user's inbox. The first time, ask for their address and look up who hosts it. */
+  async function openInbox(m: Mail | null = me) {
+    if (!m) { setAsking(true); return }
+    if (dirty) save().catch(() => {})
+    const url = composeUrl(m, to, subject, body)
+    if (url.startsWith('mailto:')) window.location.href = url
+    else window.open(url, '_blank', 'noopener')
+    setSentStep('opened')
+  }
+  async function saveMe() {
+    const email = meInput.trim()
+    if (!email) return
+    const tab = window.open('', '_blank')          // opened inside the click so popup blockers allow it
+    try {
+      const r = await api<{ provider: string }>(`/mailhost?email=${enc(email)}`)
+      const m = { email, provider: r.provider }
+      try { localStorage.setItem(ME_KEY, JSON.stringify(m)) } catch {}
+      setMe(m); setAsking(false)
+      if (dirty) save().catch(() => {})
+      const url = composeUrl(m, to, subject, body)
+      if (tab && !url.startsWith('mailto:')) tab.location.href = url
+      else { tab?.close(); window.location.href = url }
+      setSentStep('opened')
+    } catch (e: any) { tab?.close(); setMsg({ ok: false, text: e.message }) }
   }
 
   const snip = (id: string) => brief?.snippets.find((s) => s.id === id)
@@ -170,16 +222,16 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
               </div>
               <div className="px-5">
                 <Row label="To">
-                  <input list="my-addresses" value={to} onChange={(e) => setTo(e.target.value)} placeholder="your own address (Settings)" className="w-full bg-transparent text-[14px] outline-none placeholder:text-faint" />
-                  <datalist id="my-addresses">{settings?.my_addresses.map((a) => <option key={a} value={a} />)}</datalist>
-                </Row>
-                {c && (
-                  <div className="-mt-px flex flex-wrap items-center gap-1.5 border-b border-line py-2 pl-[68px] text-[12px] text-muted">
-                    <span>{first}'s address</span>
-                    <span className="font-mono text-[11.5px]">{c.address}</span>
-                    <span className={cx('rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_TONE[c.status] ?? 'bg-sunken text-muted')}>{(c.label ?? c.status ?? '').replace('_', '-')}</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={c?.address ? `${first}'s address, e.g. ${c.address}` : `${first}'s address`}
+                      className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-faint" aria-label={`${first}'s email address`} />
+                    {c?.label && c.label !== 'none' && (
+                      <span className={cx('shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium', STATUS_TONE[c.status] ?? 'bg-sunken text-muted')}>
+                        {({ verified: 'verified', published_named: 'published', catch_all: 'likely', pattern_supported: 'likely', pattern_guess: 'a guess', unknown: 'unchecked', invalid: 'rejected' } as Record<string, string>)[c.label] ?? c.label}
+                      </span>
+                    )}
                   </div>
-                )}
+                </Row>
                 <Row label="Subject">
                   <input value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full bg-transparent font-serif text-[20px] leading-tight outline-none" />
                 </Row>
@@ -195,21 +247,56 @@ export default function Write({ pid, go }: { pid: number; go: (r: string) => voi
             </div>
             {msg && <p className={cx('mt-3 rounded-xl px-3.5 py-2.5 text-[13px]', msg.ok ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad')}>
               {msg.text}{msg.href && <> <a href={msg.href} download className="font-semibold underline underline-offset-2">Download .eml</a></>}</p>}
-            <p className="mt-3 px-1 text-[12px] text-faint">ieys only sends to your own addresses. Send it to {first} from your own inbox, then press “I sent it myself”.</p>
+            <p className="mt-3 px-1 text-[12px] leading-relaxed text-faint">ieys never sends for you. “Open in my inbox” puts this draft in your own Gmail, Outlook or mail app, so it goes out from your address when you press Send there.</p>
           </section>
         </div>
       )}
 
       {phase === 'ready' && draft && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur">
-          <div className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center gap-2 px-4 py-3">
-            <button onClick={send} disabled={!report?.ok} className="rounded-xl bg-ink px-5 py-2.5 text-[14px] font-semibold text-bg hover:opacity-90 disabled:opacity-40">
-              {settings?.send_mode === 'send' ? 'Send to me' : 'Save as .eml'}
-            </button>
-            {dirty && <button onClick={save} className="rounded-xl border border-line bg-surface px-4 py-2.5 text-[14px] hover:border-faint">Save edit</button>}
-            <button onClick={() => navigator.clipboard?.writeText(`${subject}\n\n${body}`).then(() => setMsg({ ok: true, text: 'Copied subject and body.' }))} className="rounded-xl px-3 py-2.5 text-[14px] text-muted hover:bg-sunken hover:text-ink">Copy</button>
-            <button onClick={() => start(true).catch((e) => setMsg({ ok: false, text: e.message }))} className="rounded-xl px-3 py-2.5 text-[14px] text-muted hover:bg-sunken hover:text-ink">Research again</button>
-            <button onClick={markSent} className="ml-auto rounded-xl border border-good/40 bg-good-soft px-4 py-2.5 text-[14px] font-medium text-good hover:opacity-90">I sent it myself</button>
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--hero)_88%,transparent)] pb-[env(safe-area-inset-bottom)] font-display backdrop-blur">
+          <div className="mx-auto flex w-full max-w-[1160px] items-center gap-2 px-3 py-2.5 sm:px-4">
+            {asking ? (
+              <form className="flex min-w-0 flex-1 items-center gap-2" onSubmit={(e) => { e.preventDefault(); saveMe() }}>
+                <input autoFocus type="email" required value={meInput} onChange={(e) => setMeInput(e.target.value)} placeholder="Your email, e.g. you@gmail.com"
+                  className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-[16px] outline-none focus:border-olive sm:text-[14.5px]" aria-label="Your email address" />
+                <button className="h-11 shrink-0 rounded-full bg-olive px-5 text-[14.5px] font-medium text-hero hover:bg-olive-deep">Open inbox <span aria-hidden>→</span></button>
+                <button type="button" onClick={() => setAsking(false)} aria-label="Cancel" className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-sunken hover:text-ink">✕</button>
+              </form>
+            ) : sentStep === 'opened' ? (
+              <>
+                <span className="min-w-0 flex-1 truncate text-[14.5px] text-muted">Sent it from {PROVIDER_NAME[me?.provider ?? ''] ?? 'your mail app'}?</span>
+                <button onClick={markSent} className="h-11 shrink-0 rounded-full bg-olive px-5 text-[14.5px] font-medium text-hero hover:bg-olive-deep">Yes, log it</button>
+                <button onClick={() => openInbox()} className="h-11 shrink-0 rounded-full border border-line px-4 text-[14.5px] text-ink hover:border-olive">Reopen</button>
+              </>
+            ) : sentStep === 'logged' ? (
+              <>
+                <span className="min-w-0 flex-1 truncate text-[14.5px] text-olive-deep">✓ Logged. ieys will remind you to follow up in 5 days.</span>
+                <button onClick={() => go('founders')} className="h-11 shrink-0 rounded-full bg-olive px-5 text-[14.5px] font-medium text-hero hover:bg-olive-deep">Next founder <span aria-hidden>→</span></button>
+              </>
+            ) : (
+              <>
+                <button onClick={() => openInbox()} disabled={!report?.ok}
+                  className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-olive px-5 text-[15px] font-medium text-hero transition hover:bg-olive-deep disabled:opacity-40 sm:flex-none">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
+                  <span className="truncate">{me ? `Open in ${PROVIDER_NAME[me.provider] ?? 'my mail app'}` : 'Open in my inbox'}</span>
+                </button>
+                {dirty && <button onClick={save} className="hidden h-11 shrink-0 rounded-full border border-line px-4 text-[14px] hover:border-olive sm:block">Save edit</button>}
+                <button onClick={() => navigator.clipboard?.writeText(`${subject}\n\n${body}`).then(() => setMsg({ ok: true, text: 'Copied subject and body.' }))}
+                  className="h-11 shrink-0 rounded-full px-4 text-[14px] text-muted hover:bg-sunken hover:text-ink">Copy</button>
+                <div className="relative shrink-0">
+                  <button onClick={() => setMore(!more)} aria-expanded={more} aria-label="More actions" className="grid size-11 place-items-center rounded-full text-[18px] text-muted hover:bg-sunken hover:text-ink">⋯</button>
+                  {more && (
+                    <div className="absolute bottom-full right-0 mb-2 w-56 overflow-hidden rounded-2xl border border-line bg-surface p-1 text-[14px] shadow-[0_20px_40px_-20px_rgba(0,0,0,.4)]" onClick={() => setMore(false)}>
+                      {dirty && <button onClick={save} className="block w-full rounded-xl px-3 py-2.5 text-left hover:bg-sunken sm:hidden">Save edit</button>}
+                      <button onClick={send} disabled={!report?.ok} className="block w-full rounded-xl px-3 py-2.5 text-left hover:bg-sunken disabled:opacity-40">{settings?.send_mode === 'send' ? 'Send a test to me' : 'Download as .eml'}</button>
+                      <button onClick={() => start(true).catch((e) => setMsg({ ok: false, text: e.message }))} className="block w-full rounded-xl px-3 py-2.5 text-left hover:bg-sunken">Research again</button>
+                      <button onClick={markSent} className="block w-full rounded-xl px-3 py-2.5 text-left hover:bg-sunken">I already sent it</button>
+                      {me && <button onClick={() => { setMeInput(me.email); setAsking(true) }} className="block w-full rounded-xl px-3 py-2.5 text-left text-muted hover:bg-sunken">Change my email ({me.email})</button>}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from . import config, db
+from . import emailfind, config, db
 from .vocab import norm, same_city
 
 THEME_LABEL = {"agents": "agents", "voice": "voice ai", "rag": "rag and retrieval", "knowledge-graph": "knowledge graphs",
@@ -29,6 +29,25 @@ def _them(f: dict) -> dict:
 
 def profile_facts(con: sqlite3.Connection, pv_id: int) -> list[dict]:
     return db.rows(con, "SELECT * FROM facts WHERE profile_version_id=?", pv_id)
+
+
+def compose_address(con: sqlite3.Connection, person_id: int, cand: dict) -> str | None:
+    """The full address to put in the user's own mail draft. The committed data masks guessed addresses
+    (l******@lab0.ai), so rebuild it from the founder's name and the stored pattern, and use it only if
+    it masks back to exactly the stored value. Anything we cannot rebuild stays None."""
+    addr = cand.get("address") or ""
+    if "@" not in addr:
+        return None
+    if "*" not in addr:
+        return addr
+    person = db.rows(con, "SELECT name FROM people WHERE id=?", person_id)
+    if not person or not cand.get("pattern"):
+        return None
+    local = emailfind.apply_pattern(cand["pattern"], person[0]["name"])
+    if not local:
+        return None
+    full = f"{local}@{addr.split('@', 1)[1]}"
+    return full if emailfind.mask(full) == addr else None
 
 
 def best_contact(con: sqlite3.Connection, person_id: int) -> dict:
@@ -52,7 +71,7 @@ def best_contact(con: sqlite3.Connection, person_id: int) -> dict:
     else:
         label = b["status"] or "pattern_guess"
     return {"label": label, "status": b["status"], "method": b["method"], "address": b["address"],
-            "address_public": b["address_public"], "reason": b["reason"], "provider": b["provider"],
+            "compose_to": compose_address(con, person_id, b), "address_public": b["address_public"], "reason": b["reason"], "provider": b["provider"],
             "candidates": rows}
 
 

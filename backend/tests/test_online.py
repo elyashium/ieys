@@ -69,3 +69,26 @@ def test_groq_falls_back_to_json_mode_and_never_records_the_key(monkeypatch):
     assert sent[0]["response_format"]["type"] == "json_schema" and sent[0]["response_format"]["json_schema"]["name"] == "draft_pitch"
     assert sent[1]["response_format"] == {"type": "json_object"} and "reasoning_effort" not in sent[1]
     assert "gsk_test_secret" not in str(run)
+
+
+def test_compose_address_rebuilds_only_exact_masks():
+    import sqlite3
+    from app import matching
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT)")
+    con.execute("INSERT INTO people VALUES (1, 'Asha Rao')")
+    ok = {"address": "a***@ex.ai", "pattern": "first"}
+    assert matching.compose_address(con, 1, ok) == "asha@ex.ai"
+    assert matching.compose_address(con, 1, {"address": "a*****@ex.ai", "pattern": "first"}) is None   # length differs
+    assert matching.compose_address(con, 1, {"address": "a***@ex.ai", "pattern": None}) is None
+    assert matching.compose_address(con, 1, {"address": "founders@ex.ai", "pattern": None}) == "founders@ex.ai"
+
+
+def test_mailhost_knows_webmail_and_rejects_junk():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    t = TestClient(app)
+    assert t.get("/api/mailhost", params={"email": "me@gmail.com"}).json()["provider"] == "google"
+    assert t.get("/api/mailhost", params={"email": "me@hotmail.com"}).json()["provider"] == "outlook"
+    assert t.get("/api/mailhost", params={"email": "not an email"}).status_code == 400

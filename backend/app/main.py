@@ -96,6 +96,28 @@ def con():
     return db.tx()
 
 
+# --- the user's own mail -------------------------------------------------------------------------------
+WEBMAIL = {"gmail.com": "google", "googlemail.com": "google", "outlook.com": "outlook", "hotmail.com": "outlook",
+           "live.com": "outlook", "msn.com": "outlook", "yahoo.com": "yahoo", "yahoo.co.in": "yahoo",
+           "ymail.com": "yahoo", "rediffmail.com": "other", "icloud.com": "other", "me.com": "other",
+           "proton.me": "other", "protonmail.com": "other", "zoho.com": "zoho", "zohomail.in": "zoho"}
+
+
+@app.get("/api/mailhost")
+def mailhost(email: str):
+    """Which webmail opens a compose window for this address. Only a DNS MX lookup, nothing is sent."""
+    m = re.fullmatch(r"[^@\s]+@([a-z0-9.-]+\.[a-z]{2,})", email.strip().lower())
+    if not m:
+        raise HTTPException(400, "that does not look like an email address")
+    domain = m.group(1)
+    if domain in WEBMAIL:
+        return {"provider": WEBMAIL[domain], "domain": domain}
+    from .emailfind import mx_lookup, provider_of
+    hosts, _ = mx_lookup(domain)
+    p = provider_of(hosts[0]) if hosts else "other"
+    return {"provider": {"google": "google", "microsoft": "office", "zoho": "zoho"}.get(p, "other"), "domain": domain}
+
+
 # --- status ------------------------------------------------------------------------------------------
 @app.get("/api/health")
 def health():
