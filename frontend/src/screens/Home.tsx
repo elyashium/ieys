@@ -10,6 +10,8 @@ const ROLES = ['built', 'co-built', 'worked on', 'led']
 
 export const field = 'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[14px] outline-none transition focus:border-ink placeholder:text-faint'
 
+const ONLINE = !['localhost', '127.0.0.1'].includes(window.location.hostname)
+
 export default function Home({ go, hasProfile, onProfile }: { go: (r: string) => void; hasProfile: boolean; onProfile: () => void }) {
   const [stage, setStage] = useState<'intro' | 'confirm' | 'people'>(hasProfile ? 'people' : 'intro')
   const [parsed, setParsed] = useState<Parsed | null>(null)
@@ -75,7 +77,7 @@ function Intro({ onParsed }: { onParsed: (p: Parsed) => void }) {
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setFile(f) }}
           className={cx('flex w-full flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-7 transition', file ? 'border-ink bg-accent-soft' : 'border-line hover:border-ink hover:bg-sunken')}>
           <span className="text-[15px] font-medium">{file ? file.name : 'Drop your CV (PDF)'}</span>
-          <span className="mt-1 text-[12.5px] text-faint">{file ? 'click to change' : 'or click to choose · it stays on this machine'}</span>
+          <span className="mt-1 text-[12.5px] text-faint">{file ? 'click to change' : (ONLINE ? 'or click to choose · private to this browser' : 'or click to choose · it stays on this machine')}</span>
         </button>
         <input ref={pick} type="file" accept="application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         {!file && <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="…or paste your CV text" className={cx(field, 'mt-3 resize-y')} />}
@@ -95,7 +97,7 @@ function Intro({ onParsed }: { onParsed: (p: Parsed) => void }) {
         </button>
       </div>
       <div className="mt-5 flex flex-wrap justify-center gap-2 text-[12.5px] text-muted">
-        {['Free and local', 'Every claim has a source', 'Nothing sends without you'].map((t) => (
+        {[ONLINE ? 'Free, no sign-up' : 'Free and local', 'Every claim has a source', 'Nothing sends without you'].map((t) => (
           <span key={t} className="rounded-full border border-line bg-surface px-3 py-1">✓ {t}</span>
         ))}
       </div>
