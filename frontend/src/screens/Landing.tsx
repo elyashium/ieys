@@ -74,18 +74,22 @@ export default function Landing({ start, online, hasProfile, onSettings, onStart
   useScrollFx(root)
   return (
     <div ref={root} className="overflow-x-clip bg-hero font-display text-ink">
+      {/* the nav stays at the top while you scroll; it takes no space, the hero leaves room for it */}
+      <div className="pointer-events-none sticky top-0 z-50 flex h-0 items-start justify-center overflow-visible px-3 pt-5">
+          <PillNav className="rise pointer-events-auto">
+            <NavLink href="#chat">Chat</NavLink>
+            <NavLink href="#tracker">Tracker</NavLink>
+            {hasProfile
+              ? <a href="#founders" className={OLIVE_SM}>Your founders</a>
+              : <button onClick={toStart} className={OLIVE_SM}>Start with your CV</button>}
+          </PillNav>
+      </div>
       {/* hero */}
       <section className="relative flex min-h-[min(100svh,980px)] flex-col items-center overflow-hidden bg-[linear-gradient(var(--hero)_30%,var(--sky)_62%,var(--hero)_94%)]">
         <Cloud className="absolute -left-16 top-2 w-[300px] md:-left-10 md:w-[420px]" />
         <Cloud flip className="absolute -right-20 top-16 w-[280px] md:-right-12 md:top-6 md:w-[400px]" />
 
-        <PillNav className="rise relative z-10 mt-5">
-          <NavLink href="#chat">Chat</NavLink>
-          <NavLink href="#tracker">Tracker</NavLink>
-          {hasProfile
-            ? <a href="#founders" className={OLIVE_SM}>Your founders</a>
-            : <button onClick={toStart} className={OLIVE_SM}>Start with your CV</button>}
-        </PillNav>
+        <div aria-hidden className="h-[48px] shrink-0" />
 
         <div className="relative z-10 mt-20 max-w-[860px] px-4 text-center md:mt-28">
           <h1 className="rise text-[42px] font-medium leading-[1.04] tracking-[-0.03em] [animation-delay:.08s] sm:text-[56px] md:text-[72px]">
