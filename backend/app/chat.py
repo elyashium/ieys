@@ -341,6 +341,6 @@ def _help(pv) -> str:
         return intro + "\n\nto start, paste your CV here (or send it as a PDF)."
     return (intro + "\n\n"
             "*matches* · who to write to\n*3* · why founder #3\n*draft 3* · write to them\n"
-            "*edit* … · change the draft\n*send* · test copy to yourself\n*sent* · you emailed them yourself\n"
+            "*edit* + new text · change the draft\n*send* · test copy to yourself\n*sent* · you emailed them yourself\n"
             "*replied* / *bounced* · log what happened\n*status* · your outreach and follow-ups\n"
             "paste a new CV any time to update your profile.")

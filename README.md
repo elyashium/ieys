@@ -1,8 +1,15 @@
-# Common Ground
+# ieys 👀
 
-A cold-email tool for one person looking for work at Indian startups. You upload a CV, confirm what it says, and get a ranked list of founders from a small sourced database. Every score shows the evidence behind it on both sides. Drafts only use facts that have a source, and the tool cannot send to anyone except your own test address.
+ieys is a cold-email tool for one person looking for work at Indian startups.
+1. You give it your CV and confirm what it read.
+2. It ranks founders from a small, hand-sourced database by what you really have in common, and shows the evidence on both sides.
+3. It drafts a short email that only states sourced facts.
 
-Built for the Proofr assignment. The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and the choices behind it are in [DECISIONS.md](DECISIONS.md).
+Use it as a web app or as a chat bot that runs over WhatsApp or SMS. It can never send to anyone except your own test address.
+
+Built for the Proofr assignment. The written methodology is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md), and the choices behind it, with real numbers, are in [DECISIONS.md](DECISIONS.md).
+
+![People screen](docs/screenshots/people.png)
 
 ## Run it (about 5 minutes)
 
@@ -15,26 +22,53 @@ cd frontend && npm install && npm run build && cd ..
 cd backend && ../.venv/Scripts/python -m uvicorn app.main:app --port 8000
 ```
 
-Open http://127.0.0.1:8000. Or run `./run.sh` / `./run.ps1`, which does the same steps.
+Open http://127.0.0.1:8000. Or run `./run.sh` or `./run.ps1`, which do the same steps.
 
-- **No `.env` needed.** Without one the app runs in dry mode: "send" writes a `.eml` file to `.data/outbox/`, and drafting uses the deterministic template.
-- **Click through without a CV:** `python backend/scripts/load_demo.py` loads a demo profile and four drafts through the real API.
-- **Live model (optional):** install [Ollama](https://ollama.com), run `ollama pull qwen2.5:7b-instruct`, and restart. The health badge then shows the model name. If Ollama is not reachable, every step falls back on its own.
-- **Test send (optional):** copy `.env.example` to `.env` and set `SEND_MODE=test`, `TEST_RECIPIENT`, and the `SMTP_*` values (a Gmail app password works). Every send is addressed to `TEST_RECIPIENT` only. A guard re-checks To, Cc and Bcc right before SMTP, and a unit test covers it.
-- **Frontend dev server:** `cd frontend && npm run dev` serves on :5173 and proxies `/api` to :8000.
-- **Docker:** `docker compose up --build` (the Dockerfile is written but was not run on the build machine).
+- **Defaults:** no `.env`, no keys, no model needed. Without them the app runs in dry mode: "send" writes a `.eml` file to `.data/outbox/`, and drafts come from the deterministic template.
+- **Click through without a CV:** run `python backend/scripts/load_demo.py`, which loads a demo profile and four drafts through the real API.
+- **Local model (optional):** install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b-instruct`. If the model is not reachable, every step falls back to the template.
+- **Test send (optional):** copy `.env.example` to `.env`, then set `SEND_MODE=test`, `TEST_RECIPIENT` and `SMTP_*` (a Gmail app password works). Mail goes to `TEST_RECIPIENT` only. A guard re-checks To, Cc and Bcc right before SMTP, and a unit test covers it.
+- **Frontend dev server:** `cd frontend && npm run dev` serves on :5173 and proxies `/api`.
+- **Docker:** `docker compose up --build`. The Dockerfile is written but was not run on the build machine.
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
-| Background | Upload a CV (PDF or text). Every extracted fact is shown with the line it came from, so you can edit, delete, or set your part in a project ("built", "worked on"). Three short questions and your preferences follow. |
-| People | Founders ranked out of 100. Each score splits into six parts, and each part shows the fact on their side and on yours. Missing facts are listed as unknown and are never guessed. |
-| Profile | Founder bio, company facts with source links, the best email route and how sure we are of it. |
+| Background | Upload a CV (PDF or text). Every extracted fact is shown with the line it came from, so you can edit, delete, or set your part in a project ("built", "worked on"). Then three short questions and your preferences. |
+| People | Founders ranked out of 100. Each score splits into six parts, and each part shows the fact on their side and on yours. Missing facts are listed as unknown and never guessed. |
+| Profile | Founder bio and background, company facts with source links, and the best email route with how sure we are of it. |
 | Emails | The draft with live checks (length, dashes, lowercase, banned phrases, claims). Every sentence is linked to its source. Edits are saved as revisions. |
-| Track | One row per founder, built from an event log. Only "marked sent" counts as contacting someone. Follow-up is due after 5 days. Exports to CSV. |
-| Inspector | Every model or template run with its prompt, output, time and the validator result. |
-| Data | The startup database, where each row came from, and the email study results. |
+| Tracker | One row per founder, built from an event log. Only "marked sent" counts as contact. A follow-up is due after 5 days. Exports to CSV. |
+| Chat | The same flow as a conversation, and the same bot you can connect to WhatsApp or SMS. |
+| Inspector | Every model or template run, with its prompt, output, time and checks. |
+| Data | The startup database, where each row came from, and the email study. |
+
+## The chat bot (web, SMS, WhatsApp)
+
+Paste your CV, or attach it as a PDF, and say `yes` to confirm what it read. It then asks three questions. After that:
+
+| Command | What it does |
+|---|---|
+| `matches` | founders ranked by what you share |
+| `3` | why founder #3 |
+| `draft 3` | write to them |
+| `edit …` | change the draft |
+| `send` | a test copy to yourself |
+| `sent` | log that you emailed them yourself |
+| `replied` / `bounced` | log what happened |
+| `status` | your outreach and follow-ups |
+
+The bot calls the same services as the web app, so a draft written in chat is the same draft on the Emails screen.
+
+To put it on your phone:
+1. Set `CHAT_ALLOWED_SENDERS` to your own number. Every other number is ignored.
+2. Expose the app over https (for example `cloudflared tunnel --url localhost:8000`) and set `PUBLIC_BASE_URL`.
+3. Connect one of the two channels:
+   - **Twilio (SMS, or the free WhatsApp sandbox):** set the incoming-message webhook to `PUBLIC_BASE_URL/webhooks/twilio` and set `TWILIO_AUTH_TOKEN`.
+   - **WhatsApp Cloud API (Meta):** register `PUBLIC_BASE_URL/webhooks/whatsapp` and set the `WHATSAPP_*` values.
+
+Each channel stays off until its secret is set, and every request's signature is checked. Neither channel was tested against a live Twilio or Meta account. The tests sign requests the way each provider documents.
 
 ## Checks
 
@@ -42,12 +76,14 @@ Open http://127.0.0.1:8000. Or run `./run.sh` / `./run.ps1`, which does the same
 .venv/Scripts/python -m pytest backend/tests -q
 ```
 
-The 25 tests cover:
-- the CV parser, including team projects not being claimed as solo work
+The 32 tests cover:
+- the CV parser, including that team projects are not claimed as solo work
 - the ranker's evidence and unknowns
-- every draft validator
-- the send guard, which refuses any recipient other than `TEST_RECIPIENT`
-- the full flow: parse, confirm, rank, draft, edit, check that other drafts did not change, dry send, tracker
+- every draft check
+- the send guard
+- the full web flow
+- the full chat flow
+- the webhooks refusing unsigned requests and unknown numbers
 
 ## Rebuild the data (optional)
 
@@ -62,8 +98,8 @@ python backend/scripts/email_study.py      # DNS + SMTP RCPT checks, no mail sen
 
 ## What stays private
 
-These folders are git-ignored:
-- `.data/`: your CV, your profile, drafts, outbox, and the unmasked email study
+These are git-ignored:
+- `.data/`: your CV, profile, drafts, outbox, chat log, and the unmasked email study
 - `.env`
 - `data/cache/`
 

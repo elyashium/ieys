@@ -1,43 +1,47 @@
 @import "tailwindcss";
 
-/* One accent, neutral ink. Tokens switch for dark mode; components only use the token names. */
+/* ieys: warm paper, ink, and one highlighter. Tokens switch for dark mode; components only use the names. */
 :root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --sunken: #f0efea;
-  --ink: #1b1d1c;
-  --muted: #5f645f;
-  --faint: #8b908a;
-  --line: #e3e1d9;
-  --accent: #165e4b;
-  --accent-ink: #ffffff;
-  --accent-soft: #e2efe9;
+  --bg: #fbf8f1;
+  --paper: #fbf8f1;
+  --surface: #fffdf8;
+  --sunken: #f3efe4;
+  --ink: #1d1b18;
+  --muted: #615c53;
+  --faint: #8f897d;
+  --line: #e6e0d2;
+  --accent: #1d1b18;
+  --accent-ink: #fffdf8;
+  --accent-soft: #fff1b8;
+  --marker: #ffd84d;
   --warn: #9a5b00;
-  --warn-soft: #fbf0dc;
-  --bad: #a3261b;
-  --bad-soft: #fbe5e2;
-  --good: #1d6b3a;
-  --good-soft: #e2f2e6;
+  --warn-soft: #fbefd6;
+  --bad: #b0301f;
+  --bad-soft: #fbe4df;
+  --good: #23703f;
+  --good-soft: #e3f2e5;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121413;
-    --surface: #1a1d1b;
-    --sunken: #151816;
-    --ink: #e9ebe8;
-    --muted: #a3a9a3;
-    --faint: #7b817b;
-    --line: #2c312e;
-    --accent: #5fb89a;
-    --accent-ink: #0d1a15;
-    --accent-soft: #1d3029;
-    --warn: #e3a74e;
+    --bg: #161513;
+    --paper: #161513;
+    --surface: #1e1c19;
+    --sunken: #191815;
+    --ink: #f1ece1;
+    --muted: #b1aa9c;
+    --faint: #857f73;
+    --line: #2f2c27;
+    --accent: #ffd84d;
+    --accent-ink: #1d1b18;
+    --accent-soft: #3a3216;
+    --marker: #c9a52a;
+    --warn: #e6ac55;
     --warn-soft: #33281a;
-    --bad: #ef8a7f;
-    --bad-soft: #3a1f1c;
-    --good: #7cc795;
-    --good-soft: #1c2e22;
+    --bad: #f08b7d;
+    --bad-soft: #3b201c;
+    --good: #84cc9b;
+    --good-soft: #1d2f23;
     color-scheme: dark;
   }
 }
@@ -59,6 +63,8 @@
   --color-bad-soft: var(--bad-soft);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
+  --color-marker: var(--marker);
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 }
@@ -67,3 +73,8 @@ html, body { background: var(--bg); color: var(--ink); }
 body { font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 ::selection { background: var(--accent-soft); }
+
+/* highlighter behind a word: used on page titles */
+.hl { background: linear-gradient(transparent 58%, var(--accent-soft) 58%, var(--accent-soft) 92%, transparent 92%); padding: 0 .12em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }

@@ -7,6 +7,8 @@ import Emails from './screens/Emails'
 import Tracker from './screens/Tracker'
 import Inspector from './screens/Inspector'
 import Data from './screens/Data'
+import Chat from './screens/Chat'
+import { Wordmark } from './brand'
 
 type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null }
 
@@ -16,6 +18,7 @@ const STEPS = [
   { id: 'emails', n: 3, label: 'Emails', hint: 'Review and test' },
   { id: 'tracker', n: 4, label: 'Tracker', hint: 'What happened next' },
 ]
+const CHAT = { id: 'chat', label: 'Chat with ieys', hint: 'Same flow, by text or WhatsApp' }
 const TOOLS = [
   { id: 'data', label: 'Data and emails study' },
   { id: 'inspector', label: 'Inspector' },
@@ -44,7 +47,7 @@ export default function App() {
 
   const navItem = (id: string, label: string, n?: number, hint?: string) => {
     const active = page === id
-    const locked = !hasProfile && id !== 'background' && id !== 'data' && id !== 'inspector'
+    const locked = !hasProfile && !['background', 'data', 'inspector', 'chat'].includes(id)
     return (
       <button key={id} onClick={() => { go(id); setNavOpen(false) }} aria-current={active ? 'page' : undefined}
         className={cx('group flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition', active ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-sunken', locked && 'opacity-55')}>
@@ -63,14 +66,15 @@ export default function App() {
     <div className="min-h-screen md:flex">
       <aside className={cx('border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r', 'border-b md:border-b-0')}>
         <div className="flex items-center justify-between px-4 py-3.5 md:block">
-          <a href="#background" className="flex items-center gap-2">
-            <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden><rect width="32" height="32" rx="8" fill="var(--accent)" /><circle cx="12" cy="16" r="6" fill="none" stroke="var(--accent-ink)" strokeWidth="2.5" /><circle cx="20" cy="16" r="6" fill="none" stroke="var(--accent-ink)" strokeWidth="2.5" /></svg>
-            <span className="text-[15px] font-semibold tracking-tight">Common Ground</span>
+          <a href="#background" className="flex items-center gap-2" aria-label="ieys home">
+            <Wordmark size={26} />
           </a>
           <button className="rounded-md border border-line px-2 py-1 text-[12px] md:hidden" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>Menu</button>
         </div>
         <nav className={cx('space-y-0.5 px-2 pb-3 md:block', navOpen ? 'block' : 'hidden')}>
           {STEPS.map((s) => navItem(s.id, s.label, s.n, s.hint))}
+          <div className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-faint">Or just text it</div>
+          {navItem(CHAT.id, CHAT.label, undefined, CHAT.hint)}
           <div className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-faint">Under the hood</div>
           {TOOLS.map((t) => navItem(t.id, t.label))}
         </nav>
@@ -89,6 +93,7 @@ export default function App() {
         {page === 'tracker' && <Tracker go={go} />}
         {page === 'inspector' && <Inspector draftId={route[1] === 'draft' ? Number(route[2]) : undefined} />}
         {page === 'data' && <Data />}
+        {page === 'chat' && <Chat onProfile={refreshHealth} />}
       </main>
     </div>
   )
@@ -98,7 +103,7 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: React.
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight"><span className="hl">{title}</span></h1>
         {sub && <p className="mt-0.5 max-w-2xl text-muted">{sub}</p>}
       </div>
       {action}

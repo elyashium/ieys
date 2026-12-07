@@ -1,4 +1,4 @@
-# Decisions
+# Decisions (ieys)
 
 This file records the choices that shaped the tool, what was tried and dropped, and what the real sample showed. Numbers come from `data/email_study.json` and `data/seed.db` unless stated otherwise.
 
@@ -85,6 +85,44 @@ The planner turns a score into depth:
 
 `SEND_MODE` is `dry` (writes a `.eml`) or `test` (SMTP to `TEST_RECIPIENT`). There is no third mode. `guard()` runs right before SMTP and refuses unless To, Cc and Bcc are exactly the test address, and `test_send_guard.py` covers it. Contacting a founder happens outside the tool. You mark it sent, and the 5-day follow-up clock starts from that event.
 
+## Chat bot (web, SMS, WhatsApp)
+
+The brief's flow fits a conversation well, so ieys can also be texted.
+
+- **One engine, thin doors.** `chat.py` turns a message into replies and keeps a small state per sender:
+  - confirm the CV, then three questions, then idle
+  - while idle: matches, profile, draft, edit, send, sent, status
+
+  It calls the same services as the web app, so it has no second copy of any rule. `channels.py` adapts three doors to it: the web chat, Twilio (SMS and the WhatsApp sandbox), and Meta's WhatsApp Cloud API.
+- **Rules, not a model, for commands.** A dozen commands are matched by plain patterns. Every reply can be explained, and a misread costs one "say help" message instead of a wrong action.
+- **Closed by default.**
+  - A remote door returns 503 until its secret is in `.env`.
+  - Every request's HMAC signature is checked: SHA-1 for Twilio, SHA-256 for Meta.
+  - Only numbers in `CHAT_ALLOWED_SENDERS` get a reply, because this is a one-person tool and the bot can read your profile.
+  - `send` in chat is the same guarded test send.
+- **No SDKs.** Twilio takes a small XML reply (TwiML), and Meta takes one HTTPS POST per message. Both are done with the standard library and httpx, so there are no new dependencies.
+- **Not tested live.** The tests forge and verify signatures the way each provider documents, but I did not connect a real Twilio or Meta account.
+- **Cost.**
+  - The web chat is free.
+  - Incoming WhatsApp messages are free. Since 1 Oct 2026 Meta charges per service reply above a free monthly allowance; at one user's volume that is small. Check the current rate.
+  - Twilio's WhatsApp sandbox is free for testing. SMS costs per message.
+
+## Brand
+
+The name is ieys, said like "eyes". The mark is a hand-drawn pair of eyes: single wobbly strokes that overshoot where they close. The pupils follow the cursor, and the eyes blink now and then; both stop when reduced motion is on.
+
+Colours are warm paper, ink, and one highlighter yellow. The yellow marks the current page, page titles, and the chat bot.
+
+Backdoor AI was a reference for the chat-first idea (reply send, edit or skip to each draft) and for a frank, lowercase voice. No layout, copy or asset was taken from it or from Mapped.
+
+## Build machine quirks
+
+Windows Application Control on the build machine blocks some unsigned native binaries:
+- **Rollup's native binary** is replaced with `@rollup/wasm-node` through an npm override.
+- **ormsgpack 1.13.1** was blocked, so `ormsgpack` is pinned to 1.12.2, which loads. It is a LangGraph dependency.
+
+Neither change affects other machines.
+
 ## Rejected alternatives
 
 | Option | Why not |
@@ -95,3 +133,6 @@ The planner turns a score into depth:
 | Embedding similarity for ranking | Not explainable as "this fact meets that fact". Keyword themes with aliases are crude but every point can be shown. |
 | Letting the model choose facts | It is the easiest way to invent things. The model only writes sentences. |
 | Rollup's native binary | Windows Application Control on the build machine blocks unsigned `.node` files, so `@rollup/wasm-node` is used through an npm override. |
+| A WhatsApp or Twilio SDK | Two small HTTP shapes do not need a dependency I would have to explain. |
+| Letting the model route chat commands | A wrong guess could draft or log the wrong founder. Plain patterns are predictable, and "help" lists them. |
+| An open bot that anyone can text | It can read your profile and drafts, so only allowlisted numbers get a reply. |
