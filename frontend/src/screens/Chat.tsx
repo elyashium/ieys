@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, CONTACT_LABEL, STATUS_LABEL } from '../api'
 import { Initials } from '../avatar'
 import { Eyes } from '../brand'
@@ -23,18 +23,83 @@ const TRY: { title: string; icon: ReactNode; items: [string, string][] }[] = [
     ['sent', 'You emailed them yourself'], ['status', 'Replies and follow-ups'], ['me', 'What ieys knows about you']] },
 ]
 
-/** WhatsApp-style text: *bold*, bare links, line breaks. Nothing else is interpreted. */
-function Rich({ text }: { text: string }) {
+/* The bot writes WhatsApp-style text (the same words go to SMS): *bold*, bare links, "• " bullets, blank lines between
+   paragraphs. On the web that becomes real paragraphs and lists, and a bold command becomes a button that sends it. */
+const COMMAND = /^(matches|more|research|draft|rewrite|edit|send|sent|replied|bounced|status|me|help|yes|no|skip|reset|about)\b|^\d+$/i
+
+function Inline({ text, say }: { text: string; say?: Say }) {
   const parts = text.split(/(\*[^*\n]+\*|https?:\/\/\S+)/g)
   return (
     <>
-      {parts.map((p, i) => p.startsWith('*') && p.endsWith('*') && p.length > 2
-        ? <strong key={i} className="font-semibold">{p.slice(1, -1)}</strong>
-        : /^https?:\/\//.test(p)
-          ? <Fragment key={i}><a href={p.replace(/[).,]+$/, '')} target="_blank" rel="noreferrer" className="break-all underline decoration-faint underline-offset-2">{p.replace(/[).,]+$/, '')}</a>{p.match(/[).,]+$/)?.[0]}</Fragment>
-          : <Fragment key={i}>{p}</Fragment>)}
+      {parts.map((p, i) => {
+        if (p.startsWith('*') && p.endsWith('*') && p.length > 2) {
+          const t = p.slice(1, -1)
+          return say && COMMAND.test(t) && t.length < 32
+            ? <button key={i} type="button" onClick={() => say(t)} className="mx-px rounded-md bg-lime-soft px-1.5 py-px font-medium text-olive-deep transition hover:bg-lime hover:text-hero">{t}</button>
+            : <strong key={i} className="font-semibold">{t}</strong>
+        }
+        if (/^https?:\/\//.test(p)) {
+          const url = p.replace(/[).,]+$/, '')
+          return <Fragment key={i}><a href={url} target="_blank" rel="noreferrer" className="break-all underline decoration-faint underline-offset-2 hover:text-olive">{url.replace(/^https?:\/\/(www\.)?/, '')}</a>{p.slice(url.length)}</Fragment>
+        }
+        return <Fragment key={i}>{p}</Fragment>
+      })}
     </>
   )
+}
+
+function Rich({ text, say }: { text: string; say?: Say }) {
+  const blocks = text.trim().split(/\n{2,}/)
+  return (
+    <div className="space-y-2.5">
+      {blocks.map((b, i) => {
+        const lines = b.split('\n')
+        const head = /^\*[^*]+\*:?$/.test(lines[0]) && lines.length > 1 ? lines.shift()! : null
+        const items = lines.every((l) => /^\s*[•\-]\s/.test(l))
+        return (
+          <div key={i}>
+            {head && <div className="mb-1 text-[11.5px] font-medium uppercase tracking-[0.08em] text-faint">{head.replace(/[*:]/g, '')}</div>}
+            {items ? (
+              <ul className="space-y-1">
+                {lines.map((l, j) => {
+                  const t = l.replace(/^\s*[•\-]\s/, '')
+                  const [k, v] = t.includes(' · ') ? t.split(' · ', 2) : [t, '']
+                  return (
+                    <li key={j} className="flex gap-2.5">
+                      <span aria-hidden className="mt-[9px] size-1 shrink-0 rounded-full bg-olive" />
+                      <span><Inline text={k} say={say} />{v && <span className="text-muted"> · {v}</span>}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : <p className="whitespace-pre-wrap"><Inline text={lines.join('\n')} say={say} /></p>}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Brings a new reply in the way it would arrive: text word by word, a card rising into place. */
+function Stream({ text, live, onDone, onGrow, children }: { text: string; live: boolean; onDone: () => void; onGrow: () => void; children: (t: string) => ReactNode }) {
+  const words = useMemo(() => text.split(/(?<=\s)/), [text])
+  const [n, setN] = useState(live ? 0 : words.length)
+  useEffect(() => {
+    if (!live) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(words.length); onDone(); return }
+    const per = Math.max(1, Math.ceil(words.length / 60))      // long replies finish in about a second
+    let k = 0
+    const id = window.setInterval(() => {
+      k = Math.min(words.length, k + per)
+      setN(k)
+      onGrow()
+      if (k >= words.length) { window.clearInterval(id); onDone() }
+    }, 18)
+    return () => window.clearInterval(id)
+  }, [live])
+  let shown = words.slice(0, n).join('')
+  if ((shown.match(/\*/g)?.length ?? 0) % 2) shown = shown.slice(0, shown.lastIndexOf('*'))   // never show half a bold
+  return <>{children(shown)}</>
 }
 
 export default function Chat({ onProfile }: { onProfile: () => void }) {
@@ -43,6 +108,7 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
   const [channels, setChannels] = useState<Channels | null>(null)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const [cursor, setCursor] = useState(0)          // replies before this index are on screen; the one at it is streaming in
   const scroller = useRef<HTMLDivElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -51,7 +117,7 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
     api<{ messages: Msg[]; channels: Channels; chips?: string[] }>('/chat').then((r) => {
       setChannels(r.channels)
       setChips(r.chips ?? [])
-      if (r.messages.length) setMsgs(r.messages)
+      if (r.messages.length) { setMsgs(r.messages); setCursor(r.messages.length) }
       else send('hi', true)
     })
   }, [])
@@ -62,6 +128,15 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
     el.scrollTo({ top: el.scrollHeight, behavior: loaded.current ? 'smooth' : 'auto' })
     loaded.current = true
   }, [msgs, busy])
+  useEffect(() => {      // your own messages and SMS-only text never wait their turn
+    let c = cursor
+    while (c < msgs.length && (msgs[c].direction === 'in' || msgs[c].card?.type === 'sms_only')) c++
+    if (c !== cursor) setCursor(c)
+  }, [msgs, cursor])
+  const follow = () => {  // keep the newest words in view while they stream, unless you scrolled up to read
+    const el = scroller.current
+    if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight
+  }
   useEffect(() => {      // the composer grows with what you type, up to a limit
     const el = input.current
     if (!el) return
@@ -100,10 +175,12 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
   async function reset() {
     await api('/chat', { method: 'DELETE' })
     setMsgs([])
+    setCursor(0)
     send('hi', true)
   }
 
-  const shown = msgs.filter((m) => m.card?.type !== 'sms_only')     // text meant for SMS; a card already says it
+  const shown = msgs.map((m, i) => ({ ...m, i })).filter((m) => m.card?.type !== 'sms_only' && (m.direction === 'in' || m.i <= cursor))
+  const streaming = cursor < msgs.length
   const last = msgs[msgs.length - 1]
   const waitingOn = busy && last?.direction === 'in' && /^(draft|write|research|rewrite|brief)/i.test(last.text)
     ? 'reading their pages and writing…' : 'thinking…'
@@ -136,9 +213,11 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
               ) : (
                 <div key={i} className="rise flex items-start gap-2.5">
                   <span aria-hidden className={cx('mt-0.5 hidden size-8 shrink-0 place-items-center rounded-full bg-lime-soft text-olive-deep sm:grid', grouped && 'invisible')}><Eyes size={20} follow={false} blink={false} /></span>
-                  {m.card?.type
-                    ? <div className="min-w-0 flex-1"><CardView card={m.card} say={send} busy={busy} /></div>
-                    : <div className="max-w-[86%] whitespace-pre-wrap break-words rounded-[20px] rounded-tl-md border border-line bg-surface px-4 py-2.5 text-[15px] leading-relaxed text-ink shadow-[0_8px_24px_-18px_rgba(40,40,90,.45)] md:max-w-[80%] md:text-[14.5px]"><Rich text={m.text} /></div>}
+                  <Stream key={m.i} text={m.card?.type ? '' : m.text} live={m.i === cursor} onGrow={follow} onDone={() => setCursor((c) => Math.max(c, m.i + 1))}>
+                    {(t) => m.card?.type
+                      ? <div className="min-w-0 flex-1"><CardView card={m.card} text={m.text} say={send} busy={busy || streaming} /></div>
+                      : <div className="max-w-[86%] break-words rounded-[20px] rounded-tl-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed text-ink shadow-[0_8px_24px_-18px_rgba(40,40,90,.45)] md:max-w-[80%] md:text-[14.5px]"><Rich text={t} say={busy || streaming ? undefined : send} /></div>}
+                  </Stream>
                 </div>
               )
             })}
@@ -231,8 +310,9 @@ export default function Chat({ onProfile }: { onProfile: () => void }) {
 
 /* ---------- cards ---------- */
 
-function CardView({ card, say, busy }: { card: Card; say: Say; busy: boolean }) {
+function CardView({ card, text, say, busy }: { card: Card; text: string; say: Say; busy: boolean }) {
   switch (card.type) {
+    case 'help': return <Help c={card} text={text} say={say} busy={busy} />
     case 'matches': return <Matches c={card} say={say} busy={busy} />
     case 'founder': return <Founder c={card} say={say} busy={busy} />
     case 'draft': return <Draft c={card} say={say} busy={busy} />
@@ -241,6 +321,43 @@ function CardView({ card, say, busy }: { card: Card; say: Say; busy: boolean }) 
     case 'me': return <Me c={card} />
     default: return null
   }
+}
+
+const HELP: [string, string, ReactNode][] = [
+  ['matches', 'Who to write to', <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />],
+  ['research 1', 'What they build', <path d="M4 5h11M4 10h16M4 15h9M4 20h13" />],
+  ['draft 1', 'Write to them', <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />],
+  ['status', 'Your follow-ups', <path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" />],
+]
+function Help({ c, text, say, busy }: { c: Card; text: string; say: Say; busy: boolean }) {
+  const intro = text.split(/\n{2,}/)[0]
+  return (
+    <div className="max-w-[600px]">
+      <div className="rounded-[20px] rounded-tl-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed shadow-[0_8px_24px_-18px_rgba(40,40,90,.45)] md:text-[14.5px]">
+        <p>{intro}</p>
+        {!c.ready && <p className="mt-2 text-muted">To start, paste your CV below or attach the PDF with the clip.</p>}
+      </div>
+      {c.ready && (
+        <>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {HELP.map(([cmd, hint, icon]) => (
+              <button key={cmd} onClick={() => say(cmd)} disabled={busy}
+                className="group flex items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 text-left transition hover:-translate-y-0.5 hover:border-olive disabled:opacity-60">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sunken text-ink transition group-hover:bg-lime-soft group-hover:text-olive-deep">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{icon}</svg>
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[14px] font-medium">{cmd}</span>
+                  <span className="block truncate text-[12.5px] text-muted">{hint}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 px-1 text-[12.5px] text-faint">Or just ask in your own words.</p>
+        </>
+      )}
+    </div>
+  )
 }
 
 function Shell({ children, className }: { children: ReactNode; className?: string }) {

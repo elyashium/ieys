@@ -573,14 +573,12 @@ def _me(con, pv) -> str:
 
 
 def _help(pv) -> str:
-    intro = "hi, i'm ieys 👀 i find indian startup founders you have something real in common with, and help you write to them."
+    intro = "hi, i'm ieys 👀 i find indian startup founders you share something real with, and help you write to them."
     if not pv:
-        return intro + "\n\nto start, paste your CV here (or send it as a PDF)."
-    return (intro + "\n\n"
-            "*matches* · who to write to (try *matches in bengaluru* or *matches voice agents*)\n"
-            "*3* or a name · why that founder\n*research 3* · what they build and what you could ship\n"
-            "*draft 3* · write to them\n*rewrite* · another version\n*edit* + new text · change the draft\n"
-            "*send* · test copy to yourself\n*sent* · you emailed them yourself\n"
-            "*replied* / *bounced* · log what happened\n*status* · your outreach and follow-ups\n"
-            "*me* · what i know about you\n"
-            "or just ask in your own words. paste a new CV any time to update your profile.")
+        return Reply(intro + "\n\nto start, paste your CV here or attach it as a PDF.", {"type": "help", "ready": False})
+    return Reply(intro + "\n\n"
+                 "• *matches* · who to write to\n"
+                 "• *research 1* · what they build\n"
+                 "• *draft 1* · write to them\n"
+                 "• *status* · your follow-ups\n\n"
+                 "or just ask in your own words.", {"type": "help", "ready": True})
