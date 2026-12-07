@@ -459,7 +459,7 @@ export function Landscape() {
   const birds = [[560, 190, 1], [600, 210, .8], [640, 182, .9], [1500, 150, .7], [1530, 168, .6]]
   const far = 'M-400 380 L-260 330 L-140 362 L0 400 L110 350 L190 372 L300 300 L390 342 L470 318 L560 362 L680 330 L760 372 L860 352 L960 380 L1060 320 L1150 268 L1235 170 L1300 228 L1360 262 L1440 236 L1520 290 L1600 270 L1720 220 L1820 268 L1900 250 L2000 300 V700 H-400 Z'
   return (
-    <svg viewBox="0 0 2400 700" preserveAspectRatio="xMidYMax slice" aria-hidden className="block h-[300px] w-full sm:h-[380px] lg:h-[max(470px,26vw)]">
+    <svg viewBox="0 0 2400 700" preserveAspectRatio="xMidYMax slice" aria-hidden className="relative z-[1] -mb-px block h-[300px] w-full bg-[linear-gradient(transparent_calc(100%-6px),var(--meadow-dark)_0)] sm:h-[380px] lg:h-[max(470px,26vw)]">
       <defs>
         <linearGradient id="ls-far" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--far)" /><stop offset=".7" stopColor="var(--far)" stopOpacity=".75" /><stop offset="1" stopColor="var(--mid)" />
@@ -535,7 +535,7 @@ export function Landscape() {
           <path d="M-260 650 q24 -30 70 -26 q30 6 36 26 Z" fill="var(--rock)" />
           <path d="M1780 640 q30 -36 84 -30 q28 6 32 30 Z" fill="var(--rock)" />
         </g>
-        <path d="M-400 652 Q-100 616 300 646 Q640 668 1000 650 T1600 640 T2000 646 V700 H-400 Z" fill="var(--meadow-dark)" />
+        <path d="M-400 652 Q-100 616 300 646 Q640 668 1000 650 T1600 640 T2000 646 V740 H-400 Z" fill="var(--meadow-dark)" />
         <g stroke="var(--meadow-dark)" strokeWidth="2" strokeLinecap="round" fill="none" opacity=".8">
           {tufts.map((t, i) => <path key={i} d={`M${t.x} ${t.y} l-3 ${-t.h} M${t.x + 3} ${t.y} l1 ${-t.h - 3} M${t.x + 6} ${t.y} l5 ${-t.h + 1}`} />)}
         </g>
