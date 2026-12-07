@@ -32,15 +32,18 @@ function useScrollFx(root: React.RefObject<HTMLDivElement | null>) {
     const el = root.current
     if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     el.classList.add('fx')
-    const clouds = [...el.querySelectorAll<HTMLElement>('[data-cloud]')]
-    const tiles = [...el.querySelectorAll<HTMLElement>('[data-rise]')]
-    const reveals = [...el.querySelectorAll<HTMLElement>('.reveal')]
     let raf = 0
     const tick = () => {
       raf = 0
+      // query each frame: sections swap their markup (the steps pin on desktop), so cached nodes go stale
+      const clouds = [...el.querySelectorAll<HTMLElement>('[data-cloud]')]
+      const tiles = [...el.querySelectorAll<HTMLElement>('[data-rise]')]
+      const reveals = [...el.querySelectorAll<HTMLElement>('.reveal:not(.in)')]
       const vh = window.innerHeight
       for (const c of clouds) {
-        const top = c.parentElement!.getBoundingClientRect().top
+        const parent = c.parentElement
+        if (!parent) continue
+        const top = parent.getBoundingClientRect().top
         const p = (vh - top) / vh                      // 0: section just below the fold, 1: section top at the top
         const dir = c.dataset.cloud === 'right' ? 1 : -1
         const enter = Math.max(0, Math.min(1, 1 - p))  // 1 = still off to the side
@@ -50,7 +53,7 @@ function useScrollFx(root: React.RefObject<HTMLDivElement | null>) {
         c.style.transform = `translate3d(${x.toFixed(2)}vw, ${y.toFixed(1)}px, 0) scale(${(1 + leave * 0.12).toFixed(3)})`
         c.style.opacity = String(Math.max(0, Math.min(1, p * 1.6)))
       }
-      for (const r of reveals) if (!r.classList.contains('in') && r.getBoundingClientRect().top < vh * 0.9) r.classList.add('in')
+      for (const r of reveals) if (r.getBoundingClientRect().top < vh * 0.9) r.classList.add('in')
       const sy = window.scrollY
       for (const t of tiles) t.style.transform = `translate3d(0, ${(-sy * Number(t.dataset.rise)).toFixed(1)}px, 0)`
     }
@@ -98,11 +101,12 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
         <div className="pointer-events-none relative mt-auto w-full">
           <Landscape />
           <Tiles />
+          <div aria-hidden className="h-20 bg-[linear-gradient(var(--meadow-dark),var(--hero))] md:h-28" />
         </div>
       </section>
 
       {/* numbers */}
-      <section className="relative mx-auto max-w-[1120px] px-4 pb-10 pt-16 md:pt-24">
+      <section className="relative mx-auto max-w-[1120px] px-4 pb-10 pt-6 md:pt-10">
         <Cloud flip className="absolute -right-40 -top-10 hidden w-[380px] opacity-80 lg:block" />
         <h2 className="reveal mx-auto max-w-[720px] text-center text-[30px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[42px]">
           A small list, checked by hand, instead of ten thousand scraped rows.
@@ -151,7 +155,7 @@ export default function Landing({ start, online, hasProfile, onSettings }: { sta
         </div>
       </section>
 
-      <Footer onSettings={onSettings} />
+      <Footer onSettings={onSettings} ground />
     </div>
   )
 }
@@ -304,10 +308,11 @@ function Promises({ online, small = false }: { online: boolean; small?: boolean 
 }
 
 /** A dark card: big eyes that follow the cursor on the left, the ways in on the right, a lime glow underneath. */
-function Footer({ onSettings }: { onSettings: () => void }) {
+/** `ground`: sits right under the valley, so the gutter takes the meadow's colour and the two read as one. */
+export function Footer({ onSettings, ground = false }: { onSettings: () => void; ground?: boolean }) {
   const links: [string, string][] = [['#home', 'Home'], ['#founders', 'Your founders'], ['#chat', 'Chat'], ['#people', 'Workbench'], ['#data', 'Data and email study']]
   return (
-    <footer className="bg-hero p-3 sm:p-4">
+    <footer className={`p-3 font-display sm:p-4 ${ground ? 'bg-[var(--meadow-dark)]' : ''}`}>
       <div className="relative overflow-hidden rounded-[32px] bg-foot px-6 py-10 text-foot-ink sm:px-10 md:py-14">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_90%_at_30%_115%,var(--foot-glow),transparent_70%),radial-gradient(40%_60%_at_100%_100%,var(--foot-glow-2),transparent_70%)]" />
         <div className="relative grid items-center gap-10 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -505,7 +510,7 @@ export function Landscape() {
           <path d="M-260 650 q24 -30 70 -26 q30 6 36 26 Z" fill="var(--rock)" />
           <path d="M1780 640 q30 -36 84 -30 q28 6 32 30 Z" fill="var(--rock)" />
         </g>
-        <path d="M-400 652 Q-100 616 300 646 Q640 668 1000 650 T1600 640 T2000 646 V700 H-400 Z" fill="var(--meadow-dark)" opacity=".85" />
+        <path d="M-400 652 Q-100 616 300 646 Q640 668 1000 650 T1600 640 T2000 646 V700 H-400 Z" fill="var(--meadow-dark)" />
         <g stroke="var(--meadow-dark)" strokeWidth="2" strokeLinecap="round" fill="none" opacity=".8">
           {tufts.map((t, i) => <path key={i} d={`M${t.x} ${t.y} l-3 ${-t.h} M${t.x + 3} ${t.y} l1 ${-t.h - 3} M${t.x + 6} ${t.y} l5 ${-t.h + 1}`} />)}
         </g>

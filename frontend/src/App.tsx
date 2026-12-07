@@ -12,7 +12,7 @@ import Home from './screens/Home'
 import Write from './screens/Write'
 import Settings from './screens/Settings'
 import { Wordmark } from './brand'
-import { NavLink, PillNav } from './screens/Landing'
+import { Footer, NavLink, PillNav } from './screens/Landing'
 
 type Health = { llm: boolean; model: string; send_mode: string; test_recipient_set: boolean; profile_version: number | null; public?: boolean; provider?: string }
 
@@ -76,6 +76,7 @@ export default function App() {
         {(page === 'home' || page === 'founders') && <Home view={page} go={go} hasProfile={hasProfile} onProfile={refreshHealth} onLanding={setLanding} onSettings={() => setShowSettings(true)} />}
         {page === 'write' && <Write pid={Number(route[1])} go={go} />}
         {page === 'chat' && <Chat onProfile={refreshHealth} />}
+        {page === 'founders' && <Footer onSettings={() => setShowSettings(true)} />}
         {showSettings && <Settings onClose={() => { setShowSettings(false); refreshHealth() }} />}
       </div>
     )
@@ -129,6 +130,7 @@ export default function App() {
         {page === 'tracker' && <Tracker go={go} />}
         {page === 'inspector' && <Inspector draftId={route[1] === 'draft' ? Number(route[2]) : undefined} />}
         {page === 'data' && <Data />}
+        <div className="-mx-4 mt-10 md:-mx-8"><Footer onSettings={() => setShowSettings(true)} /></div>
       </main>
     </div>
   )
